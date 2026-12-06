@@ -8,7 +8,7 @@
 >
 > Cal haver fet la [sessió 02](02%20-%20Harness%20Engineering.md) (arnès i `/next-task`). La tasca T3 acaba l'aplicació que a la T2 va quedar a mitges.
 
-> 📋 Tots els prompts d'aquesta sessió, en ordre, són a [`assets/prompts-03-atd.md`](assets/prompts-03-atd.md).
+> 📋 Els prompts de les demostracions, en ordre, són a [`assets/prompts-03-atd.md`](assets/prompts-03-atd.md). Els de les tasques programades són només aquí, a [Tasques programades](#12-tasques-programades).
 
 | Bloc | Temps |
 |---|---|
@@ -445,7 +445,7 @@ Ha d'afegir la data, la sortida i els errors a logs/resum-diari.log. Afegeix log
 Programa scripts/resum-diari.sh perquè el sistema operatiu l'executi cada dia a les 21:00 amb el nom resum-diari (launchd a macOS, cron a Linux, Programador de tasques a Windows). No l'executis ara. Digues-me on l'has registrat i com es desactiva.
 ```
 
-**4 · Comprovar-ho sense esperar fins a les 21:00.** Al terminal, des d'`ia-03-sudoku`, executa l'script (`bash scripts/resum-diari.sh`, o `powershell -File scripts\resum-diari.ps1` a Windows). Quan acabi (uns minuts), comprova que s'ha creat `STATUS.md` i llegeix el final de `logs/resum-diari.log`.
+**4 · Comprovar-ho sense esperar fins a les 21:00.** Al terminal, des d'`ia-03-sudoku`, executa l'script (`bash scripts/resum-diari.sh`, o `powershell -File scripts\resum-diari.ps1` a Windows). Quan acabi (uns minuts), comprova que s'ha creat `STATUS.md` i llegeix el final de `logs/resum-diari.log` (`tail -n 20 logs/resum-diari.log`). Si hi surt `permission requested: … auto-rejecting`, el projecte té `ask` per a aquella eina: mira la primera recomanació de sota.
 
 Recomanacions:
 

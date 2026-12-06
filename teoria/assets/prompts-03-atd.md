@@ -108,49 +108,6 @@ Reinicia OpenCode i executa `/run-tasks 3`. Quan s'aturi, obre `http://localhost
 
 ---
 
-## Part C · Donar continuïtat a la feina · Tasques programades
-
-> El plugin `opencode-scheduler` (1.3.0) és d'OpenCode 1 i no s'executa a OpenCode 2. La tasca es programa directament al sistema operatiu amb `opencode run`.
-
-### Pas 8 · El prompt programat
-
-Dins d'`ia-03-sudoku`:
-
-```text
-Crea l'arxiu prompts/resum-diari.md amb exactament aquest contingut:
-# Daily summary
-You run unattended: nobody can answer questions or approve permissions.
-1. Read PLAN.md and the git log of the last 24 hours.
-2. Run npm test.
-3. Overwrite STATUS.md with: tasks done today, tasks still pending, the task that failed (if any) and the test result.
-Do not modify any other file.
-```
-
-### Pas 9 · L'script
-
-```text
-Crea l'script scripts/resum-diari.sh (a Windows, scripts/resum-diari.ps1). L'script ha d'entrar a la carpeta d'aquest projecte amb la seva ruta absoluta i executar, amb la ruta absoluta de l'executable opencode:
-opencode run --file prompts/resum-diari.md "Follow the instructions in the attached file."
-Ha d'afegir la data, la sortida i els errors a logs/resum-diari.log. Afegeix logs/ al .gitignore. No l'executis.
-```
-
-### Pas 10 · Programar-lo
-
-```text
-Programa scripts/resum-diari.sh perquè el sistema operatiu l'executi cada dia a les 21:00 amb el nom resum-diari (launchd a macOS, cron a Linux, Programador de tasques a Windows). No l'executis ara. Digues-me on l'has registrat i com es desactiva.
-```
-
-### Pas 11 · Provar-lo ara (terminal)
-
-```bash
-bash scripts/resum-diari.sh                # Windows: powershell -File scripts\resum-diari.ps1
-tail -n 20 logs/resum-diari.log
-```
-
-**Comprova-ho:** s'ha creat `STATUS.md`. Si al log hi ha `permission requested: … auto-rejecting`, el projecte té `ask` per a aquella eina: les tasques programades no poden preguntar.
-
----
-
 ## Tasca T3 · Projecte «Lliuraments»
 
 La T3 és la pràctica de la sessió: les tasques que falten del pla, la comanda `/run-tasks` i el bucle que acaba l'aplicació, tot al repositori `lliuraments`. Tots els prompts són a l'enunciat, en ordre i a punt per copiar.
