@@ -22,16 +22,18 @@ El número `0X` lliga les quatre peces d'un mateix tema.
 
 ## Temes
 
-| Tema | Apunts | Tasca |
-|---|---|---|
-| 01 | [Agents IA i OpenCode](teoria/01%20-%20Agents%20IA%20i%20OpenCode.md) | [T1](enunciats/01%20-%20Tasca%20T1.md) |
-| 02 | [Harness Engineering](teoria/02%20-%20Harness%20Engineering.md) | [T2](enunciats/02%20-%20Tasca%20T2.md) |
-| 03 | [ATD i treball autònom](teoria/03%20-%20ATD%20i%20treball%20autònom.md) | [T3](enunciats/03%20-%20Tasca%20T3.md) |
-| 04 | [Function calling i models locals](teoria/04%20-%20Function%20calling%20i%20models%20locals.md) | [T4](enunciats/04%20-%20Tasca%20T4.md) |
-| 05 | [MCPs GitHub, Playwright i MCP propi](teoria/05%20-%20MCPs%20GitHub,%20Playwright%20i%20MCP%20propi.md) | [T5](enunciats/05%20-%20Tasca%20T5.md) |
-| 06 | [Serveis de Google per a agents](teoria/06%20-%20Serveis%20de%20Google%20per%20a%20agents.md) | [T6](enunciats/06%20-%20Tasca%20T6.md) |
-| 07 | [RAGs i serveis de dades](teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md) | [T7](enunciats/07%20-%20Tasca%20T7.md) |
-| 08 | [Servidors d'inferència](teoria/08%20-%20Servidors%20d'inferència.md) | [T8](enunciats/08%20-%20Tasca%20T8.md) |
+| Tema | Sessió | Apunts | Tasca |
+|---|---|---|---|
+| 01 | 1a · dl. 30.11.26 | [Agents IA i OpenCode](teoria/01%20-%20Agents%20IA%20i%20OpenCode.md) | [T1](enunciats/01%20-%20Tasca%20T1.md) |
+| 02 | 2a · dj. 3.12.26 | [Harness Engineering](teoria/02%20-%20Harness%20Engineering.md) | [T2](enunciats/02%20-%20Tasca%20T2.md) |
+| 03 | 3a · dl. 7.12.26 | [ATD i treball autònom](teoria/03%20-%20ATD%20i%20treball%20autònom.md) | [T3](enunciats/03%20-%20Tasca%20T3.md) |
+| 04 | 4a · dj. 10.12.26 | [Function calling i models locals](teoria/04%20-%20Function%20calling%20i%20models%20locals.md) | [T4](enunciats/04%20-%20Tasca%20T4.md) |
+| 05 | 5a · dl. 14.12.26 | [MCPs GitHub, Playwright i MCP propi](teoria/05%20-%20MCPs%20GitHub,%20Playwright%20i%20MCP%20propi.md) | [T5](enunciats/05%20-%20Tasca%20T5.md) |
+| 06 | 6a · dj. 17.12.26 | [Serveis de Google per a agents](teoria/06%20-%20Serveis%20de%20Google%20per%20a%20agents.md) | [T6](enunciats/06%20-%20Tasca%20T6.md) |
+| 07 | 6a · dj. 17.12.26 | [RAGs i serveis de dades](teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md) | [T7](enunciats/07%20-%20Tasca%20T7.md) |
+| 08 | 7a · dl. 21.12.26 | [Servidors d'inferència](teoria/08%20-%20Servidors%20d'inferència.md) | [T8](enunciats/08%20-%20Tasca%20T8.md) |
+
+Són vuit temes en set sessions de 3 h (de 9 a 12 h): els temes 06 i 07 es fan el mateix dia. El detall de cada sessió és a [teoria/README.md](teoria/README.md).
 
 ## Com es fa servir a classe
 
