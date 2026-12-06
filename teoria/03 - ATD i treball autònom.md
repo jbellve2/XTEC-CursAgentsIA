@@ -48,6 +48,8 @@ flowchart LR
 
 ### 2. Objectiu, subtasques, validació
 
+Què ha de tenir un encàrrec perquè l'agent el pugui fer sol? Tres peces:
+
 | | Per què |
 |---|---|
 | **Objectiu** clar | Una explicació pobra fa que l'agent no sàpiga què ha d'implementar |
@@ -68,10 +70,10 @@ Els agents treballen millor amb contexts acotats:
 
 > *«La disciplina evita que l'agent s'allunyi de l'objectiu.»*
 
-Dues maneres, relacionades:
+Dues necessitats que encaixen:
 
-- Fer servir **subagents** de treball.
-- Dividir el problema en **tasques petites**.
+- Repartir la feina entre agents especialitzats: **subagents**, cada un amb el seu context.
+- Dividir el treball en **tasques atòmiques**, petites i només amb la informació necessària.
 
 Així cada tasca només té la informació necessària, i l'estat del projecte es guarda **fora de la conversa** (`AGENTS.md`, `PLAN.md`, `tasks/`). Agents, skills i documents actuen com a memòria externa.
 
@@ -81,7 +83,7 @@ Així cada tasca només té la informació necessària, i l'estat del projecte e
 
 Els prompts *one-shot* com «Implementa un tetris» no poden resoldre projectes complexos: cal una planificació i una organització que permetin fer-ne el seguiment durant diferents sessions.
 
-Una tasca atòmica:
+Per fer-ho, cada tasca atòmica:
 
 - Té una única responsabilitat principal.
 - Té acotades les dependències i les limitacions (què **no** ha de fer).
@@ -213,6 +215,15 @@ Depends on: —
 ## Tests
 ```
 
+| Apartat | Què hi va |
+|---|---|
+| `Depends on` | Dependències de la tasca |
+| `Goal` | Objectiu de la tasca |
+| `Context` | Context dins del projecte |
+| `Do not` | Què no està permès fer |
+| `Acceptance criteria` | Criteris d'acceptació |
+| `Tests` | Tests que ha de passar |
+
 **Per què Markdown i no JSON?** Les tasques també es podrien desar en un sol fitxer JSON, amb un camp `status` per tasca. El Markdown és millor per descompondre: cada tasca porta el seu context en prosa, l'agent només obre el fitxer de la tasca que fa, i canviar `[ready]` per `[done]` en una línia de text no trenca res, mentre que una coma mal posada invalida tot un JSON. A més, són fitxers que una persona pot llegir i corregir, i queden versionats amb git. El JSON té sentit quan qui ha de llegir les tasques és un programa i no un agent.
 
 ---
@@ -222,6 +233,14 @@ Depends on: —
 Objectiu: veure un Sudoku en HTML fet amb ATD, amb una tasca per fitxer.
 
 > **Demostració.** Aquesta part i la de les comandes (més avall) les fa el docent, en un repositori seu de proves (`ia-03-sudoku`, nou i buit, amb el `.gitignore` de la sessió 01). Convé portar-lo preparat fins al pas 4 i fer en directe només el bucle. Els alumnes miren; després, a la T3, fan el mateix recorregut al seu projecte. Els prompts es deixen aquí per a qui vulgui repetir-ho pel seu compte.
+
+Crea a GitHub un repositori nou i buit `ia-03-sudoku`, clona'l i obre-hi OpenCode, com a la sessió 01 (veure [Git sense comandes](01%20-%20Agents%20IA%20i%20OpenCode.md#17-git-sense-comandes)):
+
+```bash
+git clone https://github.com/<usuari>/ia-03-sudoku.git
+cd ia-03-sudoku
+opencode
+```
 
 Copia [`assets/prompt-sudoku.md`](assets/prompt-sudoku.md) a `prompts/` i revisa'l. Després executa aquests quatre prompts a OpenCode, **un per un**: espera que acabi cada un abans d'enganxar el següent.
 
