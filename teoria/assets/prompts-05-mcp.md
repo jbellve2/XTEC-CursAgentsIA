@@ -7,7 +7,7 @@ Prompts de [05 - MCPs GitHub, Playwright i MCP propi](../05%20-%20MCPs%20GitHub,
 - Els blocs `text` van a **OpenCode**, obert dins la carpeta del repositori (`lliuraments`; el docent fa la demostració en un repositori seu de proves). Els blocs `bash` van al **terminal**.
 - Enganxa **un prompt cada vegada**, en ordre, i fes la comprovació abans de passar al següent.
 - Els prompts són en català, però demanen en **anglès** el codi, els noms de fitxers i funcions i el contingut dels fitxers que es creen. Els noms que ja surten als prompts (`submit_task_report`, `opencode.json`, `"done"`…) no es tradueixen.
-- Després de canviar `opencode.json` o els agents, surt d'OpenCode i torna-hi a entrar.
+- Després de canviar `opencode.json`, els agents o el codi d'un MCP, escriu `/reload` a OpenCode. Sortir i tornar a entrar no n'hi ha prou: el servidor d'OpenCode continua en marxa.
 
 ---
 
@@ -57,7 +57,7 @@ Afegeix a l'AGENTS.md d'aquest projecte (crea'l si no existeix) aquesta secció,
 
 OpenCode et demanarà permís per escriure fora del projecte: accepta-ho només per a aquest fitxer.
 
-**Comprova-ho:** reinicia OpenCode i executa `opencode mcp list` al terminal: `github` i `playwright` connectats. El token no surt a cap fitxer de configuració.
+**Comprova-ho:** escriu `/reload` a OpenCode i executa `opencode mcp list` al terminal: `github` i `playwright` connectats. El token no surt a cap fitxer de configuració.
 
 ### Pas 2 · Metadades del repositori
 
@@ -114,7 +114,7 @@ Afegeix a la secció # MCPs d'AGENTS.md aquesta línia, exactament en anglès:
 - computer-use MCP: desktop control, only for the apps listed in COMPUTER_USE_ALLOWED_APPS. Disable it ("disabled": true) when not in use.
 ```
 
-**Comprova-ho:** reinicia OpenCode; `opencode mcp list` mostra `computer-use` connectat.
+**Comprova-ho:** escriu `/reload` a OpenCode; `opencode mcp list` mostra `computer-use` connectat.
 
 ```text
 Fes servir l'eina doctor de l'MCP computer-use i explica'm quins permisos o dependències falten en aquest ordinador i com activar-los.
@@ -127,7 +127,7 @@ Calcula 128 × 37 fent clic als botons, no amb el teclat. Abans de fer clic per 
 Fes una captura del resultat, llegeix el número que mostra i comprova que és correcte. Després tanca la calculadora.
 ```
 
-**Comprova-ho:** el resultat és 4736. Demana-li que obri el navegador: ha de dir que no té permís. Quan acabis, posa `"disabled": true` a `computer-use` i reinicia OpenCode.
+**Comprova-ho:** el resultat és 4736. Demana-li que obri el navegador: ha de dir que no té permís. Quan acabis, posa `"disabled": true` a `computer-use` i escriu `/reload` a OpenCode.
 
 ---
 

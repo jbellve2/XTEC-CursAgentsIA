@@ -391,7 +391,7 @@ Escriu les tasques en anglès; el text que es veurà a la pàgina, en català.
 
 ## Pas 9 · Executa una tasca
 
-1. Surt d'OpenCode i torna-hi a entrar perquè carregui l'arnès. Amb MAJ + TAB ha d'aparèixer l'agent `orchestrator`, i escrivint `/` hi ha d'haver `/next-task`.
+1. Escriu `/reload` perquè OpenCode carregui l'arnès. Amb MAJ + TAB ha d'aparèixer l'agent `orchestrator`, i escrivint `/` hi ha d'haver `/next-task`.
 2. Amb OpenCode obert a l'arrel del projecte `lliuraments`, escriu `/next-task` **una vegada** i segueix `PLAN.md` mentre treballa: l'orchestrator tria la T01, que passa per `[in progress]`, `[in review]` i `[done]`.
 3. Comprova `PLAN.md`: la T01 ha passat a `[done]`, i la T02 i la T03 no estan fetes? Hi ha `server.js` i la pàgina `webs/index.html`? L'informe del reviewer inclou la sortida de `npm test`? `git log` té un commit `T01: …`? Si la tasca ha fallat, torna a ser `[ready]` i el motiu és a la línia de sota: llegeix-lo i decideix si cal corregir la tasca o l'arnès.
 4. Per veure l'aplicació, executa `npm start` en un altre terminal, des de `lliuraments`, i obre `http://localhost:3000`. Deixa aquest terminal obert mentre la fas servir; es para amb CTRL + C.

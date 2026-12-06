@@ -35,7 +35,7 @@ Afegeix a l'opencode.json d'aquest projecte un proveïdor compatible amb OpenAI 
 No afegeixis ni modifiquis el proveïdor ieti-agents: ja és a la configuració global. Conserva la resta de configuració d'opencode.json.
 ```
 
-Reinicia OpenCode i comprova que a `/models` surten el model del proxy (`ieti-agents`) i el local.
+Escriu `/reload` a OpenCode i comprova que a `/models` surten el model del proxy (`ieti-agents`) i el local.
 
 ### T8.4 · La tasca de prova
 
@@ -122,7 +122,7 @@ Afegeix a l'opencode.json d'aquest projecte un tercer proveïdor compatible amb 
 <SORTIDA_DE_STRATA_CONNECT_O_NOM_DEL_MODEL_DE_TENSORFOLD>
 ```
 
-Reinicia OpenCode, repeteix el pas T8.5 amb una branca `prova-rapid` i afegeix una fila a la taula de `docs/models.md` i una línia: les xifres que has obtingut s'assemblen a les publicades?
+Escriu `/reload` a OpenCode, repeteix el pas T8.5 amb una branca `prova-rapid` i afegeix una fila a la taula de `docs/models.md` i una línia: les xifres que has obtingut s'assemblen a les publicades?
 
 ### T8.9 · Commit, etiqueta i push
 

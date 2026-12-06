@@ -7,7 +7,7 @@ Prompts de [02 - Harness Engineering](../02%20-%20Harness%20Engineering.md), en 
 - Els blocs `text` van a **OpenCode**, obert dins la carpeta del repositori (`ia-02-harness-sdd` per a l'exemple, `lliuraments` per a la tasca). Els blocs `bash` i `powershell` van al **terminal**.
 - Enganxa **un prompt cada vegada**, en ordre, i fes la comprovació abans de passar al següent.
 - Els prompts són en català, però demanen en **anglès** el contingut dels fitxers que es creen (agents, comandes, skills, `AGENTS.md`, codi) i els noms de fitxers, funcions i claus JSON. Els noms que ja surten als prompts (`orchestrator`, `PLAN.md`, `[ready]`…) no es tradueixen.
-- Després de canviar agents, comandes o skills, surt d'OpenCode i torna-hi a entrar perquè els carregui.
+- Després de crear o canviar agents, comandes o skills, escriu `/reload` a OpenCode perquè els carregui. Sortir i tornar a entrar no n'hi ha prou: el servidor d'OpenCode continua en marxa.
 
 ---
 
@@ -39,7 +39,7 @@ Copy-Item -Recurse <repositori-del-curs>\teoria\.agents .
 cmd /c mklink /D .opencode .agents
 ```
 
-Surt d'OpenCode i torna-hi a entrar perquè carregui l'arnès.
+Escriu `/reload` perquè OpenCode carregui l'arnès.
 
 **Comprova-ho:** amb MAJ + TAB apareix l'agent `coordinator`, i escrivint `/` hi ha `/implement`, `/review`, `/explain` i `/commit`.
 
@@ -66,7 +66,7 @@ Request: $ARGUMENTS
 - Write the report in Catalan.
 ```
 
-Surt i torna a entrar a OpenCode perquè carregui la comanda.
+Escriu `/reload` perquè OpenCode carregui la comanda.
 
 ### Fes servir `/audit`
 

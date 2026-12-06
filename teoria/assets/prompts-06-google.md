@@ -30,7 +30,7 @@ Afegeix a AGENTS.md (crea'l si no existeix) la secció # MCPs, si encara no hi �
 - Google Sheets MCP: edits spreadsheets in the shared Drive folder with the service account at .secrets/google-service-account.json. Do not create spreadsheets; the user creates them.
 ```
 
-Reinicia OpenCode. **Comprova-ho:** `opencode mcp list` mostra `google-sheets` connectat.
+Escriu `/reload` a OpenCode. **Comprova-ho:** `opencode mcp list` mostra `google-sheets` connectat.
 
 ### Pas 2 · Resum per alumne al full «Lliuraments»
 
@@ -74,7 +74,7 @@ Afegeix a la secció # MCPs d'AGENTS.md aquesta línia, exactament en anglès:
 - Gmail MCP: read-only access to my inbox (gmail.readonly scope). Never try to send, modify or delete emails.
 ```
 
-Reinicia OpenCode. **Comprova-ho:** `opencode mcp list` mostra `gmail` connectat.
+Escriu `/reload` a OpenCode. **Comprova-ho:** `opencode mcp list` mostra `gmail` connectat.
 
 ### Pas 5 · Resum del correu
 
@@ -106,7 +106,7 @@ Return only a numbered list with subject, sender and received date.
 Do not modify, archive, mark as read, delete or reply to any email.
 ```
 
-Si no hi ha l'enllaç `.opencode` → `.agents`, crea'l (veure [Compartir l'arnès amb altres programes](../02%20-%20Harness%20Engineering.md#9-compartir-larnès-amb-altres-programes-agents)). Reinicia OpenCode i executa `/gmail-important`.
+Si no hi ha l'enllaç `.opencode` → `.agents`, crea'l (veure [Compartir l'arnès amb altres programes](../02%20-%20Harness%20Engineering.md#9-compartir-larnès-amb-altres-programes-agents)). Escriu `/reload` perquè OpenCode carregui la comanda i executa `/gmail-important`.
 
 ---
 

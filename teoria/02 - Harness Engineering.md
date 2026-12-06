@@ -596,7 +596,7 @@ ln -s .agents .opencode
 
 A PowerShell: `Copy-Item -Recurse <repositori-del-curs>\teoria\.agents .` i `cmd /c mklink /D .opencode .agents`.
 
-Surt d'OpenCode i torna-hi a entrar perquè carregui l'arnès. Amb MAJ + TAB hauria d'aparèixer l'agent `coordinator`; escrivint `/` hi ha d'haver `/implement`, `/review`, `/explain` i `/commit`.
+Escriu `/reload` perquè OpenCode carregui l'arnès (sortir i tornar a entrar no n'hi ha prou: el servidor d'OpenCode continua en marxa). Amb MAJ + TAB hauria d'aparèixer l'agent `coordinator`; escrivint `/` hi ha d'haver `/implement`, `/review`, `/explain` i `/commit`.
 
 ### Pas 3 · Crea la comanda `/audit`
 
@@ -631,7 +631,7 @@ Fixa't en les tres peces de la comanda (veure [Commands](#6-commands-agentscomma
 | `subagent: true` | S'executa en una sessió filla, i a la conversa principal només hi arriba l'informe |
 | `$ARGUMENTS` | El text que escrius després de `/audit`: què s'audita i amb quin enfocament |
 
-Surt d'OpenCode i torna-hi a entrar perquè carregui la comanda: escrivint `/` hi ha d'haver `/audit`.
+Escriu `/reload` perquè OpenCode carregui la comanda: escrivint `/` hi ha d'haver `/audit`.
 
 ### Pas 4 · Fes servir `/audit`
 

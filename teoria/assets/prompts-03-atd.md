@@ -6,6 +6,7 @@ Prompts de [03 - ATD i treball autònom](../03%20-%20ATD%20i%20treball%20autòno
 
 - Els blocs `text` van a **OpenCode**, obert dins la carpeta del repositori on treballes. Els blocs `bash` van al **terminal**.
 - Enganxa **un prompt cada vegada** i revisa el resultat abans del següent.
+- Després de crear o canviar agents, comandes o skills, escriu `/reload` a OpenCode perquè els carregui. Sortir i tornar a entrar no n'hi ha prou: el servidor d'OpenCode continua en marxa.
 
 ---
 
@@ -40,6 +41,8 @@ Llegeix @prompts/prompt-sudoku.md i genera els tres prompts a prompts/.
 ```text
 Implementa la descripció de @prompts/prompt-sudoku-arnes.md
 ```
+
+Escriu `/reload` perquè OpenCode carregui l'arnès. **Comprova-ho:** amb MAJ + TAB ha d'aparèixer l'agent orquestrador que s'acaba de crear.
 
 ### Pas 3 · Les tasques
 
@@ -87,17 +90,9 @@ Only the orchestrator edits PLAN.md. Never work on more than one task.
 The orchestrator makes the commit itself. Its only shell commands are git status, git diff, git log, git add and git commit: run them one at a time, never chained with && or ;.
 ```
 
-### Pas 6 · Servidor (terminal)
+Escriu `/reload` perquè OpenCode carregui la comanda i executa `/next-task` una vegada. **Comprova-ho:** el diff, el commit i `PLAN.md`.
 
-En un altre terminal, des de `ia-03-sudoku`, i deixa'l obert:
-
-```bash
-npx serve .
-```
-
-Reinicia OpenCode i executa `/next-task` una vegada. **Comprova-ho:** el diff, el commit i `PLAN.md`.
-
-### Pas 7 · Comanda `/run-tasks`
+### Pas 6 · Comanda `/run-tasks`
 
 ```text
 Crea l'arxiu .agents/commands/run-tasks.md amb exactament aquest contingut, i a la línia agent: posa el mateix agent que a next-task.md:
@@ -114,7 +109,17 @@ Read .agents/commands/next-task.md and follow its steps once per cycle. Do not c
 - At the end, print a summary: tasks done in this run, the task that failed (if any) and what is left.
 ```
 
-Reinicia OpenCode i executa `/run-tasks 3`. Quan s'aturi, obre `http://localhost:3000`.
+Escriu `/reload` perquè OpenCode carregui la comanda i executa `/run-tasks 3`. Mentre treballa, segueix `PLAN.md` i `git log`.
+
+### Pas 7 · Veure el resultat (terminal)
+
+Quan el bucle s'aturi, des de `ia-03-sudoku`:
+
+```bash
+npx serve .
+```
+
+Obre `http://localhost:3000` per veure què hi ha fet fins ara. El pla sol tenir vint tasques o més: amb tres, potser encara no es veu res. Per acabar el joc, torna a executar `/run-tasks` (deu tasques cada vegada, si no hi poses cap número) fins que no en quedin de `[ready]`. Cal un servidor perquè, si el Sudoku fa servir mòduls de JavaScript, obrir l'HTML directament des del disc (`file://`) no funciona. Després de cada tasca nova n'hi ha prou amb recarregar la pàgina.
 
 ---
 

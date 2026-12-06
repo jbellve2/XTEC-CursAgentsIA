@@ -115,7 +115,7 @@ Crea un servidor MCP senzill amb Node.js anomenat task-contract a .agents/mcp/ta
 Crea només els fitxers de l'MCP; no modifiquis la web ni el package.json de l'arrel.
 ```
 
-**Comprova-ho:** `npm --prefix .agents/mcp/task-contract test` passa. Surt d'OpenCode, torna-hi a entrar i comprova amb `opencode mcp list` que `task-contract` surt connectat.
+**Comprova-ho:** `npm --prefix .agents/mcp/task-contract test` passa. Escriu `/reload` a OpenCode i comprova amb `opencode mcp list` que `task-contract` surt connectat.
 
 ## Pas 8 · Prova `task-contract`
 
@@ -162,4 +162,4 @@ Fes un commit de tots els canvis, crea l'etiqueta t5 i fes push de la branca mai
   - task-contract MCP: the reviewer submits the final report of every task with submit_task_report.
   ```
 
-  Surt d'OpenCode, torna-hi a entrar i crea una issue més, converteix-la en tasca i executa `/next-task`: l'informe ha de quedar a `reports.jsonl`.
+  Escriu `/reload` a OpenCode perquè carregui l'agent actualitzat i crea una issue més, converteix-la en tasca i executa `/next-task`: l'informe ha de quedar a `reports.jsonl`.

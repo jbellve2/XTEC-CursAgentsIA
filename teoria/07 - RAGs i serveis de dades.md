@@ -132,7 +132,7 @@ Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
 Al final mostra els fitxers creats o modificats i el contingut de la configuració de local-rag.
 ```
 
-Reinicia OpenCode i comprova amb `opencode mcp list` (al terminal) que `local-rag` surt connectat.
+Escriu `/reload` a OpenCode i comprova amb `opencode mcp list` (al terminal) que `local-rag` surt connectat.
 
 ### Indexar
 

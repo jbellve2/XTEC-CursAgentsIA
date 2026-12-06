@@ -63,7 +63,7 @@ Read .agents/commands/next-task.md and follow its steps once per cycle. Do not c
 - At the end, print a summary: tasks done in this run, the task that failed (if any) and what is left.
 ```
 
-Surt d'OpenCode, torna-hi a entrar i escriu `/run-tasks 6`. Mentre treballa, segueix `PLAN.md` i `git log`: fa totes les tasques que queden, una darrere l'altra i sense que hagis d'intervenir, i pot trigar una bona estona. Cada tasca passa per `[in progress]`, `[in review]` i `[done]`. El 6 és el límit: posa-hi sempre un número una mica per sobre de les tasques que queden.
+Escriu `/reload` perquè OpenCode carregui la comanda nova i, després, `/run-tasks 6`. Mentre treballa, segueix `PLAN.md` i `git log`: fa totes les tasques que queden, una darrere l'altra i sense que hagis d'intervenir, i pot trigar una bona estona. Cada tasca passa per `[in progress]`, `[in review]` i `[done]`. El 6 és el límit: posa-hi sempre un número una mica per sobre de les tasques que queden.
 
 **Comprova-ho:** totes les tasques són `[done]`, hi ha un commit per tasca i `npm test` passa. Si el bucle s'atura abans, llegeix el motiu a `PLAN.md`, corregeix-lo i torna a executar `/run-tasks`.
 

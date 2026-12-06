@@ -208,7 +208,7 @@ El servidor **IETI Agents** és el servidor de models del curs, de l'**Institut 
    $p=Join-Path $env:TEMP ('ieti-set-agents-server-'+[Guid]::NewGuid().ToString('N')+'.ps1'); try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 30 -ErrorAction Stop -Uri 'https://agents.ieti.site/downloads/set_agents_opencode.ps1' -OutFile $p; & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $p } finally { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
    ```
 
-3. Reinicia OpenCode.
+3. Si tens OpenCode obert, escriu-hi `/reload` perquè carregui la configuració nova.
 
 **Què fa l'script.** Configura OpenCode de manera **global** per al teu usuari, no per a un projecte concret. Així el servidor IETI apareix a tots els projectes:
 

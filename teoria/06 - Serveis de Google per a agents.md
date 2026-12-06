@@ -95,7 +95,7 @@ Afegeix a AGENTS.md (crea'l si no existeix) la secció # MCPs, si encara no hi �
 
 La ruta absoluta conté el nom de la teva carpeta d'usuari. No és cap secret, però vol dir que si mous o copies el projecte cal tornar a configurar l'MCP.
 
-Reinicia OpenCode i comprova amb `opencode mcp list` (al terminal) que `google-sheets` surt connectat. Després, executa aquest prompt a OpenCode dins del projecte:
+Escriu `/reload` a OpenCode i comprova amb `opencode mcp list` (al terminal) que `google-sheets` surt connectat. Després, executa aquest prompt a OpenCode dins del projecte:
 ```text
 Fes servir l'MCP de Google Sheets amb el full "Lliuraments" de la carpeta compartida.
 Llegeix data/lliuraments.json i escriu-hi una fila per alumne amb: nom, pràctiques lliurades dins del termini, lliurades tard i pendents.
@@ -156,7 +156,7 @@ Afegeix a la secció # MCPs d'AGENTS.md aquesta línia, exactament en anglès:
 - Gmail MCP: read-only access to my inbox (gmail.readonly scope). Never try to send, modify or delete emails.
 ```
 
-Reinicia OpenCode, comprova amb `opencode mcp list` que `gmail` surt connectat i executa aquest prompt a OpenCode dins del projecte:
+Escriu `/reload` a OpenCode, comprova amb `opencode mcp list` que `gmail` surt connectat i executa aquest prompt a OpenCode dins del projecte:
 ```text
 Fes servir l'MCP de Gmail per resumir els 10 correus més importants dels dos últims dies. Mostra'n l'assumpte.
 ```
@@ -184,7 +184,7 @@ Return only a numbered list with subject, sender and received date.
 Do not modify, archive, mark as read, delete or reply to any email.
 ```
 
-Reinicia OpenCode i executa `/gmail-important`.
+Escriu `/reload` perquè OpenCode carregui la comanda i executa `/gmail-important`.
 
 > Fixa't que hi ha dos límits. L'última línia de la comanda és una **instrucció**: l'agent normalment la segueix, però un correu maliciós podria intentar convèncer-lo del contrari. El *scope* `gmail.readonly` és un **permís**: encara que l'agent ho intentés, no podria. Quan un MCP pot fer coses irreversibles, limita'l sempre amb permisos, no només amb instruccions.
 

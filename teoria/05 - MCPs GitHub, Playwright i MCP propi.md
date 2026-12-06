@@ -157,7 +157,7 @@ Afegeix a l'AGENTS.md d'aquest projecte (crea'l si no existeix) aquesta secció,
 
 El fitxer global és fora del projecte: OpenCode et demanarà permís per escriure-hi. Accepta-ho només per a aquest fitxer.
 
-Reinicia OpenCode i comprova-ho amb `opencode mcp list` (al terminal): han de sortir `github` i `playwright` connectats. Com que són globals, també sortiran si executes `opencode mcp list` des de qualsevol altra carpeta.
+Escriu `/reload` a OpenCode i comprova-ho amb `opencode mcp list` (al terminal): han de sortir `github` i `playwright` connectats. Com que són globals, també sortiran si executes `opencode mcp list` des de qualsevol altra carpeta.
 
 ![MCPs disponibles](assets/images/captures/05-opencode-mcp-list.png)
 
@@ -288,7 +288,7 @@ Afegeix a la secció # MCPs d'AGENTS.md aquesta línia, exactament en anglès:
 - computer-use MCP: desktop control, only for the apps listed in COMPUTER_USE_ALLOWED_APPS. Disable it ("disabled": true) when not in use.
 ```
 
-Reinicia OpenCode i comprova amb `opencode mcp list` que `computer-use` surt connectat. Després, comprova que té els permisos que necessita:
+Escriu `/reload` a OpenCode i comprova amb `opencode mcp list` que `computer-use` surt connectat. Després, comprova que té els permisos que necessita:
 
 ```text
 Fes servir l'eina doctor de l'MCP computer-use i explica'm quins permisos o dependències falten en aquest ordinador i com activar-los.
@@ -312,7 +312,7 @@ El prompt insisteix en dues coses perquè són els errors més habituals:
 
 **Comprova-ho:** el resultat és 4736. Prova també de demanar-li que obri una aplicació que no és a la llista (per exemple, el navegador): ha de respondre que no té permís.
 
-Quan acabis, posa `"disabled": true` a `computer-use` a `opencode.json` i reinicia OpenCode. Desactivat, no ocupa context ni pot fer res.
+Quan acabis, posa `"disabled": true` a `computer-use` a `opencode.json` i escriu `/reload` a OpenCode. Desactivat, no ocupa context ni pot fer res.
 
 ---
 
@@ -331,7 +331,7 @@ Un MCP propi permet obligar els agents a retornar una **estructura validada**. P
 
 El servidor es crea amb un sol prompt, que és al pas 4 de l'[enunciat de la T5](../enunciats/05%20-%20Tasca%20T5.md): fixa les dependències permeses, l'eina que exposa, on desa els informes i com es prova.
 
-Després de crear-lo cal reiniciar OpenCode i comprovar amb `opencode mcp list` que `task-contract` surt connectat. `node_modules/` ja és al `.gitignore` de la sessió 01 (la regla val per a qualsevol carpeta).
+Després de crear-lo cal escriure `/reload` a OpenCode i comprovar amb `opencode mcp list` que `task-contract` surt connectat. `node_modules/` ja és al `.gitignore` de la sessió 01 (la regla val per a qualsevol carpeta).
 
 El `README.md` d'un MCP ha d'explicar: què fa, quines eines exposa, com es fan servir i com es proven.
 

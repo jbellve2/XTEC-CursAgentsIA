@@ -20,6 +20,7 @@ El número `0X` lliga les quatre peces. **Un canvi de contingut s'ha de reflecti
 - **Claus.** Mai al repositori: a `.secrets/` o `keys.env`, tots dos al `.gitignore`.
 - **Dreceres.** Per canviar d'agent és «MAJ + TAB», i només a l'OpenCode de terminal. Mai «TAB» sol.
 - **Cap nom de model concret.** Els apunts, enunciats i diapositives no anomenen models (canvien d'una edició a l'altra): es parla de «el model» o de l'àlies genèric `active-model`. Quan un fitxer de configuració necessita un nom real, es fa servir un marcador (`<MODEL_LOCAL>`) i el valor es posa només a `teoria/README.md`, apartat «Models d'aquesta edició». El tema 08 és l'excepció: tracta de models i servidors concrets.
+- **Recarregar l'arnès.** Després de crear o canviar agents, comandes, skills, `opencode.json` o el codi d'un MCP s'escriu `/reload` a OpenCode. No escriguis «reinicia OpenCode» ni «surt i torna-hi a entrar»: a OpenCode 2 el servidor continua en marxa quan es tanca el client, i els fitxers nous no sempre es carreguen sols.
 - **Fets d'OpenCode.** Comprova'ls a la documentació (opencode.ai/docs) o als apunts abans d'escriure'ls; no els donis de memòria.
 - Els prompts i els exemples de codi dels apunts es copien literalment a classe: han de funcionar tal com estan escrits.
 

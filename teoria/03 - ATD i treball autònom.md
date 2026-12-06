@@ -256,6 +256,8 @@ Llegeix @prompts/prompt-sudoku.md i genera els tres prompts a prompts/.
 Implementa la descripció de @prompts/prompt-sudoku-arnes.md
 ```
 
+Escriu `/reload` perquè OpenCode carregui l'arnès: amb MAJ + TAB ha d'aparèixer l'agent orquestrador que s'acaba de crear.
+
 **3 · Les tasques.**
 
 ```text
@@ -360,13 +362,7 @@ Only the orchestrator edits PLAN.md. Never work on more than one task.
 The orchestrator makes the commit itself. Its only shell commands are git status, git diff, git log, git add and git commit: run them one at a time, never chained with && or ;.
 ```
 
-En un altre terminal, des de `ia-03-sudoku`, serveix el projecte i deixa'l obert: si el Sudoku fa servir mòduls de JavaScript, obrir l'HTML directament des del disc (`file://`) no funciona. Quan arribem a la sessió 05, el mateix servidor el farà servir Playwright:
-
-```bash
-npx serve .
-```
-
-Prova `/next-task` un cop i revisa el diff i `PLAN.md`. Després, el bucle:
+Escriu `/reload` perquè OpenCode carregui la comanda. Prova `/next-task` un cop i revisa el diff i `PLAN.md`. Després, el bucle:
 
 ```text
 Crea l'arxiu .agents/commands/run-tasks.md amb exactament aquest contingut, i a la línia agent: posa el mateix agent que a next-task.md:
@@ -383,7 +379,17 @@ Read .agents/commands/next-task.md and follow its steps once per cycle. Do not c
 - At the end, print a summary: tasks done in this run, the task that failed (if any) and what is left.
 ```
 
-A la demostració s'executa `/run-tasks 3` (tres tasques com a màxim) i se segueixen `PLAN.md` i `git log` mentre treballa. Quan s'atura, s'obre el Sudoku a `http://localhost:3000`. A la T3 cada alumne ja té `/next-task`, de la T2: hi afegeix `/run-tasks` i executa el bucle amb les seves tasques.
+A la demostració, després d'un `/reload` perquè OpenCode carregui la comanda, s'executa `/run-tasks 3` (tres tasques com a màxim) i se segueixen `PLAN.md` i `git log` mentre treballa.
+
+Quan el bucle s'atura, se serveix el projecte des de `ia-03-sudoku` per veure què hi ha fet fins ara:
+
+```bash
+npx serve .
+```
+
+I s'obre `http://localhost:3000`. Cal un servidor perquè, si el Sudoku fa servir mòduls de JavaScript, obrir l'HTML directament des del disc (`file://`) no funciona. El pla sol tenir vint tasques o més: amb tres, potser encara no es veu res. Per acabar el joc es torna a executar `/run-tasks` (deu tasques cada vegada, si no s'hi posa cap número) fins que no en queden de `[ready]`; després de cada tasca nova n'hi ha prou amb recarregar la pàgina. Quan arribem a la sessió 05, el mateix servidor el farà servir Playwright.
+
+A la T3 cada alumne ja té `/next-task`, de la T2: hi afegeix `/run-tasks` i executa el bucle amb les seves tasques.
 
 > El límit de tasques i l'aturada en cas d'error són fonamentals: un bucle sense límits pot gastar molts tokens o fer molts canvis incorrectes.
 
