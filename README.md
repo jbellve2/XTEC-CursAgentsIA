@@ -36,10 +36,3 @@ El número `0X` lliga les quatre peces d'un mateix tema.
 ## Com es fa servir a classe
 
 Cada sessió segueix el mateix esquema: el docent explica, fa una activitat guiada o una demostració curta, i l'alumnat treballa pel seu compte en la tasca del projecte «Lliuraments». Les tasques estan pensades per acabar-se a classe.
-
-- Els prompts i els exemples de codi dels apunts es copien literalment: han de funcionar tal com estan escrits.
-- Les claus no es desen mai al repositori: van a `.secrets/` o a `keys.env`, tots dos al `.gitignore`.
-
-## Col·laborar
-
-Les regles de contingut, d'estil i d'edició de les diapositives són a [AGENTS.md](AGENTS.md). La principal: un canvi de contingut s'ha de reflectir a totes les peces que el repeteixen (apunts, diapositiva i notes de l'orador, prompts i enunciat).
