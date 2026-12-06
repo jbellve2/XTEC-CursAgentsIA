@@ -1,6 +1,6 @@
 # Programació amb agents IA
 
-Material del curs «Programació amb agents IA» (XTEC), pensat per a docents de cicles formatius: apunts, diapositives i enunciats de vuit temes. Tot el contingut és en català.
+Material del curs «Programació amb agents IA» (XTEC), pensat per a docents de cicles formatius: apunts, diapositives i enunciats de vuit temes.
 
 El curs es fa amb [OpenCode](https://opencode.ai) i gira al voltant d'un sol projecte, «Lliuraments»: una aplicació web i una eina de terminal perquè un docent porti el seguiment de les pràctiques lliurades. Cada tema hi afegeix una peça.
 
