@@ -247,13 +247,7 @@ Copia [`assets/prompt-sudoku.md`](assets/prompt-sudoku.md) a `prompts/` i revisa
 **1 · Generar els tres prompts.**
 
 ```text
-Llegeix @prompts/prompt-sudoku.md i genera els tres prompts a prompts/. Canvis respecte a l'original:
-- En lloc d'un únic tasks-sudoku.md, les tasques s'han d'escriure una per fitxer a tasks/TXX-nom.md, amb un PLAN.md que les llisti en ordre amb el seu estat.
-- Fes servir aquests estats, tots amb el número de prioritat davant (també [done], que a l'original no en porta): N:[backlog], N:[ready], N:[in progress], N:[in review], N:[done].
-- L'estat només es guarda a PLAN.md.
-- Si la validació d'una tasca falla, torna a N:[ready] amb el motiu escrit a la línia de sota.
-- L'arnès s'ha de crear a .agents/, amb .opencode com a enllaç (sessió 02).
-- Els tres prompts, PLAN.md i les tasques s'han d'escriure en anglès.
+Llegeix @prompts/prompt-sudoku.md i genera els tres prompts a prompts/.
 ```
 
 **2 · L'arnès.**

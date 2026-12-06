@@ -40,7 +40,9 @@ No facis canvis només per:
 - aplicar preferències d’estil;
 - substituir una solució correcta per una alternativa diferent.
 
-L’arnès ha de definir els **agents, subagents i skills** necessaris, sense implementar encara funcionalitats ni generar `tasks-sudoku.md`.
+L’arnès ha de definir els **agents, subagents i skills** necessaris, sense implementar encara funcionalitats ni generar `PLAN.md` ni les tasques.
+
+L’arnès s’ha de crear a `.agents/`, amb `.opencode` com a enllaç simbòlic a `.agents/`.
 
 L’arnès ha d’estar especialment pensat perquè l’agent orquestrador treballi amb poc context i delegui tasques simples a subagents especialitzats.
 
@@ -95,11 +97,11 @@ Ha de definir que:
 * els tests anteriors formen part de la regressió;
 * cap tasca es pot considerar completada si hi ha tests fallant.
 
-### Validació amb navegador
+### Validació amb navegador (opcional)
 
-Ha de permetre validar la interfície mitjançant l’eina o MCP de navegador disponible.
+Només si hi ha disponible una eina o un MCP de navegador: ha de permetre validar la interfície simulant accions reals d’usuari.
 
-Les proves han de simular accions reals d’usuari.
+Si no n’hi ha, la interfície es valida amb els tests.
 
 ### Disseny gràfic
 
@@ -132,9 +134,10 @@ Evita una estètica excessivament decorativa.
 
 # 2. Prompt de definició de tasques
 
-`prompt-sudoku-tasques.md` ha de generar tota la planificació del desenvolupament en un únic arxiu:
+`prompt-sudoku-tasques.md` ha de generar tota la planificació del desenvolupament:
 
-`tasks-sudoku.md`
+* una tasca per fitxer a `tasks/TXX-nom.md`;
+* un `PLAN.md` que llisti les tasques en ordre, amb el seu estat.
 
 No ha d’implementar encara cap funcionalitat.
 
@@ -164,27 +167,29 @@ Divideix el projecte en **tasques petites i ordenades per prioritat i dependènc
 
 Evita tasques grans que impliquin diverses funcionalitats independents.
 
-Cada tasca ha d’indicar com a mínim:
+Cada fitxer de tasca ha d’indicar com a mínim:
 
 * identificador;
-* estat;
-* prioritat;
 * objectiu;
 * dependències;
 * criteris d’acceptació;
 * tests necessaris.
 
-Utilitza aquests estats:
+L’estat i la prioritat només es guarden a `PLAN.md`, amb una línia per tasca: els fitxers de tasca no els repeteixen.
+
+Utilitza aquests estats, tots amb el número de prioritat davant:
 
 * `N:[backlog]`
 * `N:[ready]`
 * `N:[in progress]`
 * `N:[in review]`
-* `[done]`
+* `N:[done]`
 
 On `N` és la prioritat i els números més petits indiquen tasques que s’han de desenvolupar abans.
 
 Només les tasques sense dependències pendents poden quedar `[ready]`.
+
+Si la validació d’una tasca falla, torna a `N:[ready]` amb el motiu escrit a la línia de sota.
 
 ## Funcionalitats a planificar
 
@@ -213,7 +218,7 @@ Funcionalitats més complexes com generació automàtica de Sudokus, notes de ca
 
 Les proves han de formar part de la planificació des del principi.
 
-Prioritza tests de JavaScript per a la lògica i tests de navegador per a la interacció i la UI.
+Prioritza tests de JavaScript per a la lògica i, si hi ha una eina de navegador disponible, tests de navegador per a la interacció i la UI.
 
 Els tests han de ser **acumulatius**:
 
@@ -227,16 +232,16 @@ Agrupa les tasques en fases si això ajuda a mantenir una seqüència clara de d
 
 # 3. Prompt d’implementació
 
-`prompt-sudoku-implementa.md` ha de desenvolupar el projecte a partir de `tasks-sudoku.md`.
+`prompt-sudoku-implementa.md` ha de desenvolupar el projecte a partir de `PLAN.md` i dels fitxers de `tasks/`.
 
 Ha de seguir un **bucle de desenvolupament simple i repetible**, adequat per a agents petits.
 
 Per cada iteració:
 
-1. llegir `tasks-sudoku.md`;
+1. llegir `PLAN.md`;
 2. seleccionar la tasca `[ready]` amb més prioritat;
 3. comprovar-ne les dependències;
-4. marcar-la `[in progress]`;
+4. marcar-la `[in progress]` a `PLAN.md` i llegir només el seu fitxer de `tasks/`;
 5. delegar la implementació a un subagent;
 6. limitar els canvis exclusivament a la tasca actual;
 7. crear o actualitzar els tests necessaris;
@@ -245,7 +250,7 @@ Per cada iteració:
 10. marcar la tasca `[in review]`;
 11. fer-la revisar per un agent diferent de l’implementador;
 12. validar-ne els criteris d’acceptació;
-13. si afecta la UI, validar-la també amb navegador;
+13. si afecta la UI i hi ha una eina de navegador disponible, validar-la també amb navegador;
 14. corregir qualsevol error detectat;
 15. repetir els tests;
 16. marcar-la `[done]` només quan totes les validacions siguin correctes;
@@ -285,5 +290,7 @@ Prioritza sempre:
 * validació abans d’avançar.
 
 Evita prompts excessivament llargs, explicacions teòriques i instruccions redundants.
+
+Els tres prompts, `PLAN.md` i les tasques s’han d’escriure en anglès.
 
 El resultat final d’aquesta execució han de ser exclusivament els tres prompts indicats.
