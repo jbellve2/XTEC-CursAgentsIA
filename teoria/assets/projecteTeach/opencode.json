@@ -25,7 +25,6 @@
   "providers": {
     "opencode": {
       "settings": {
-        "apiKey": "{env:OPENCODE_ZEN_API_KEY}",
         "timeout": 900000,
         "chunkTimeout": 600000
       }

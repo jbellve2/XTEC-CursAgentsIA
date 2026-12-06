@@ -362,15 +362,7 @@ On és la configuració global a cada sistema:
 
 Mai no posis una clau directament a `opencode.json`: acabaria publicada a GitHub.
 
-**Opció 1: variables d'entorn.** Les claus van a `keys.env` (amb un `keys.env.example` sense valors reals) i s'arrenca OpenCode amb un script que les carrega abans. En tens un exemple a [`assets/projecteTeach/`](assets/projecteTeach/) (`run_opencode.sh`, `run_opencode.ps1` i `keys.env.example`); per fer-lo servir en un altre projecte, copia-hi aquests tres arxius:
-
-```bash
-bash run_opencode.sh        # Windows: .\run_opencode.ps1
-```
-
-A `opencode.json` s'hi fa referència amb `{env:NOM_VARIABLE}`. A l'exemple, l'única clau que es carrega així és la d'OpenCode ZEN (`OPENCODE_ZEN_API_KEY`): el servidor IETI ja el configura el seu script, de manera global, i el projecte no en repeteix el proveïdor.
-
-**Opció 2: carpeta `.secrets/` del projecte (recomanada al curs).** La clau va a un arxiu dins de `.secrets/`, a l'arrel del projecte, i l'`opencode.json` del projecte hi fa referència. Així no calen variables d'entorn i funciona també amb **OpenCode Desktop**.
+**Carpeta `.secrets/` del projecte.** La clau va a un arxiu dins de `.secrets/`, a l'arrel del projecte, i l'`opencode.json` del projecte hi fa referència. Funciona igual a l'OpenCode de terminal i a **OpenCode Desktop**.
 
 > **Per al servidor IETI no cal fer res d'això.** El seu script (veure [Connectar amb un proveïdor](#10-connectar-amb-un-proveïdor)) ja guarda la clau a la teva carpeta d'usuari i configura el proveïdor de manera global. `.secrets/` és per a les credencials que només fa servir **un projecte concret**: un servidor de models propi (sessió 08), les credencials de Google (sessió 06)…
 
@@ -406,20 +398,16 @@ git check-ignore -v .secrets/agent_key   # ha de mostrar la línia del .gitignor
 git status                               # .secrets/ no hi ha d'aparèixer
 ```
 
-| | `{env:NOM}` (opció 1) | `{file:ruta}` (opció 2) |
-|---|---|---|
-| On és la clau | Variable d'entorn carregada des de `keys.env` | Arxiu a `.secrets/` |
-| Cal un script per arrencar | Sí (`run_opencode.sh`) | No |
-| OpenCode Desktop | Només si la variable ja existeix al sistema | Sí |
-
 Al llarg del curs totes les credencials (GitHub, Google…) aniran a `.secrets/`, una per arxiu.
 
-> ⚠️ `keys.env` i `.secrets/` **sempre** al `.gitignore`.
+> ⚠️ `.secrets/` **sempre** al `.gitignore`. El `.gitignore` del curs també ignora `keys.env` i `*.env`, per si alguna eina desa claus en un arxiu d'aquest tipus.
 
 ```gitignore
 keys.env
 .secrets/
 ```
+
+> **No facis servir variables d'entorn per a les claus.** `opencode.json` també admet `{env:NOM_VARIABLE}`, i en molts exemples d'internet les claus es carreguen des d'un `keys.env` abans d'obrir OpenCode. A OpenCode 2 això no és fiable: la configuració la llegeix el servidor d'OpenCode, que es queda en marxa en segon pla, i no veu les variables que defineixes després al terminal. Ni `/reload` ni sortir i tornar a entrar hi fan res. Amb `{file:…}` aquest problema no existeix.
 
 ### 13. Agents per defecte: `build` i `plan`
 
@@ -598,4 +586,4 @@ L'enunciat de la T1 és a [enunciats/01 - Tasca T1.md](../enunciats/01%20-%20Tas
 - Un LLM genera text; un agent fa servir un LLM dins d'un bucle pensar → actuar → observar.
 - El model només *demana* eines; l'aplicació les executa.
 - El context ho és tot: com més net i curt, millor treballa el model.
-- OpenCode es configura amb `opencode.json`; les claus van a `.secrets/` o a variables d'entorn, mai al repositori.
+- OpenCode es configura amb `opencode.json`; les claus van a `.secrets/`, mai al repositori.
