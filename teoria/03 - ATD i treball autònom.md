@@ -35,6 +35,8 @@ El mode `build`, sol, té limitacions:
 
 La solució és definir molt bé el context del projecte, **conjuntament amb el mateix agent**. La descomposició atòmica de tasques (ATD, *Atomic Task Decomposition*) divideix l'objectiu en subtasques petites i crea un entorn perquè l'agent pugui encarar projectes grans.
 
+Una tasca és **atòmica** quan l'agent la pot implementar i validar en una sola conversa, sense haver-la de partir més. La idea recorda el «divideix i venceràs» dels algorismes, però aquí no es divideix per eficiència sinó perquè l'agent treballa millor amb contexts acotats, i cada tasca es valida per separat.
+
 ```mermaid
 flowchart LR
   O[Objectiu] --> A[Arnès] --> T[Tasques] --> I[Implementació] --> V{Validació}
