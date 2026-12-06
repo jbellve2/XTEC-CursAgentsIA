@@ -293,11 +293,13 @@ Revisa les tasques **abans** d'implementar-les: cada una té una sola responsabi
 
 Un bucle agèntic és un sistema que repeteix aquests passos tot sol, fins que no queda feina:
 
-1. Troba feina.
-2. Invoca l'agent.
-3. Verifica el resultat.
-4. Guarda l'estat.
-5. Decideix el pas següent.
+1. Troba feina (a `PLAN.md`).
+2. Invoca l'agent (amb la tasca de `tasks/`).
+3. Verifica el resultat (`npm test` i els criteris d'acceptació).
+4. Guarda l'estat (a `PLAN.md`).
+5. Decideix el pas següent (continua o s'atura).
+
+Entre parèntesis, com es fa cada pas a l'arnès del curs.
 
 ```mermaid
 flowchart LR
