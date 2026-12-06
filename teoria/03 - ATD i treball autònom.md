@@ -33,6 +33,8 @@ El mode `build`, sol, té limitacions:
 - No pot planificar projectes complexos.
 - No pot mantenir una planificació entre sessions.
 
+El mode `plan` tampoc no és suficient: planifica, però no modifica el projecte, i el pla es queda a la conversa. No el divideix en tasques que es puguin validar ni en porta l'estat.
+
 La solució és definir molt bé el context del projecte, **conjuntament amb el mateix agent**. La descomposició atòmica de tasques (ATD, *Atomic Task Decomposition*) divideix l'objectiu en subtasques petites i crea un entorn perquè l'agent pugui encarar projectes grans.
 
 Una tasca és **atòmica** quan l'agent la pot implementar i validar en una sola conversa, sense haver-la de partir més. La idea recorda el «divideix i venceràs» dels algorismes, però aquí no es divideix per eficiència sinó perquè l'agent treballa millor amb contexts acotats, i cada tasca es valida per separat.
@@ -77,7 +79,9 @@ Així cada tasca només té la informació necessària, i l'estat del projecte e
 
 > *«Una tasca ha de ser prou petita per poder-se implementar i validar.»*
 
-Evita prompts *one-shot* com «Implementa un tetris». Una tasca atòmica:
+Els prompts *one-shot* com «Implementa un tetris» no poden resoldre projectes complexos: cal una planificació i una organització que permetin fer-ne el seguiment durant diferents sessions.
+
+Una tasca atòmica:
 
 - Té una única responsabilitat principal.
 - Té acotades les dependències i les limitacions (què **no** ha de fer).
