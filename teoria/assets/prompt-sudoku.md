@@ -205,6 +205,11 @@ La planificació ha de cobrir progressivament, com a mínim:
 * validació de columnes;
 * validació de blocs;
 * detecció de conflictes;
+* comprovació de cada número amb la solució;
+* encerts fixats i errors marcats;
+* ressaltat de la selecció i del número seleccionat;
+* teclat numèric amb el recompte de cada número;
+* comptador d’errors;
 * detecció de partida completada;
 * reinici de partida;
 * diferents Sudokus o nivells;
@@ -212,7 +217,67 @@ La planificació ha de cobrir progressivament, com a mínim:
 * accessibilitat;
 * aplicació de la skill gràfica japonesa.
 
-Funcionalitats més complexes com generació automàtica de Sudokus, notes de candidats, undo/redo o persistència poden deixar-se com a millores posteriors si compliquen massa la primera versió.
+Funcionalitats més complexes com generació automàtica de Sudokus, notes de candidats, undo/redo, cronòmetre o persistència poden deixar-se com a millores posteriors si compliquen massa la primera versió.
+
+## Jugabilitat
+
+Aquestes regles defineixen com s’ha de jugar. Són requisits, no suggeriments: cada regla ha d’aparèixer com a criteri d’acceptació d’alguna tasca i ha de tenir tests.
+
+`prompt-sudoku-tasques.md` ha d’incloure **totes** aquestes regles, traduïdes a l’anglès i sense resumir-les ni ometre’n cap.
+
+### Partida i solució
+
+* Cada Sudoku es desa amb la seva **solució completa**. La solució ha de ser vàlida i única, i ha de coincidir amb les cel·les inicials.
+* Una cel·la pot estar en quatre estats: **inicial**, **buida**, **encertada** o **errònia**.
+* Les cel·les inicials no es poden modificar mai.
+
+### Introduir números
+
+* Quan el jugador posa un número, es compara amb la solució.
+* Si és correcte, la cel·la passa a **encertada**: es mostra amb un estil propi, diferent del de les cel·les inicials, i queda **fixada**. Ja no es pot canviar ni esborrar.
+* Si és incorrecte, la cel·la passa a **errònia**: es marca clarament com a error, el comptador d’errors augmenta en un i la cel·la es pot corregir o esborrar.
+* Mentre hi hagi un número erroni, es marquen també les cel·les de la mateixa fila, columna o bloc que tenen aquell mateix número.
+* Només es poden esborrar les cel·les errònies.
+
+### Selecció i ressaltat
+
+* Sempre hi ha com a màxim una cel·la seleccionada, amb un estil clarament visible.
+* Es ressalten amb un to suau **tota la fila, tota la columna i tot el bloc 3×3** de la cel·la seleccionada.
+* El **número seleccionat** és el de la cel·la seleccionada, si en té, o el del botó del teclat numèric que s’ha premut.
+* Es ressalten amb un to fort **totes les cel·les del tauler que contenen el número seleccionat**, siguin inicials o encertades.
+* Es ressalten amb un to suau **totes les files i columnes on ja hi ha el número seleccionat**, senceres: així es veu on ja no pot anar.
+* Els ressaltats es recalculen cada vegada que canvia la selecció o el contingut d’una cel·la.
+
+### Teclat numèric i recompte
+
+* Sota el tauler hi ha un teclat amb els números de l’1 al 9 i un botó d’esborrar.
+* Cada botó mostra **quantes vegades falta posar aquell número**: 9 menys les cel·les inicials i encertades que el contenen. Les cel·les errònies no compten.
+* Quan a un número no li’n falta cap, el seu botó queda **desactivat** i amb un estil apagat. Aquell número tampoc es pot introduir amb el teclat físic.
+* El recompte s’actualitza després de cada jugada.
+
+### Controls
+
+* Amb el ratolí o el dit: seleccionar una cel·la i prémer un número del teclat numèric.
+* Amb el teclat: fletxes per moure la selecció, tecles de l’1 al 9 per posar un número, i Retrocés o Suprimir per esborrar una cel·la errònia.
+* Prémer un número sobre una cel·la inicial o encertada no canvia la cel·la: només selecciona aquell número per ressaltar-lo.
+
+### Final de partida
+
+* La partida s’acaba quan les 81 cel·les són inicials o encertades.
+* En acabar, es mostra un missatge amb el nombre d’errors i el tauler deixa d’acceptar jugades.
+* Reiniciar torna el mateix Sudoku a l’estat inicial i posa el comptador d’errors a zero.
+* Triar un altre Sudoku o nivell comença una partida nova.
+
+### Estats visuals
+
+* Els estats inicial, encertada, errònia, seleccionada i ressaltada s’han de distingir entre si a primera vista.
+* Cap estat pot dependre només del color: cal un segon senyal, com el gruix de la lletra, una vora o una icona.
+
+### Com planificar-ho
+
+* La lògica de la jugabilitat ha de ser en funcions pures, separades de la interfície, perquè es puguin provar amb tests de JavaScript sense navegador. Com a mínim: comprovar un número amb la solució, calcular el recompte de cada número, calcular les cel·les que s’han de ressaltar i detectar el final de partida.
+* La interfície només pinta el que retornen aquestes funcions.
+* Fes una tasca per regla o per grup petit de regles, no una sola tasca de «jugabilitat».
 
 ## Tests i regressions
 
