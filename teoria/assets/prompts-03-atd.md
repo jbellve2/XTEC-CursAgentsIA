@@ -108,7 +108,7 @@ Reinicia OpenCode i executa `/run-tasks 3`. Quan s'aturi, obre `http://localhost
 
 ---
 
-## Part C · Tasques programades
+## Part C · Donar continuïtat a la feina · Tasques programades
 
 > El plugin `opencode-scheduler` (1.3.0) és d'OpenCode 1 i no s'executa a OpenCode 2. La tasca es programa directament al sistema operatiu amb `opencode run`.
 

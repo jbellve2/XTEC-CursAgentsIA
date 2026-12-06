@@ -14,7 +14,7 @@
 |---|---|
 | Explicació · part A: ATD i format de tasques (veure de [Per què](#1-per-què) a [Tasques en Markdown: `PLAN.md` + `tasks/T*.md`](#8-tasques-en-markdown-planmd--taskstmd)) | 30 min |
 | Explicació · part B: bucles agèntics (veure de [Què és un bucle](#9-què-és-un-bucle) a [Peces d'un bucle](#11-peces-dun-bucle)) | 12 min |
-| Explicació · part C: tasques programades, i part D: continuar més tard | 13 min |
+| Explicació · part C: donar continuïtat a la feina (tasques programades i continuar més tard) | 13 min |
 | Guiat · demostració del docent: el Sudoku, de les tasques en Markdown al bucle `/run-tasks` | 20 min |
 | Activitat · tasca T3, cada alumne pel seu compte: les tasques que falten i el bucle `/run-tasks`, a `lliuraments` | 1 h 20 min |
 | **Total a classe** | **2 h 35 min** (55 min d'explicació, 20 min de demostració i 1 h 20 min d'activitat) |
@@ -272,7 +272,7 @@ Revisa les tasques **abans** d'implementar-les: cada una té una sola responsabi
 
 ### 9. Què és un bucle
 
-Un bucle agèntic és un sistema que:
+Un bucle agèntic és un sistema que repeteix aquests passos tot sol, fins que no queda feina:
 
 1. Troba feina.
 2. Invoca l'agent.
@@ -372,9 +372,25 @@ A la demostració s'executa `/run-tasks 3` (tres tasques com a màxim) i se segu
 
 > El límit de tasques i l'aturada en cas d'error són fonamentals: un bucle sense límits pot gastar molts tokens o fer molts canvis incorrectes.
 
+### Abans de deixar-lo sol
+
+Un bucle encadena moltes accions sense que les revisis una per una: els permisos de cada agent i subagent són la xarxa de seguretat (veure [Agents](02%20-%20Harness%20Engineering.md#4-agents-agentsagents), a la sessió 02). A l'arnès de la T2:
+
+| Agent | Què pot fer | Què no pot fer |
+|---|---|---|
+| `orchestrator` | Editar `PLAN.md` i cinc ordres de `git` | Editar el codi |
+| `programmer` | Implementar la tasca | Tocar `PLAN.md` ni `tasks/` |
+| `reviewer` | Executar `npm test` | Editar res |
+
+- Permet només el que la tasca necessita, amb una regla per a cada cosa.
+- Un permís en `ask` fa que OpenCode demani confirmació: si no hi ets, el bucle es queda esperant.
+- Sempre amb límit de tasques i aturada si falla.
+
 ---
 
-## Part C · Tasques programades
+## Part C · Donar continuïtat a la feina
+
+### 12. Tasques programades
 
 > **A classe** aquesta part només s'explica. Fer els quatre passos és una ampliació opcional de la T3, a `lliuraments`; també els pots provar a `ia-03-sudoku`.
 
@@ -427,7 +443,7 @@ prompts/
 
 ---
 
-## Part D · Continuar més tard
+### 13. Continuar més tard
 
 Prompts útils per guardar l'estat **fora de la conversa**:
 

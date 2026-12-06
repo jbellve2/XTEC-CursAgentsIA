@@ -111,6 +111,6 @@ Fes un commit dels canvis que quedin, crea l'etiqueta t3 i fes push de la branca
 
 ## Ampliació (opcional)
 
-- **Una tasca programada.** `prompts/resum-diari.md` i `scripts/resum-diari.sh` (o `.ps1`) amb els prompts de la part C dels apunts, i executa l'script un cop perquè es generi `STATUS.md`.
-- **Continuar més tard.** Demana a l'agent `DECISIONS.md` i `HANDOFF.md` (part D).
+- **Una tasca programada.** `prompts/resum-diari.md` i `scripts/resum-diari.sh` (o `.ps1`) amb els prompts de «Tasques programades» (part C dels apunts), i executa l'script un cop perquè es generi `STATUS.md`.
+- **Continuar més tard.** Demana a l'agent `DECISIONS.md` i `HANDOFF.md` («Continuar més tard», part C).
 - **Més tasques.** Escriu-ne dues més amb idees teves i torna a executar `/run-tasks`.
