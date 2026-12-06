@@ -11,7 +11,23 @@ Prompts de [03 - ATD i treball autònom](../03%20-%20ATD%20i%20treball%20autòno
 
 ## Demostració del docent · Repositori `ia-03-sudoku`
 
-Copia `assets/prompt-sudoku.md` a `prompts/prompt-sudoku.md` i revisa'l.
+### Pas 0 · Repositori nou i `.gitignore`
+
+Crea a GitHub un repositori nou i buit `ia-03-sudoku`, clona'l i obre-hi OpenCode, com a la sessió 01. No es clona cap projecte fet: tot el que hi haurà ho genera OpenCode amb aquests prompts.
+
+```bash
+git clone https://github.com/<usuari>/ia-03-sudoku.git
+cd ia-03-sudoku
+opencode
+```
+
+El mateix `.gitignore` de la sessió 01:
+
+```text
+Crea un .gitignore per a aquest projecte que ignori .secrets/, keys.env, *.env, node_modules/ i .DS_Store. Després fes-ne commit amb el missatge "chore: add .gitignore" i fes push.
+```
+
+Copia `teoria/assets/prompt-sudoku.md`, del repositori del curs, a `prompts/prompt-sudoku.md` del repositori nou i revisa'l.
 
 ### Pas 1 · Generar els tres prompts
 
