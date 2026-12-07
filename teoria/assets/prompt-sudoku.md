@@ -79,7 +79,7 @@ Ha de permetre:
 * actualitzar-ne l’estat;
 * evitar implementar funcionalitats de tasques futures.
 
-### Execució de tasques petites
+### Implementació de tasques petites
 
 Ha de fomentar:
 
