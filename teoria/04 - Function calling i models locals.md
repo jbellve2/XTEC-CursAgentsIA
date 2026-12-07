@@ -14,7 +14,7 @@
 | **Total a classe** | **2 h 20 min** (40 min d'explicació, 15 min de demostració i 1 h 25 min d'activitat) |
 | Fora de classe | Res. Opcional: l'ampliació de la T4 |
 
-Abans de classe: instal·la Ollama i descarrega el model local d'aquesta edició (el nom és al [README](README.md), apartat «Models d'aquesta edició»; uns 2 GB).
+Abans de classe: instal·la Ollama i descarrega el model local d'aquesta edició (el nom és al [README](README.md), apartat «Models d'aquesta edició»; menys de 2 GB).
 
 La mida dels models, la quantització i quin model cap a cada màquina es veuen a la [sessió 08](08%20-%20Servidors%20d'inferència.md).
 
@@ -113,7 +113,7 @@ Cada volta del bucle és un viatge d'anada i tornada:
 | | Direcció | Què conté |
 |---|---|---|
 | **Petició** | programa → model | El `body`: `model`, `messages`, `tools`, `tool_choice`… |
-| **Resposta** | model → programa | Un sol missatge `assistant`: text **o** `tool_calls` |
+| **Resposta** | model → programa | Un sol missatge `assistant`: text, `tool_calls` o totes dues coses |
 
 La resposta del servidor arriba dins de `choices[0].message`. A la primera crida de l'exemple de la Júlia (veure [El bucle de function calling](#3-el-bucle-de-function-calling)), el model no respon amb text: demana una funció.
 
@@ -127,6 +127,12 @@ data.choices[0].message;
 //     function: { name: "get_student_by_name", arguments: "{\"name\":\"Júlia\"}" } }]
 // }
 ```
+
+Tres detalls d'aquesta resposta:
+
+- **Pot portar text i crides alhora.** Per això el programa mira primer si hi ha `tool_calls`: si n'hi ha, les executa; si no, el `content` és la resposta final.
+- **`content` no sempre és `null`.** Quan hi ha crides, alguns servidors hi posen `null` i d'altres un string buit (`""`). No el comparis amb `null`: comprova si hi ha `tool_calls`.
+- **`finish_reason` diu per què ha acabat.** És a `choices[0].finish_reason`: `"stop"` (ha respost), `"tool_calls"` (demana funcions) o `"length"` (s'ha quedat sense tokens). Amb `"length"` el missatge pot arribar **buit**, sense text ni crides. Passa amb models que raonen abans de respondre i hi gasten tot `max_tokens`. No és una resposta final: el programa n'ha d'avisar, i la solució és apujar `MAX_TOKENS`.
 
 `messages` és l'historial, i viatja **sencer a cada petició**. Hi ha missatges escrits pel programa i missatges que són respostes anteriors del model, copiades tal qual. Així és el `messages` de la **segona petició**:
 
@@ -305,7 +311,7 @@ OPENAI_BASE_URL="https://agents.ieti.site/v1/chat/completions"
 OPENAI_API_KEY=""
 OPENAI_MODEL="active-model"
 TEMPERATURE=0
-MAX_TOKENS=800
+MAX_TOKENS=2500
 - app/settings.env.example amb les mateixes variables i els mateixos valors (OPENAI_API_KEY es queda buida).
 - app/src/app.js: defineix loadEnvSettings(), la crida i mostra "Function calling CLI demo".
   loadEnvSettings() llegeix app/settings.env (calcula la ruta a partir de import.meta.url, no del directori actual), ignora les línies buides i les que comencen per #, treu les cometes dels valors i desa cada VARIABLE=valor a process.env.
@@ -403,6 +409,7 @@ Crea app/src/llm.js, que exporti una funció async callModel(messages).
 - Body: { model: OPENAI_MODEL, messages, tools: TOOL_DEFINITIONS, tool_choice: "auto", temperature: Number(TEMPERATURE), max_tokens: Number(MAX_TOKENS) }. Importa TOOL_DEFINITIONS de ./tools.js.
 - Fes servir el fetch integrat de Node. Si la resposta no és ok, llança un error amb l'estat i el text de la resposta.
 - Mostra "REQUEST SENT TO MODEL" amb el body i "MODEL RESPONSE" amb el missatge retornat, tots dos amb JSON.stringify(..., null, 2).
+- Mostra també "FINISH REASON" amb data.choices[0].finish_reason.
 - Retorna data.choices[0].message.
 Encara no canviïs app/src/app.js.
 Escriu en anglès el codi, els noms de funcions, variables i fitxers, els comentaris i els logs.
@@ -460,8 +467,9 @@ Actualitza app/src/app.js per completar el bucle de function calling:
 2. Crida callModel(messages).
 3. Si la resposta té tool_calls: afegeix a messages el missatge assistant una sola vegada, tal com ha arribat. Executa cada crida com al pas 7 i, per a cadascuna, afegeix { role: "tool", tool_call_id: <id d'aquesta crida>, content: JSON.stringify(result) }. Després torna al punt 2.
 4. La primera resposta sense tool_calls és la resposta final: mostra-la i acaba.
+   Excepció: si tampoc té text (content buit o null), no és una resposta final. Mostra l'error "EMPTY MODEL RESPONSE: no text and no tool calls. If FINISH REASON is length, raise MAX_TOKENS." i acaba.
 Permet com a màxim 5 crides al model; si s'arriba al límit, mostra un error i acaba.
-Mostra aquests logs: USER MESSAGE, REQUEST SENT TO MODEL, MODEL RESPONSE, TOOL CALL DETECTED, FUNCTION EXECUTED, TOOL RESULT SENT BACK TO MODEL, FINAL MODEL RESPONSE.
+Mostra aquests logs: USER MESSAGE, REQUEST SENT TO MODEL, MODEL RESPONSE, FINISH REASON, TOOL CALL DETECTED, FUNCTION EXECUTED, TOOL RESULT SENT BACK TO MODEL, FINAL MODEL RESPONSE.
 Fes el codi senzill: un sol bucle a app.js i cap fitxer nou.
 Escriu en anglès el codi, els noms de funcions, variables i fitxers, els comentaris i els logs.
 ```
@@ -486,7 +494,7 @@ Cada execució comença una conversa nova: el programa no recorda les preguntes 
 
 ### 9. No cal un servidor remot
 
-Per a *function calling* n'hi ha prou amb un model petit en local. Fem servir **Ollama**: instal·la'l des de <https://ollama.com/download> (Linux, macOS o Windows). Un cop instal·lat, queda en marxa com a servei a `http://127.0.0.1:11434`; si no ho està, arrenca'l amb `ollama serve`. Descarrega el model abans de classe: són uns 2 GB.
+Per a *function calling* n'hi ha prou amb un model petit en local. Fem servir **Ollama**: instal·la'l des de <https://ollama.com/download> (Linux, macOS o Windows). Un cop instal·lat, queda en marxa com a servei a `http://127.0.0.1:11434`; si no ho està, arrenca'l amb `ollama serve`. Descarrega el model abans de classe: ocupa menys de 2 GB.
 
 ```bash
 ollama pull <MODEL_LOCAL>
@@ -516,7 +524,7 @@ npm start -- "Quines tasques pendents té la Júlia?"
 npm start -- "Quines tasques pendents tenen la Júlia i el Marc?"
 ```
 
-Compara els logs amb els del proxy. Un model petit pot trigar més, equivocar-se d'arguments o fer una volta de més. Per això cal validar els arguments i limitar el nombre de voltes.
+Compara els logs amb els del proxy. Un model petit pot trigar més, equivocar-se d'arguments, fer una volta de més o tornar una resposta buida. Per això cal validar els arguments, limitar el nombre de voltes i avisar quan la resposta arriba buida.
 
 ---
 

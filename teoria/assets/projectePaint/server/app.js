@@ -2,7 +2,7 @@ import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { callModel, getMissingEnvVars, getModelSettings, loadEnvSettings } from "./llm.js";
-import { buildDrawingReply, executeTool, formatModelToolCall, parseCommandsFromText, parseDrawingRequest } from "./tools.js";
+import { buildDrawingReply, executeTool, formatModelToolCall } from "./tools.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,24 +12,18 @@ loadEnvSettings();
 const settings = getModelSettings();
 const app = express();
 
-const SYSTEM_MESSAGE = `You are a drawing assistant. The user may write in any language.
-First translate and normalize the user's drawing request internally into English, then decide which function calls to make.
-Use function calling to draw on the canvas.
-If the user asks for a drawing, always call one or more tools. Do not return only reasoning or an empty response for drawing requests.
+const SYSTEM_MESSAGE = `You are a drawing assistant. Draw on the canvas by calling the functions.
+The canvas is 700x400 pixels. The origin (0,0) is the top-left corner and the center is x=350, y=200.
+Numeric arguments are numbers. Omit every argument the user does not give: the server picks a random valid value.
+Colors are CSS color names in English or hexadecimal values.
+"Border", "outline" and "stroke" of N pixels mean strokeWidth=N.
+If the request is not about drawing, answer briefly without calling functions.`;
 
-Logical canvas size: 700x400 pixels. Origin (0,0) is the top-left corner.
-Available shapes: line, circle, rectangle, square, oval/ellipse, triangle, and star.
-Shapes with an area can use fillColor for the interior/background, strokeColor for the outline/relief, and strokeWidth for outline thickness.
-If the user asks to change the drawing or canvas background color, call set_canvas_background.
-If the user asks for the center of the drawing, use x=350 and y=200.
-For numeric arguments not provided by the user, return the string "random" instead of inventing a number. The server will replace "random" with a valid random value inside the canvas.
-If a line endpoint is partially specified, use the provided coordinate and return "random" for the missing coordinate.
-If the user says "size N pixels" for relief, border, outline, or stroke, interpret it as strokeWidth=N.
-All function argument values should be normalized to English conventions.
-Color arguments must always be valid CSS colors in English or hexadecimal. Do not return non-English color names in function arguments.
-If the request is not about drawing, answer briefly without using tools.`;
+const AFTER_DRAW = "This shape is on the canvas now. Do not call the function again for it. If the request asks for more shapes, draw them; otherwise answer with one short sentence.";
 
 const MAX_HISTORY = 20;
+// A model that keeps adding shapes must not keep the request open forever.
+const MAX_MODEL_CALLS = 8;
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
@@ -63,7 +57,7 @@ app.post("/api/chat", async (req, res, next) => {
       { role: "user", content: userMessage },
     ];
 
-    const result = await runConversation(messages, isDrawingRequest(userMessage));
+    const result = await runConversation(messages);
     const assistantMessage = result.message;
     const commands = result.commands;
     const modelToolCalls = result.modelToolCalls;
@@ -76,26 +70,8 @@ app.post("/api/chat", async (req, res, next) => {
       });
     }
 
-    const parsedCommands = parseCommandsFromText(assistantMessage.content || "");
-    if (parsedCommands.length > 0) {
-      return res.json({
-        reply: buildDrawingReply(parsedCommands),
-        commands: parsedCommands,
-        modelToolCalls,
-      });
-    }
-
-    const fallbackCommands = parseDrawingRequest(userMessage);
-    if (fallbackCommands.length > 0) {
-      return res.json({
-        reply: buildDrawingReply(fallbackCommands),
-        commands: fallbackCommands,
-        modelToolCalls,
-      });
-    }
-
     res.json({
-      reply: assistantMessage.content || "I could not convert that request into drawing commands. Check that the coordinates are complete.",
+      reply: assistantMessage.content || "The model did not call any drawing function.",
       commands: [],
       modelToolCalls,
     });
@@ -123,14 +99,13 @@ app.listen(settings.port, () => {
   console.log(`Configured model: ${settings.model} (${settings.baseUrl})`);
 });
 
-async function runConversation(messages, requireInitialTool = false) {
+async function runConversation(messages) {
   let conversationMessages = limitMessages(messages);
   const commands = [];
   const modelToolCalls = [];
 
-  while (true) {
-    const toolChoice = requireInitialTool && commands.length === 0 ? "required" : "auto";
-    const message = await callModel(conversationMessages, { toolChoice });
+  for (let call = 1; call <= MAX_MODEL_CALLS; call += 1) {
+    const message = await callModel(conversationMessages);
 
     console.log("\nMODEL RESPONSE");
     console.log(message?.content || "(tool calls)", "\n");
@@ -141,11 +116,14 @@ async function runConversation(messages, requireInitialTool = false) {
       conversationMessages.push(message);
 
       for (const toolCall of message.tool_calls) {
-        const result = executeTool(toolCall);
+        const executed = executeTool(toolCall);
         modelToolCalls.push(formatModelToolCall(toolCall));
+        let result = executed;
 
-        if (result.command) {
-          commands.push(result.command);
+        if (executed.command) {
+          commands.push(executed.command);
+          // Tell the model the work is done; a bare result makes some models call again.
+          result = { ok: true, drawn: executed.command, nextStep: AFTER_DRAW };
         }
 
         console.log("FUNCTION EXECUTED");
@@ -171,6 +149,13 @@ async function runConversation(messages, requireInitialTool = false) {
       modelToolCalls: modelToolCalls.filter(Boolean),
     };
   }
+
+  console.log(`STOPPED: reached the limit of ${MAX_MODEL_CALLS} model calls\n`);
+  return {
+    message: { content: `Stopped after ${MAX_MODEL_CALLS} model calls. This is what was drawn so far.` },
+    commands,
+    modelToolCalls: modelToolCalls.filter(Boolean),
+  };
 }
 
 function limitMessages(messages) {
@@ -182,9 +167,4 @@ function limitMessages(messages) {
   }
 
   return messages;
-}
-
-function isDrawingRequest(text) {
-  const normalized = text.toLowerCase();
-  return /\b(draw|drawing|paint|circle|line|rectangle|square|oval|triangle|star|canvas|background)\b/.test(normalized);
 }

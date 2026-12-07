@@ -39,7 +39,7 @@ OPENAI_BASE_URL="https://agents.ieti.site/v1/chat/completions"
 OPENAI_API_KEY=""
 OPENAI_MODEL="active-model"
 TEMPERATURE=0
-MAX_TOKENS=800
+MAX_TOKENS=2500
 - cli/settings.env.example amb les mateixes variables i els mateixos valors (OPENAI_API_KEY es queda buida).
 - cli/src/app.js: defineix loadEnvSettings(), la crida i mostra "Lliuraments CLI".
   loadEnvSettings() llegeix cli/settings.env (calcula la ruta a partir de import.meta.url, no del directori actual), ignora les línies buides i les que comencen per #, treu les cometes dels valors i desa cada VARIABLE=valor a process.env.
@@ -123,6 +123,7 @@ Crea cli/src/llm.js, que exporti una funció async callModel(messages).
 - Body: { model: OPENAI_MODEL, messages, tools: TOOL_DEFINITIONS, tool_choice: "auto", temperature: Number(TEMPERATURE), max_tokens: Number(MAX_TOKENS) }. Importa TOOL_DEFINITIONS de ./tools.js.
 - Fes servir el fetch integrat de Node. Si la resposta no és ok, llança un error amb l'estat i el text de la resposta.
 - Mostra "REQUEST SENT TO MODEL" amb el body i "MODEL RESPONSE" amb el missatge retornat, tots dos amb JSON.stringify(..., null, 2).
+- Mostra també "FINISH REASON" amb data.choices[0].finish_reason.
 - Retorna data.choices[0].message.
 Encara no canviïs cli/src/app.js.
 Escriu en anglès el codi, els noms de funcions, variables i fitxers, els comentaris i els logs.
@@ -174,8 +175,9 @@ Actualitza cli/src/app.js per completar el bucle de function calling:
 2. Crida callModel(messages).
 3. Si la resposta té tool_calls: afegeix a messages el missatge assistant una sola vegada, tal com ha arribat. Executa cada crida com al pas 7 i, per a cadascuna, afegeix { role: "tool", tool_call_id: <id d'aquesta crida>, content: JSON.stringify(result) }. Després torna al punt 2.
 4. La primera resposta sense tool_calls és la resposta final: mostra-la i acaba.
+   Excepció: si tampoc té text (content buit o null), no és una resposta final. Mostra l'error "EMPTY MODEL RESPONSE: no text and no tool calls. If FINISH REASON is length, raise MAX_TOKENS." i acaba.
 Permet com a màxim 5 crides al model; si s'arriba al límit, mostra un error i acaba.
-Mostra aquests logs: USER MESSAGE, REQUEST SENT TO MODEL, MODEL RESPONSE, TOOL CALL DETECTED, FUNCTION EXECUTED, TOOL RESULT SENT BACK TO MODEL, FINAL MODEL RESPONSE.
+Mostra aquests logs: USER MESSAGE, REQUEST SENT TO MODEL, MODEL RESPONSE, FINISH REASON, TOOL CALL DETECTED, FUNCTION EXECUTED, TOOL RESULT SENT BACK TO MODEL, FINAL MODEL RESPONSE.
 Fes el codi senzill: un sol bucle a app.js i cap fitxer nou.
 Actualitza cli/README.md perquè expliqui com es fa una pregunta: npm start -- "question".
 Escriu en anglès el codi, els noms de funcions, variables i fitxers, els comentaris i els logs.
@@ -209,7 +211,7 @@ OPENAI_MODEL="<MODEL_LOCAL>"
 OPENAI_API_KEY=""
 ```
 
-Canvia `<MODEL_LOCAL>` pel nom del model local que vas descarregar. Torna a fer les dues preguntes i compara els logs. Un model petit pot trigar més, equivocar-se d'arguments o fer una volta de més: per això es validen els arguments i es limita el nombre de voltes.
+Canvia `<MODEL_LOCAL>` pel nom del model local que vas descarregar. Torna a fer les dues preguntes i compara els logs. Un model petit pot trigar més, equivocar-se d'arguments, fer una volta de més o tornar una resposta buida: per això es validen els arguments, es limita el nombre de voltes i s'avisa quan la resposta arriba buida.
 
 Desa a `docs/cli-exemple.md` una de les preguntes, la resposta de cada model i què has observat de diferent.
 

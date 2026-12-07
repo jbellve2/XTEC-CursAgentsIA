@@ -27,7 +27,7 @@ Els apunts i les tasques no anomenen cap model concret, perquè canvien d'una ed
 | On es fa servir | Nom | Notes |
 |---|---|---|
 | Servidor del curs, a `opencode.json` i a l'eina `cli/` | `active-model` | És un nom genèric: el model real el decideix el servidor |
-| Model local amb Ollama (tema 04, T4 i T8) | `granite4.1:3b` | Als apunts surt com a `<MODEL_LOCAL>`. Uns 2 GB |
+| Model local amb Ollama (tema 04, T4 i T8) | `lfm3:1.7b` | Als apunts surt com a `<MODEL_LOCAL>`. Menys de 2 GB |
 
 ## Temes
 
@@ -77,4 +77,4 @@ El [projecte final](Projecte%20final.md) és un PDF que recull les tasques i la 
 - Credencials sempre a `.secrets/` (una per arxiu) i `.secrets/` al `.gitignore`. Excepcions: el token de GitHub, a `~/.secrets/` (sessió 05), i les apps pròpies de la sessió 04, que llegeixen la clau de `settings.env`, també ignorat.
 - Diagrames petits en Mermaid dins del Markdown; els més grans a `assets/images/diagrames/*.svg`.
 - Captures de pantalla a `assets/images/captures/`, amb el número de sessió com a prefix.
-- Arxius de partida a `assets/`: `projecteTeach/` (sessió 02), `projectePaint/` (exemple extra de *function calling*, no es fa servir a classe), `todo-app.html` (sessió 05), NOFC i PEC per al RAG (sessió 07), `prompt-sudoku.md` (sessió 03).
+- Arxius de partida a `assets/`: `projecteTeach/` (sessió 02), `projectePaint/` i `projecteForm/` (exemples extra de *function calling*: dibuixar en un canvas i omplir un formulari a partir d'un text; no es fan servir a classe), `todo-app.html` (sessió 05), NOFC i PEC per al RAG (sessió 07), `prompt-sudoku.md` (sessió 03).

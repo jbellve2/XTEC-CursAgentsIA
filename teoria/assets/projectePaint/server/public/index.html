@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ca">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,14 +8,14 @@
   </head>
   <body>
     <main class="app-shell">
-      <section class="canvas-pane" aria-label="Zona de dibuix">
+      <section class="canvas-pane" aria-label="Drawing area">
         <div class="canvas-toolbar">
           <div>
-            <h1>Canvas IA</h1>
-            <p id="model-status">Connectant...</p>
+            <h1>AI Canvas</h1>
+            <p id="model-status">Connecting...</p>
           </div>
-          <button id="clear-button" class="icon-button" type="button" title="Borrar canvas" aria-label="Borrar canvas">
-            <span>Borrar canvas</span>
+          <button id="clear-button" class="icon-button" type="button" title="Clear canvas" aria-label="Clear canvas">
+            <span>Clear canvas</span>
           </button>
         </div>
         <div class="canvas-frame">
@@ -23,10 +23,10 @@
         </div>
       </section>
 
-      <aside class="chat-pane" aria-label="Conversa amb la IA">
+      <aside class="chat-pane" aria-label="Conversation with the AI">
         <div class="chat-header">
-          <h2>Conversa</h2>
-          <span>Function calling</span>
+          <h2>Conversation</h2>
+          <span>Function calling, write requests in English</span>
         </div>
         <div id="messages" class="messages" aria-live="polite"></div>
         <form id="chat-form" class="chat-form">

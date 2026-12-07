@@ -15,7 +15,7 @@ let isConfigured = true;
 
 setupCanvas();
 loadSettings();
-addMessage("assistant", "Write a drawing request and I will convert it into function calls.");
+addMessage("assistant", "Write a drawing request in English and I will convert it into function calls.");
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -27,6 +27,7 @@ form.addEventListener("submit", async (event) => {
   history.push({ role: "user", content: message });
   pruneHistory();
   setBusy(true);
+  const waitingIndicator = addWaitingIndicator();
 
   try {
     const response = await fetch("/api/chat", {
@@ -36,6 +37,7 @@ form.addEventListener("submit", async (event) => {
     });
 
     const payload = await readJsonResponse(response);
+    waitingIndicator.remove();
     if (!response.ok) {
       throw new Error(payload.error || "The request failed.");
     }
@@ -59,6 +61,7 @@ form.addEventListener("submit", async (event) => {
   } catch (error) {
     addMessage("error", error.message);
   } finally {
+    waitingIndicator.remove();
     setBusy(false);
     input.focus();
   }
@@ -123,6 +126,26 @@ function addMessage(role, content) {
   messagesEl.appendChild(item);
   pruneChatItems();
   scrollMessagesToBottom();
+}
+
+// Shown while the request is at the model; the caller removes it when the answer arrives.
+function addWaitingIndicator() {
+  const item = document.createElement("div");
+  item.className = "message assistant waiting";
+  item.setAttribute("role", "status");
+
+  const label = document.createElement("span");
+  label.textContent = "Request sent to the AI. Waiting for the response";
+
+  const dots = document.createElement("span");
+  dots.className = "waiting-dots";
+  dots.setAttribute("aria-hidden", "true");
+  dots.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+
+  item.append(label, dots);
+  messagesEl.appendChild(item);
+  scrollMessagesToBottom();
+  return item;
 }
 
 function addToolCallTrace(toolCalls) {
@@ -239,7 +262,7 @@ function scrollMessagesToBottom() {
 function setBusy(isBusy) {
   input.disabled = isBusy || !isConfigured;
   sendButton.disabled = isBusy || !isConfigured;
-  sendButton.textContent = isBusy ? "Thinking..." : "Send";
+  sendButton.textContent = isBusy ? "Waiting..." : "Send";
 }
 
 function applyCommand(command) {

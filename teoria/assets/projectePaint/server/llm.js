@@ -50,27 +50,35 @@ export function getModelSettings() {
     baseUrl: process.env.OPENAI_BASE_URL,
     model: process.env.OPENAI_MODEL,
     timeoutMs: Number(process.env.OPENAI_TIMEOUT_MS || 900000),
-    maxTokens: Number(process.env.MAX_TOKENS || 700),
+    maxTokens: Number(process.env.MAX_TOKENS || 2500),
     temperature: Number(process.env.TEMPERATURE || 0.1),
   };
 }
 
-export async function callModel(messages, options = {}) {
+export async function callModel(messages) {
   validateEnv();
 
   const settings = getModelSettings();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), settings.timeoutMs);
-  const toolChoice = options.toolChoice || "auto";
 
   const body = {
     model: settings.model,
     messages,
     tools: TOOL_DEFINITIONS,
-    tool_choice: toolChoice,
+    // "auto": the model decides. Forcing a call ("required") made a model send a draft call first.
+    tool_choice: "auto",
     temperature: settings.temperature,
     max_tokens: settings.maxTokens,
   };
+
+  // "low" keeps the reasoning of thinking models on; "none" turns it off.
+  // A thinking model can spend all of max_tokens reasoning and never call a function.
+  // REASONING_EFFORT="" in settings.env sends nothing and leaves the model's default.
+  const reasoningEffort = process.env.REASONING_EFFORT ?? "low";
+  if (reasoningEffort) {
+    body.reasoning_effort = reasoningEffort;
+  }
 
   console.log("REQUEST SENT TO MODEL");
 

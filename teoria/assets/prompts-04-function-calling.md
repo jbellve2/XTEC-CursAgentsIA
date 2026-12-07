@@ -40,7 +40,7 @@ OPENAI_BASE_URL="https://agents.ieti.site/v1/chat/completions"
 OPENAI_API_KEY=""
 OPENAI_MODEL="active-model"
 TEMPERATURE=0
-MAX_TOKENS=800
+MAX_TOKENS=2500
 - app/settings.env.example amb les mateixes variables i els mateixos valors (OPENAI_API_KEY es queda buida).
 - app/src/app.js: defineix loadEnvSettings(), la crida i mostra "Function calling CLI demo".
   loadEnvSettings() llegeix app/settings.env (calcula la ruta a partir de import.meta.url, no del directori actual), ignora les línies buides i les que comencen per #, treu les cometes dels valors i desa cada VARIABLE=valor a process.env.
@@ -167,6 +167,7 @@ Crea app/src/llm.js, que exporti una funció async callModel(messages).
 - Body: { model: OPENAI_MODEL, messages, tools: TOOL_DEFINITIONS, tool_choice: "auto", temperature: Number(TEMPERATURE), max_tokens: Number(MAX_TOKENS) }. Importa TOOL_DEFINITIONS de ./tools.js.
 - Fes servir el fetch integrat de Node. Si la resposta no és ok, llança un error amb l'estat i el text de la resposta.
 - Mostra "REQUEST SENT TO MODEL" amb el body i "MODEL RESPONSE" amb el missatge retornat, tots dos amb JSON.stringify(..., null, 2).
+- Mostra també "FINISH REASON" amb data.choices[0].finish_reason.
 - Retorna data.choices[0].message.
 Encara no canviïs app/src/app.js.
 Escriu en anglès el codi, els noms de funcions, variables i fitxers, els comentaris i els logs.
@@ -236,8 +237,9 @@ Actualitza app/src/app.js per completar el bucle de function calling:
 2. Crida callModel(messages).
 3. Si la resposta té tool_calls: afegeix a messages el missatge assistant una sola vegada, tal com ha arribat. Executa cada crida com al pas 7 i, per a cadascuna, afegeix { role: "tool", tool_call_id: <id d'aquesta crida>, content: JSON.stringify(result) }. Després torna al punt 2.
 4. La primera resposta sense tool_calls és la resposta final: mostra-la i acaba.
+   Excepció: si tampoc té text (content buit o null), no és una resposta final. Mostra l'error "EMPTY MODEL RESPONSE: no text and no tool calls. If FINISH REASON is length, raise MAX_TOKENS." i acaba.
 Permet com a màxim 5 crides al model; si s'arriba al límit, mostra un error i acaba.
-Mostra aquests logs: USER MESSAGE, REQUEST SENT TO MODEL, MODEL RESPONSE, TOOL CALL DETECTED, FUNCTION EXECUTED, TOOL RESULT SENT BACK TO MODEL, FINAL MODEL RESPONSE.
+Mostra aquests logs: USER MESSAGE, REQUEST SENT TO MODEL, MODEL RESPONSE, FINISH REASON, TOOL CALL DETECTED, FUNCTION EXECUTED, TOOL RESULT SENT BACK TO MODEL, FINAL MODEL RESPONSE.
 Fes el codi senzill: un sol bucle a app.js i cap fitxer nou.
 Escriu en anglès el codi, els noms de funcions, variables i fitxers, els comentaris i els logs.
 ```

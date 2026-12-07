@@ -1,0 +1,15 @@
+{
+  "name": "function-calling-form",
+  "version": "1.0.0",
+  "description": "Function calling demo: a model fills an incident form from free text",
+  "main": "server/app.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --watch-path ./server ./server/app.js",
+    "start": "node ./server/app.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
