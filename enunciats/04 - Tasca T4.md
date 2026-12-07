@@ -66,7 +66,7 @@ Amb OpenCode obert a l'arrel del projecte `lliuraments`, executa aquest prompt:
 ```text
 Crea cli/src/tools.js amb aquestes funcions locals. Cadascuna rep un sol objecte amb els arguments i retorna un objecte que es pugui convertir a JSON. No llancen mai excepcions: si hi ha un error, retornen { error: "message" }.
 Llegeixen data/lliuraments.json de l'arrel del repositori amb readFileSync. Calcula la ruta a partir de import.meta.url, no del directori actual, i llegeix el fitxer a cada crida. No hi escriuen mai. El fitxer té tres llistes: practices (id, title, dueDate), students (id, name, group) i deliveries (studentId, practiceId, date).
-- get_student_by_name({ name }): busca l'alumne pel nom, sense distingir majúscules i minúscules, i acceptant només el nom de pila. Retorna l'alumne o { error: "student not found" }.
+- get_student_by_name({ name }): busca l'alumne pel nom, sense distingir majúscules, minúscules ni accents ("julia" troba "Júlia"), i acceptant només el nom de pila. Retorna l'alumne o { error: "student not found" }.
 - get_student_summary({ studentId }): retorna { studentId, delivered, late, pending }: quantes pràctiques ha lliurat dins del termini, quantes tard (date posterior a dueDate) i quantes no ha lliurat.
 - get_pending_practices({ studentId }): retorna { studentId, practices } amb les pràctiques que l'alumne encara no ha lliurat (id, title, dueDate).
 Valida els arguments a cada funció: studentId ha de ser l'id enter d'un alumne que existeixi i name ha de ser un string no buit. Si alguna cosa no és vàlida, retorna { error: "..." }.
@@ -104,11 +104,12 @@ Amb OpenCode obert a l'arrel del projecte `lliuraments`, executa aquest prompt:
 A cli/src/app.js, mantén el codi que hi ha i afegeix una constant SYSTEM_MESSAGE = { role: "system", content: "..." } amb exactament aquest contingut, en anglès:
 "You are an assistant for a teacher using a command-line tool about assignment deliveries. The user may write in Catalan, Spanish, or English. Always answer in the same language as the user. You cannot access the data directly. You can only request the available functions. Use function calling when you need information about students, their deliveries or their pending assignments. Never invent data."
 Afegeix també:
-const messages = [ SYSTEM_MESSAGE, { role: "user", content: "How many assignments has the first student delivered late?" } ];
+const messages = [ SYSTEM_MESSAGE, { role: "user", content: "Quantes pràctiques té pendents <NOM>?" } ];
+Canvia <NOM> pel nom de pila del primer alumne de data/lliuraments.json: mira el fitxer ara i escriu el nom directament al text.
 Mostra messages amb JSON.stringify(messages, null, 2). Encara no cridis cap model.
 ```
 
-**Comprova-ho:** `npm start` mostra l'array `messages` amb el missatge `system` i el de l'usuari.
+**Comprova-ho:** `npm start` mostra l'array `messages` amb el missatge `system` i el de l'usuari, que pregunta per un alumne del teu fitxer de dades.
 
 ## Pas 5 · La crida al model
 
@@ -163,7 +164,7 @@ Actualitza cli/src/app.js:
 Escriu en anglès el codi, els noms de funcions, variables i fitxers, els comentaris i els logs.
 ```
 
-**Comprova-ho:** `npm start` mostra `REQUEST SENT TO MODEL`, `MODEL RESPONSE` i `TOOL CALL DETECTED`, i després el resultat de la funció.
+**Comprova-ho:** `npm start` mostra `REQUEST SENT TO MODEL`, `MODEL RESPONSE` i `TOOL CALL DETECTED` amb `get_student_by_name`, i després el resultat de la funció.
 
 ## Pas 8 · Tancar el bucle
 

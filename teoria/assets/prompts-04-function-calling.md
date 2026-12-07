@@ -88,7 +88,7 @@ Crea les funcions de `app/src/tools.js`. Encara no hi ha model.
 ```text
 Crea app/src/tools.js amb aquestes funcions locals. Cadascuna rep un sol objecte amb els arguments i retorna un objecte que es pugui convertir a JSON. No llancen mai excepcions: si hi ha un error, retornen { error: "message" }.
 Llegeix i escriu app/data/students.json amb readFileSync i writeFileSync. Calcula la ruta a partir de import.meta.url, no del directori actual. Llegeix el fitxer a cada crida.
-- get_student_by_name({ name }): busca l'alumne pel nom, sense distingir majúscules i minúscules. Retorna l'alumne o { error: "student not found" }.
+- get_student_by_name({ name }): busca l'alumne pel nom, sense distingir majúscules, minúscules ni accents ("julia" troba "Júlia"). Retorna l'alumne o { error: "student not found" }.
 - get_pending_tasks({ studentId }): retorna { studentId, tasks } només amb les tasques "pending" de l'alumne.
 - get_incidents({ studentId }): retorna { studentId, incidents } amb les incidències de l'alumne, la més nova primer.
 - add_incident({ studentId, text }): afegeix { studentId, text, date } amb la data actual en format ISO, desa el fitxer i retorna la incidència creada.
