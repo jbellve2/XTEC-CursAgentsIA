@@ -84,7 +84,7 @@ export function normalizeToolCall(toolCall) {
       x: numberOr(args.x, randomInt(margin, CANVAS_WIDTH - margin)),
       y: numberOr(args.y, randomInt(margin, CANVAS_HEIGHT - margin)),
       size,
-      rotation: numberOr(args.rotation, randomInt(0, 359)),
+      rotation: numberOr(args.rotation, 0),
       ...normalizeShapeStyle(args),
     };
   }
@@ -98,7 +98,7 @@ export function normalizeToolCall(toolCall) {
       outerRadius,
       innerRadius: numberOr(args.innerRadius, randomInt(Math.round(outerRadius * 0.35), Math.round(outerRadius * 0.55))),
       points: clamp(Math.round(numberOr(args.points, randomInt(5, 8))), 4, 12),
-      rotation: numberOr(args.rotation, randomInt(0, 359)),
+      rotation: numberOr(args.rotation, 0),
       ...normalizeShapeStyle(args),
     };
   }

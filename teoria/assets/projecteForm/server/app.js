@@ -83,11 +83,13 @@ app.post("/api/chat", async (req, res, next) => {
       .slice(-MAX_HISTORY);
 
     // The browser keeps the form and sends it back, so the server stays stateless.
-    const state = { form: req.body?.form || null, invalidFields: [], userMessage };
+    const state = { form: req.body?.form || null, invalidFields: [] };
     const messages = [{ role: "system", content: buildSystemMessage() }, ...history];
-    if (state.form) {
-      messages.push({ role: "system", content: `Current form: ${JSON.stringify(state.form)}` });
-    }
+    // The model only knows what it is told: without this it guesses the state from the conversation.
+    messages.push({
+      role: "system",
+      content: `Current state. Form: ${state.form ? JSON.stringify(state.form) : "empty"}. Incidents saved in the list: ${loadIncidents().length}. The teacher can also save or clear with the page buttons, so trust this state over the conversation.`,
+    });
     messages.push({ role: "user", content: userMessage });
 
     const result = await runConversation(messages, state);

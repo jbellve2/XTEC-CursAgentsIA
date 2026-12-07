@@ -73,7 +73,7 @@ When the form is filled and accepted, the **Add to list** button saves it and em
 - It is outside `server/` on purpose: `npm run dev` restarts the server when a file in `server/` changes.
 - The button and the `add_to_list` function do the same thing. The server validates the form again before it saves it, with the same rules, because it arrives from the browser.
 - The model can fill and save in one request ("... Add it to the list."): it calls `get_student_by_name`, `fill_incident_form` and `add_to_list` one after the other.
-- `add_to_list` is refused when the teacher's message does not ask to add or save. A small model sometimes saves on its own; the program checks the teacher's words and returns an error, so nothing is saved by surprise.
+- Whether to save is the model's decision: the system message and the result of `fill_incident_form` tell it to call `add_to_list` only when the teacher asks. With `REASONING_EFFORT="none"` the small local model ignores this and saves every incident it fills; with reasoning on it does not.
 
 ## What to look at
 

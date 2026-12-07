@@ -122,7 +122,7 @@ function nextStepFor(invalidFields) {
 }
 
 // The functions never throw: an invalid call returns { error } so the model can fix it.
-// "state" is the form of the current request: { form, invalidFields, rejectedValues, listChanged, userMessage }.
+// "state" is the form of the current request: { form, invalidFields, rejectedValues, listChanged }.
 
 export function get_student_by_name({ name } = {}) {
   if (typeof name !== "string" || name.trim() === "") {
@@ -172,16 +172,7 @@ export function clear_form(_args, state) {
 }
 
 // Same effect as the "Add to list" button: saves the form and empties it for the next incident.
-// Small models tend to save without being asked, so the program checks the teacher's own words.
-const SAVE_REQUEST = /\b(add|save|store|keep|record it|list)\b/i;
-
 export function add_to_list(_args, state) {
-  if (!SAVE_REQUEST.test(state.userMessage || "")) {
-    return {
-      error: "the teacher did not ask to save the incident",
-      nextStep: "Do not call add_to_list again. Answer now: the form is filled and not saved yet.",
-    };
-  }
   if (!state.form) return { error: "the form is empty: call fill_incident_form first, then add_to_list" };
   const result = addIncident(state.form);
   if (result.error) return result;
