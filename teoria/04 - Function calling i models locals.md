@@ -262,7 +262,7 @@ Les crides poden arribar mal formades o amb valors inesperats, sobretot amb mode
 
 ```js
 function get_pending_tasks({ studentId }) {
-  if (!Number.isInteger(studentId)) return { error: "studentId must be an integer" };
+  if (!Number.isInteger(studentId)) return { error: "invalid studentId" };
   const student = data.students.find(s => s.id === studentId);
   if (!student) return { error: "student not found" };
   return { studentId, tasks: data.tasks.filter(t => t.studentId === studentId && t.status === "pending") };

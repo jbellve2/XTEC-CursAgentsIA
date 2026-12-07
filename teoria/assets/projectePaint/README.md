@@ -44,7 +44,6 @@ REASONING_EFFORT="low"
 
 # Local Ollama
 OPENAI_BASE_URL="http://127.0.0.1:11434/v1/chat/completions"
-# OPENAI_MODEL="granite4.1:3b"
 OPENAI_MODEL="lfm3:1.7b"
 OPENAI_API_KEY=""
 ```
