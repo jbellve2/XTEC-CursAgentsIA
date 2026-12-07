@@ -251,7 +251,7 @@ Aquestes regles defineixen com s’ha de jugar. Són requisits, no suggeriments:
 ### Teclat numèric i recompte
 
 * Sota el tauler hi ha un teclat amb els números de l’1 al 9 i un botó d’esborrar.
-* Cada botó mostra **quantes vegades falta posar aquell número** amb un estil menys destacat que el valor numèric del botó: 9 menys les cel·les inicials i encertades que el contenen. Les cel·les errònies no compten.
+* Cada botó mostra **quantes vegades falta posar aquell número** amb un estil visual menys destacat que el valor numèric del botó: 9 menys les cel·les inicials i encertades que el contenen. Les cel·les errònies no compten.
 * Quan a un número no li’n falta cap, el seu botó queda **desactivat** i amb un estil apagat. Aquell número tampoc es pot introduir amb el teclat físic.
 * El recompte s’actualitza després de cada jugada.
 
