@@ -20,35 +20,35 @@
         </div>
         <div class="form-frame">
           <form id="incident-form" class="incident-form" novalidate>
-            <p id="form-status" class="form-status" role="status">Empty. The AI fills this form from your text.</p>
+            <p id="form-status" class="form-status" role="status">Empty. Fill it by hand or describe the incident to the AI.</p>
 
             <div class="field" data-field="studentId">
               <label for="field-student">Student</label>
-              <input id="field-student" type="text" readonly>
+              <select id="field-student"></select>
               <p class="field-error" hidden></p>
             </div>
 
             <div class="field-row">
               <div class="field" data-field="date">
                 <label for="field-date">Date</label>
-                <input id="field-date" type="text" readonly placeholder="YYYY-MM-DD">
+                <input id="field-date" type="date">
                 <p class="field-error" hidden></p>
               </div>
               <div class="field" data-field="type">
                 <label for="field-type">Type</label>
-                <input id="field-type" type="text" readonly>
+                <select id="field-type"></select>
                 <p class="field-error" hidden></p>
               </div>
               <div class="field" data-field="severity">
                 <label for="field-severity">Severity</label>
-                <input id="field-severity" type="text" readonly>
+                <select id="field-severity"></select>
                 <p class="field-error" hidden></p>
               </div>
             </div>
 
             <div class="field" data-field="description">
               <label for="field-description">Description</label>
-              <textarea id="field-description" rows="3" readonly></textarea>
+              <textarea id="field-description" rows="3" maxlength="200"></textarea>
               <p class="field-error" hidden></p>
             </div>
 

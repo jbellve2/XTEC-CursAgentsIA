@@ -368,6 +368,7 @@ textarea:disabled {
 }
 
 .field input,
+.field select,
 .field textarea {
   width: 100%;
   border: 1px solid var(--border);
@@ -380,6 +381,7 @@ textarea:disabled {
 }
 
 .field.invalid input,
+.field.invalid select,
 .field.invalid textarea {
   border-color: #be123c;
   border-width: 2px;

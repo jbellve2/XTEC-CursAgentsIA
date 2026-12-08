@@ -9,9 +9,10 @@
 |---|---|
 | Explicació · part A: function calling (veure de [Tool calling i function calling](#1-tool-calling-i-function-calling) a [Seguretat: valida i limita](#8-seguretat-valida-i-limita)) | 30 min |
 | Explicació · part B: models locals (veure [No cal un servidor remot](#9-no-cal-un-servidor-remot)) | 10 min |
+| Guiat · dos exemples ja fets, paint i formulari (veure [Dos exemples per provar](#10-dos-exemples-per-provar-paint-i-formulari)) | 10 min |
 | Guiat · demostració del docent: una eina CMD ja feta, pregunta a pregunta, llegint els logs | 15 min |
 | Activitat · tasca T4, cada alumne pel seu compte: l'eina `cli/` de `lliuraments`, amb el proxy i amb Ollama | 1 h 25 min |
-| **Total a classe** | **2 h 20 min** (40 min d'explicació, 15 min de demostració i 1 h 25 min d'activitat) |
+| **Total a classe** | **2 h 30 min** (40 min d'explicació, 25 min d'exemples i demostració, i 1 h 25 min d'activitat) |
 | Fora de classe | Res. Opcional: l'ampliació de la T4 |
 
 Abans de classe: instal·la Ollama i descarrega el model local d'aquesta edició (el nom és al [README](README.md), apartat «Models d'aquesta edició»; menys de 2 GB).
@@ -60,7 +61,7 @@ sequenceDiagram
   M-->>P: tool_calls: get_pending_tasks({studentId: 1})
   P->>P: executa la funció
   P->>M: missatge role "tool" amb les tasques
-  M-->>P: La Júlia té pendent «Lliurar pràctica HTML»
+  M-->>P: La Júlia té dues tasques pendents…
   P-->>U: resposta final
 ```
 
@@ -86,7 +87,7 @@ const response = await fetch(OPENAI_BASE_URL, {
   },
   body: JSON.stringify({
     model: OPENAI_MODEL,
-    messages,
+    messages: messages,   // l'array de missatges
     tools: TOOL_DEFINITIONS,
     tool_choice: "auto",
     temperature: Number(TEMPERATURE),   // de settings.env
@@ -204,7 +205,7 @@ La `description` és el que el model llegeix per decidir quan fer servir la func
 
 ### 6. Missatge `system`
 
-Sempre el primer missatge de l'historial. Explica què és l'aplicació, el paper del model, quines funcions pot demanar, què no pot fer, en quin idioma respondre i que **no pot inventar dades**.
+Són les instruccions del programa per al model. Van sempre al principi de l'array `messages` i no canvien durant la conversa. Explica què és l'aplicació, el paper del model, quines funcions pot demanar, què no pot fer, en quin idioma respondre i que **no pot inventar dades**.
 
 ```js
 const SYSTEM_MESSAGE = {
@@ -221,12 +222,14 @@ Never invent student data. Never say that an email has been sent. Only prepare d
 
 Cada missatge de l'array `messages` porta un rol:
 
-| Rol | Contingut |
-|---|---|
-| `system` | Instruccions generals i informació del projecte |
-| `user` | Missatges de l'usuari |
-| `assistant` | Respostes del model: text o peticions d'eines (`tool_calls`) |
-| `tool` | Resultat real d'executar una eina |
+| Rol | Contingut | Quan s'afegeix |
+|---|---|---|
+| `system` | Instruccions generals i informació del projecte | Una vegada, al principi |
+| `user` | Missatges de l'usuari | A cada pregunta |
+| `assistant` | Respostes del model: text o peticions d'eines (`tool_calls`) | Després de cada crida al model |
+| `tool` | Resultat real d'executar una eina | Un per cada `tool_call` executada |
+
+L'historial és aquest array: el programa hi afegeix missatges i el reenvia sencer a cada crida.
 
 Una resposta pot contenir **diverses** crides, cadascuna amb el seu `id`. Per exemple, amb la pregunta «Quines tasques pendents tenen la Júlia i el Marc?», el model necessita els dos ids i els demana a la mateixa resposta:
 
@@ -278,6 +281,79 @@ L'error torna al model com a missatge `tool`: pot corregir la crida o explicar-h
 
 ---
 
+## Part B · Models locals i exemples
+
+### 9. No cal un servidor remot
+
+Per a *function calling* n'hi ha prou amb un model petit en local. Fem servir **Ollama**: instal·la'l des de <https://ollama.com/download> (Linux, macOS o Windows). Un cop instal·lat, queda en marxa com a servei a `http://127.0.0.1:11434`; si no ho està, arrenca'l amb `ollama serve`. Descarrega el model abans de classe: ocupa menys de 2 GB.
+
+```bash
+ollama pull <MODEL_LOCAL>
+ollama list
+```
+
+`<MODEL_LOCAL>` és el model local d'aquesta edició del curs: el trobaràs al [README](README.md), a l'apartat «Models d'aquesta edició».
+
+Per comprovar que el model funciona i a quina velocitat respon, obre una conversa al terminal:
+
+```bash
+ollama run <MODEL_LOCAL>
+```
+
+Fes-li una pregunta senzilla, millor en anglès (`why is the sky blue?`), i surt de la conversa amb `/bye`. És un model petit pensat per fer crides a funcions, no per conversar. Si més endavant vols esborrar-lo del disc, fes `ollama rm <MODEL_LOCAL>`.
+
+Per canviar de model només cal tocar `settings.env`: comenta les línies del proxy i activa les d'Ollama (sense clau). No cal canviar cap línia de codi: el format de la petició és el mateix.
+
+```ini
+# Proxy del curs
+# OPENAI_BASE_URL="https://agents.ieti.site/v1/chat/completions"
+# OPENAI_MODEL="active-model"
+# OPENAI_API_KEY="<la teva clau>"
+
+# Ollama local
+OPENAI_BASE_URL="http://127.0.0.1:11434/v1/chat/completions"
+OPENAI_MODEL="<MODEL_LOCAL>"
+OPENAI_API_KEY=""
+```
+
+### 10. Dos exemples per provar: paint i formulari
+
+A `teoria/assets/` hi ha dues aplicacions web ja fetes que fan servir *function calling*. Serveixen per veure'l funcionar abans de programar res. Totes dues s'engeguen igual, cadascuna des de la seva carpeta, i tenen el `settings.env` a `server/`:
+
+```bash
+cd teoria/assets/projectePaint
+cp server/settings.env.example server/settings.env
+npm install
+npm run dev
+```
+
+A Windows, el fitxer es copia amb `Copy-Item server\settings.env.example server\settings.env`. Edita `server/settings.env` per triar el proxy (amb la teva clau) o Ollama. Les peticions s'escriuen en anglès: els models petits les entenen millor.
+
+| Exemple | Carpeta | Adreça | Què fa |
+|---|---|---|---|
+| Paint | `projectePaint` | <http://localhost:3000> | Converteix una frase en crides a funcions de dibuix: el model tria la funció i els arguments, i el servidor dibuixa al canvas |
+| Formulari | `projecteForm` | <http://localhost:3001> | Omple un formulari d'incidències a partir d'un text: el model proposa els valors i el servidor els valida |
+
+Frases per provar al paint:
+
+```text
+draw a red square
+draw a blue circle with radius 40 at 100,100
+draw two lines forming an X
+```
+
+Al formulari, omple primer una incidència a mà i prem **Add to list**: és l'aplicació tradicional. Després escriu-la en una frase i deixa que l'ompli el model:
+
+```text
+Marc arrived 20 minutes late today and did not bring his laptop.
+Marc will be absent tomorrow.
+Pol forgot his material again on 2026-12-03. Add it to the list.
+```
+
+La segona té una data futura: el servidor la rebutja i el model ho explica. La tercera omple i desa en una sola petició. A la conversa de la pàgina es veu cada crida amb els seus arguments i si el servidor l'ha acceptada.
+
+---
+
 ## Demostració del docent · Eina CMD amb function calling (`ia-04-function-calling`)
 
 > **Demostració.** Aquesta eina la porta feta el docent, en un repositori seu de proves, i n'ensenya el funcionament: fa les preguntes del final i llegeix els logs amb el grup. Els vuit passos amb què s'ha construït es deixen aquí com a referència. A la T4 cada alumne en construeix una d'igual, pas a pas, sobre les dades del seu projecte: els prompts són a l'[enunciat de la T4](../enunciats/04%20-%20Tasca%20T4.md).
@@ -290,7 +366,7 @@ cd ia-04-function-calling
 opencode
 ```
 
-Tota la sessió es fa en aquest repositori: l'eina CMD es crea a `app/` i a la part B la farem funcionar amb un model local. Construïm l'eina CMD amb OpenCode, prompt a prompt. Els blocs de text de cada pas són prompts: enganxa'ls a OpenCode, obert dins `ia-04-function-calling`. Després de cada pas, **llegeix el codi generat**.
+Tota la sessió es fa en aquest repositori: l'eina CMD es crea a `app/` i al final la farem funcionar també amb un model local. Construïm l'eina CMD amb OpenCode, prompt a prompt. Els blocs de text de cada pas són prompts: enganxa'ls a OpenCode, obert dins `ia-04-function-calling`. Després de cada pas, **llegeix el codi generat**.
 
 > 📋 **Tots els prompts, a punt per copiar:** [`assets/prompts-04-function-calling.md`](assets/prompts-04-function-calling.md). Hi ha els passos 0–8 en ordre, cadascun amb el seu bloc i la comprovació. El repositori comença **buit**: no es copia cap projecte, tot el codi el genera OpenCode amb aquests prompts.
 
@@ -490,34 +566,9 @@ Cada execució comença una conversa nova: el programa no recorda les preguntes 
 
 ---
 
-## Part B · Models locals
+### Amb el model local
 
-### 9. No cal un servidor remot
-
-Per a *function calling* n'hi ha prou amb un model petit en local. Fem servir **Ollama**: instal·la'l des de <https://ollama.com/download> (Linux, macOS o Windows). Un cop instal·lat, queda en marxa com a servei a `http://127.0.0.1:11434`; si no ho està, arrenca'l amb `ollama serve`. Descarrega el model abans de classe: ocupa menys de 2 GB.
-
-```bash
-ollama pull <MODEL_LOCAL>
-ollama list
-```
-
-`<MODEL_LOCAL>` és el model local d'aquesta edició del curs: el trobaràs al [README](README.md), a l'apartat «Models d'aquesta edició».
-
-A la T4 ho faràs amb la teva eina, a `cli/settings.env`. A la demostració, amb l'eina de dalt: edita `app/settings.env`: comenta les línies del proxy i activa les d'Ollama (sense clau). No cal canviar cap línia de codi: el format de la petició és el mateix.
-
-```ini
-# Proxy del curs
-# OPENAI_BASE_URL="https://agents.ieti.site/v1/chat/completions"
-# OPENAI_MODEL="active-model"
-# OPENAI_API_KEY="<la teva clau>"
-
-# Ollama local
-OPENAI_BASE_URL="http://127.0.0.1:11434/v1/chat/completions"
-OPENAI_MODEL="<MODEL_LOCAL>"
-OPENAI_API_KEY=""
-```
-
-Torna a fer les mateixes preguntes, des de `ia-04-function-calling/app`:
+Edita `app/settings.env` com a [No cal un servidor remot](#9-no-cal-un-servidor-remot): comenta les línies del proxy i activa les d'Ollama. A la T4 ho faràs amb la teva eina, a `cli/settings.env`. Torna a fer les mateixes preguntes, des de `ia-04-function-calling/app`:
 
 ```bash
 npm start -- "Quines tasques pendents té la Júlia?"

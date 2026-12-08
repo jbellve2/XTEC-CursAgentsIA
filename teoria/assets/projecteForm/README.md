@@ -4,6 +4,8 @@ Node.js and Express server with a web UI on port 3001. The teacher writes what h
 
 It shows a use of function calling that the other examples do not cover: **extracting structured data from text**. The model never writes the form. It asks for `fill_incident_form` with five arguments, and the server validates every one before accepting them.
 
+The form also works the traditional way, without the model: choose the student, the date, the type and the severity, write the description and press **Add to list**. Use it first to show what the application does, and then let the model fill the same form from a sentence.
+
 ## Development
 
 ```bash
@@ -35,7 +37,7 @@ REASONING_EFFORT="low"
 
 # Local Ollama
 OPENAI_BASE_URL="http://127.0.0.1:11434/v1/chat/completions"
-OPENAI_MODEL="lfm3:1.7b"
+OPENAI_MODEL="lfm3:1.7b-q4_K_M"
 OPENAI_API_KEY=""
 ```
 
@@ -67,7 +69,7 @@ The functions never throw. An invalid call returns `{ error, invalidFields, next
 
 ## Saved incidents
 
-When the form is filled and accepted, the **Add to list** button saves it and empties the form for the next incident. The list is shown under the form, newest first, and **Clear list** deletes it.
+When the five fields are filled, by hand or by the model, the **Add to list** button saves the form and empties it for the next incident. The list is shown under the form, newest first, and **Clear list** deletes it.
 
 - The list is stored in `data/incidents.json`, so it is still there after the server restarts. The file is in `.gitignore`.
 - It is outside `server/` on purpose: `npm run dev` restarts the server when a file in `server/` changes.
@@ -80,7 +82,8 @@ When the form is filled and accepted, the **Add to list** button saves it and em
 - **The page**: each function call appears in the conversation with its arguments and `Accepted` or `Rejected`. Rejected fields are marked in the form with the reason.
 - **The terminal**: the same loop as the command-line tool of session 04 (`REQUEST SENT TO MODEL`, `TOOL CALL DETECTED`, `FUNCTION EXECUTED`, `TOOL RESULT SENT BACK TO MODEL`, `FINAL MODEL RESPONSE`).
 - **Today's date**: the system message is built on every request with the current date, so the model can turn "yesterday" or "last Friday" into a real date.
-- **The form is not server state**: the browser keeps the accepted form and sends it back with each request. Only the saved list lives in the server.
+- **The form is not server state**: the browser keeps the form and sends it back with each request, with the changes made by hand. Only the saved list lives in the server.
+- **The same validation for both**: a form filled by hand is checked by the server when it is added to the list, with the rules the model has to pass. Try a date in the future.
 
 ## Test prompts
 

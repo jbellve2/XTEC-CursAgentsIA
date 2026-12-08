@@ -27,7 +27,7 @@ Els apunts i les tasques no anomenen cap model concret, perquè canvien d'una ed
 | On es fa servir | Nom | Notes |
 |---|---|---|
 | Servidor del curs, a `opencode.json` i a l'eina `cli/` | `active-model` | És un nom genèric: el model real el decideix el servidor |
-| Model local amb Ollama (tema 04, T4 i T8) | `lfm3:1.7b` | Als apunts surt com a `<MODEL_LOCAL>`. Menys de 2 GB |
+| Model local amb Ollama (tema 04, T4 i T8) | `lfm3:1.7b-q4_K_M` | Als apunts surt com a `<MODEL_LOCAL>`. Ocupa 1,1 GB i és la mateixa variant a Windows, Linux i macOS |
 
 ## Temes
 

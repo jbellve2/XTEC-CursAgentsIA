@@ -29,8 +29,10 @@ function buildSystemMessage() {
   const weekday = WEEKDAYS[new Date().getDay()];
   return `You fill a school incident form from the teacher's free text. The teacher writes in English.
 Today is ${todayIso()} (${weekday}). Work out dates such as "today", "yesterday" or "last Monday" from it.
+When the text gives no day, the incident is from today.
 You cannot write the form directly: you can only request the available functions.
-Steps: call get_student_by_name with the student's first name, then call fill_incident_form with every field.
+Steps: call get_student_by_name with the student's first name, then call fill_incident_form once with every field.
+One text is one incident: when it describes two things, choose the main type and put the rest in the description.
 Call add_to_list only when the teacher asks to add or save the incident to the list. If the form is not filled yet, fill it first and then call add_to_list.
 Incident types: ${INCIDENT_TYPES.join(", ")}. Severities: ${SEVERITIES.join(", ")}.
 Never invent a student, a date or any other value.
@@ -137,7 +139,9 @@ async function runConversation(messages, state) {
       return { reply: message?.content || fallbackReply(state), toolCalls };
     }
 
-    messages.push(message);
+    // Only these fields go back to the model: a local model also returns its reasoning,
+    // and sending it again would fill the context.
+    messages.push({ role: "assistant", content: message.content, tool_calls: message.tool_calls });
 
     for (const toolCall of message.tool_calls) {
       const name = toolCall.function?.name;

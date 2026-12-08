@@ -26,6 +26,18 @@ const MAX_HISTORY_MESSAGES = 10;
 const history = [];
 let currentForm = null;
 let isConfigured = true;
+let students = [];
+
+// The traditional way: the teacher fills the fields by hand. Every change updates the
+// form that is sent to the server, so the AI and the teacher work on the same data.
+for (const fieldInput of Object.values(FIELD_INPUTS)) {
+  fieldInput.addEventListener("input", () => {
+    currentForm = readForm();
+    clearFieldErrors();
+    showFormStatus(currentForm ? "edited" : "empty");
+    addButton.disabled = !isComplete(currentForm);
+  });
+}
 
 loadSettings();
 loadIncidents();
@@ -91,6 +103,11 @@ addButton.addEventListener("click", async () => {
     });
     const payload = await readJsonResponse(response);
     if (!response.ok) {
+      // The server validates a form filled by hand with the same rules as one filled by the AI.
+      if (payload.invalidFields) {
+        showFieldErrors(payload.invalidFields, currentForm);
+        showFormStatus("rejected");
+      }
       throw new Error(payload.error || "The incident could not be saved.");
     }
 
@@ -100,7 +117,7 @@ addButton.addEventListener("click", async () => {
     addMessage("assistant", `Incident added to the list (${payload.incidents.length} saved).`);
   } catch (error) {
     addMessage("error", error.message);
-    addButton.disabled = !currentForm;
+    addButton.disabled = !isComplete(currentForm);
   }
 });
 
@@ -159,6 +176,16 @@ async function loadSettings() {
     const response = await fetch("/api/settings");
     const settings = await readJsonResponse(response);
 
+    // The form works by hand even when the model is not configured.
+    allowedValues.textContent =
+      `Allowed types: ${settings.incidentTypes.join(", ")}. Allowed severities: ${settings.severities.join(", ")}. ` +
+      "The date cannot be in the future.";
+    students = settings.students || [];
+    renderStudents(students);
+    fillSelect(FIELD_INPUTS.studentId, students.map((student) => [student.id, `${student.name} (${student.group})`]));
+    fillSelect(FIELD_INPUTS.type, settings.incidentTypes.map((type) => [type, type]));
+    fillSelect(FIELD_INPUTS.severity, settings.severities.map((severity) => [severity, severity]));
+
     if (!settings.configured) {
       disableChat("Configuration missing");
       addMessage("error", `Missing configuration: ${settings.missing.join(", ")}. Create or edit server/settings.env.`);
@@ -166,10 +193,6 @@ async function loadSettings() {
     }
 
     modelStatus.textContent = `${settings.model} - ${settings.baseUrl}`;
-    allowedValues.textContent =
-      `Allowed types: ${settings.incidentTypes.join(", ")}. Allowed severities: ${settings.severities.join(", ")}. ` +
-      "The date cannot be in the future.";
-    renderStudents(settings.students || []);
   } catch {
     disableChat("Configuration unavailable");
     addMessage("error", "Configuration unavailable. The server could not return /api/settings.");
@@ -204,44 +227,80 @@ async function readJsonResponse(response) {
   }
 }
 
-// Shows the form the server accepted. After a rejection it shows the refused values instead,
-// with the invalid fields marked; the accepted form is kept for the next request.
+// Shows the form the server accepted. After a rejection the accepted form stays,
+// and each invalid field shows the refused value and the reason.
 function renderForm(form, invalidFields, rejectedValues = null) {
   currentForm = form || null;
-  const shown = invalidFields.length > 0 && rejectedValues ? rejectedValues : form;
 
-  FIELD_INPUTS.studentId.value = describeStudent(shown);
-  FIELD_INPUTS.date.value = shown?.date ?? "";
-  FIELD_INPUTS.type.value = shown?.type ?? "";
-  FIELD_INPUTS.severity.value = shown?.severity ?? "";
-  FIELD_INPUTS.description.value = shown?.description ?? "";
+  FIELD_INPUTS.studentId.value = form?.studentId ?? "";
+  FIELD_INPUTS.date.value = form?.date ?? "";
+  FIELD_INPUTS.type.value = form?.type ?? "";
+  FIELD_INPUTS.severity.value = form?.severity ?? "";
+  FIELD_INPUTS.description.value = form?.description ?? "";
 
-  for (const fieldEl of document.querySelectorAll(".field")) {
-    const problem = invalidFields.find((item) => item.field === fieldEl.dataset.field);
-    const errorEl = fieldEl.querySelector(".field-error");
-    fieldEl.classList.toggle("invalid", Boolean(problem));
-    errorEl.hidden = !problem;
-    errorEl.textContent = problem ? `Rejected: ${problem.message}` : "";
-  }
+  showFieldErrors(invalidFields, rejectedValues);
+  addButton.disabled = !isComplete(currentForm) || invalidFields.length > 0;
 
-  // Only a form the server accepted can be saved.
-  addButton.disabled = !currentForm || invalidFields.length > 0;
-
-  formStatus.className = "form-status";
   if (invalidFields.length > 0) {
-    formStatus.classList.add("rejected");
-    formStatus.textContent = "Rejected by the server. These values did not pass validation and were not saved.";
-  } else if (form) {
-    formStatus.classList.add("accepted");
-    formStatus.textContent = "Filled by the AI and accepted by the server.";
+    showFormStatus("rejected");
   } else {
-    formStatus.textContent = "Empty. The AI fills this form from your text.";
+    showFormStatus(form ? "accepted" : "empty");
   }
 }
 
-function describeStudent(values) {
-  if (!values || values.studentId === undefined) return "";
-  return values.studentName ? `${values.studentName} (${values.group}) - id ${values.studentId}` : `id ${values.studentId}`;
+// Reads the fields the teacher sees. Returns null when all of them are empty.
+function readForm() {
+  const student = students.find((item) => String(item.id) === FIELD_INPUTS.studentId.value);
+  const form = {
+    studentId: student?.id,
+    studentName: student?.name,
+    group: student?.group,
+    date: FIELD_INPUTS.date.value,
+    type: FIELD_INPUTS.type.value,
+    severity: FIELD_INPUTS.severity.value,
+    description: FIELD_INPUTS.description.value,
+  };
+  const isEmpty = !student && !form.date && !form.type && !form.severity && !form.description.trim();
+  return isEmpty ? null : form;
+}
+
+function isComplete(form) {
+  return Boolean(form && form.studentId && form.date && form.type && form.severity && form.description.trim());
+}
+
+function showFieldErrors(invalidFields, rejectedValues = null) {
+  for (const fieldEl of document.querySelectorAll(".field")) {
+    const field = fieldEl.dataset.field;
+    const problem = invalidFields.find((item) => item.field === field);
+    const errorEl = fieldEl.querySelector(".field-error");
+    fieldEl.classList.toggle("invalid", Boolean(problem));
+    errorEl.hidden = !problem;
+    errorEl.textContent = problem ? `Rejected ${JSON.stringify(rejectedValues?.[field] ?? "")}: ${problem.message}` : "";
+  }
+}
+
+function clearFieldErrors() {
+  showFieldErrors([]);
+}
+
+const FORM_STATUS_TEXT = {
+  empty: "Empty. Fill it by hand or describe the incident to the AI.",
+  edited: "Edited by hand. The server validates it when you add it to the list.",
+  accepted: "Filled by the AI and accepted by the server.",
+  rejected: "Rejected by the server. These values did not pass validation and were not saved.",
+};
+
+function showFormStatus(status) {
+  formStatus.className = "form-status";
+  if (status === "accepted" || status === "rejected") {
+    formStatus.classList.add(status);
+  }
+  formStatus.textContent = FORM_STATUS_TEXT[status];
+}
+
+// A first empty option, so a field can stay without a value.
+function fillSelect(select, options) {
+  select.replaceChildren(new Option("", ""), ...options.map(([value, label]) => new Option(label, value)));
 }
 
 function addMessage(role, content) {
