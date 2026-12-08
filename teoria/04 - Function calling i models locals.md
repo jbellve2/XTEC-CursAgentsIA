@@ -334,6 +334,15 @@ A Windows, el fitxer es copia amb `Copy-Item server\settings.env.example server\
 | Paint | `projectePaint` | <http://localhost:3000> | Converteix una frase en crides a funcions de dibuix: el model tria la funció i els arguments, i el servidor dibuixa al canvas |
 | Formulari | `projecteForm` | <http://localhost:3001> | Omple un formulari d'incidències a partir d'un text: el model proposa els valors i el servidor els valida |
 
+Els dos exemples tenen els mateixos fitxers a `server/`, i són les mateixes peces que l'eina CMD de la demostració. Abans de provar-los, mira on és cada cosa:
+
+| Fitxer | Què hi has de mirar |
+|---|---|
+| `server/llm.js` | `callModel`: la petició al model, amb `messages` i `tools`. És l'únic lloc on es parla amb el model |
+| `server/tools.js` | `TOOL_DEFINITIONS` (l'únic que el model veu de les funcions), el codi que s'executa de debò i la validació dels arguments |
+| `server/app.js` | El missatge `system` i `runConversation`, el bucle: crida el model, executa cada `tool_call`, afegeix el resultat com a missatge `tool` i torna a cridar |
+| `server/public/app.js` | La pàgina: envia la frase al servidor i mostra cada crida amb els seus arguments. No parla mai amb el model |
+
 Frases per provar al paint:
 
 ```text
