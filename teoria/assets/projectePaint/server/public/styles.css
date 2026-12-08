@@ -257,8 +257,9 @@ canvas {
 
 textarea {
   width: 100%;
-  min-height: 92px;
-  max-height: 92px;
+  /* Tall enough for the two example requests of the placeholder. */
+  min-height: 150px;
+  max-height: 150px;
   resize: none;
   border: 1px solid var(--border);
   border-radius: 8px;
