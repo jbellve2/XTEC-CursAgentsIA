@@ -14,7 +14,7 @@ npm run dev
 Open `http://localhost:3000` in a browser with WebGPU (a recent Chrome or Edge) and press **Load model**.
 
 - `npm install` is not needed: `server.js` is a static file server with no dependencies.
-- The first time, the browser downloads the model weights (about 1.1 GB) and shows a progress bar. After that they stay in the browser cache. **Delete model from this browser** frees that space; the next load downloads them again.
+- The first time, the browser downloads the model weights (about 1.1 GB) and shows a progress bar. Then it loads them into memory (step 2 of 2), and the panel shows **Model available** when everything is ready. After that they stay in the browser cache. **Delete model** asks for confirmation and frees that space; the next load downloads them again.
 - The page must be served over `http://localhost` or HTTPS; opening `index.html` as a file does not work.
 
 Write the requests in English: small models handle them more reliably. Colors are CSS color names in English or hexadecimal values. When a request gives no position or size, the page chooses valid random values.

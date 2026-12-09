@@ -12,7 +12,7 @@
         <div class="canvas-toolbar">
           <div>
             <h1>AI Canvas</h1>
-            <p id="model-status">Model not loaded</p>
+            <p>700 x 400 pixels</p>
           </div>
           <button id="clear-button" class="icon-button" type="button" title="Clear canvas" aria-label="Clear canvas">
             <span>Clear canvas</span>
@@ -23,17 +23,32 @@
         </div>
       </section>
 
-      <aside class="chat-pane" aria-label="Conversation with the AI">
-        <div class="chat-header">
-          <h2>Conversation</h2>
-          <span>Function calling in the browser, write requests in English</span>
-        </div>
-        <div id="model-loader" class="model-loader">
-          <button id="load-button" type="button">Load model (1.1 GB the first time)</button>
-          <progress id="model-progress" max="100" value="0" hidden></progress>
-          <p id="model-progress-text" hidden></p>
-          <button id="delete-button" class="secondary" type="button">Delete model from this browser</button>
-        </div>
+      <div class="side-column">
+        <section class="model-pane" aria-label="Model">
+          <div class="model-header">
+            <div>
+              <h2>Model</h2>
+              <span id="model-status">Model not loaded</span>
+            </div>
+            <button id="delete-button" class="small-button" type="button">Delete model</button>
+          </div>
+          <div id="delete-confirm" class="delete-confirm" hidden>
+            <span>Delete the model from this browser?</span>
+            <button id="delete-yes-button" class="small-button danger" type="button">Delete</button>
+            <button id="delete-no-button" class="small-button" type="button">Cancel</button>
+          </div>
+          <div class="model-body">
+            <button id="load-button" type="button">Load model (1.1 GB the first time)</button>
+            <progress id="model-progress" max="100" value="0" hidden></progress>
+            <p id="model-progress-text" hidden></p>
+          </div>
+        </section>
+
+        <aside class="chat-pane" aria-label="Conversation with the AI">
+          <div class="chat-header">
+            <h2>Conversation</h2>
+            <span>Function calling in the browser, write requests in English</span>
+          </div>
         <div id="messages" class="messages" aria-live="polite"></div>
         <form id="chat-form" class="chat-form">
           <textarea
@@ -44,7 +59,8 @@
           ></textarea>
           <button id="send-button" type="submit">Send</button>
         </form>
-      </aside>
+        </aside>
+      </div>
     </main>
 
     <script src="/app.js" type="module"></script>

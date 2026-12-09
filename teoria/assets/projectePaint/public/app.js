@@ -1,4 +1,4 @@
-import { MODEL_ID, callModel, deleteModel, isWebGpuAvailable, loadModel } from "./llm.js";
+import { MODEL_ID, callModel, deleteModel, isModelStored, isWebGpuAvailable, loadModel } from "./llm.js";
 import { executeTool } from "./tools.js";
 
 const canvas = document.querySelector("#drawing-canvas");
@@ -11,6 +11,9 @@ const clearButton = document.querySelector("#clear-button");
 const modelStatus = document.querySelector("#model-status");
 const loadButton = document.querySelector("#load-button");
 const deleteButton = document.querySelector("#delete-button");
+const deleteConfirm = document.querySelector("#delete-confirm");
+const deleteYesButton = document.querySelector("#delete-yes-button");
+const deleteNoButton = document.querySelector("#delete-no-button");
 const modelProgress = document.querySelector("#model-progress");
 const modelProgressText = document.querySelector("#model-progress-text");
 
@@ -33,9 +36,12 @@ const MAX_MODEL_CALLS = 8;
 const history = [];
 let canvasBackground = "#ffffff";
 let isModelReady = false;
+// "Delete model" only works when there is something to delete.
+let hasStoredModel = false;
 
 setupCanvas();
 setBusy(false);
+refreshStoredModel();
 addMessage("assistant", "Load the model, then write a drawing request in English and I will convert it into function calls.");
 
 if (!isWebGpuAvailable()) {
@@ -44,28 +50,35 @@ if (!isWebGpuAvailable()) {
   addMessage("error", "This browser has no WebGPU, which the model needs. Use a recent Chrome or Edge, or the server version in projectePaintOld.");
 }
 
-// Downloads the model into the browser and shows how much is left.
+// Downloads the model into the browser, then loads it into memory.
 loadButton.addEventListener("click", async () => {
   loadButton.disabled = true;
   deleteButton.disabled = true;
+  deleteConfirm.hidden = true;
   modelProgress.hidden = false;
-  modelProgressText.hidden = false;
-  modelProgressText.textContent = "Starting the download...";
+  modelProgress.value = 0;
+  showModelText("Starting the download...");
   modelStatus.textContent = "Loading the model...";
 
   try {
-    await loadModel(({ loaded, total }) => {
-      modelProgress.value = Math.round((loaded / total) * 100);
-      modelProgressText.textContent = `Downloading the model: ${toMegabytes(loaded)} of ${toMegabytes(total)} MB`;
-      // The download ends before the model is ready: the weights still go to the GPU.
-      if (loaded >= total) modelProgressText.textContent = "Download complete. Starting the model...";
+    await loadModel(({ loaded, total, isDownloaded }) => {
+      if (!isDownloaded) {
+        modelProgress.value = Math.round((loaded / total) * 100);
+        showModelText(`Step 1 of 2 - Downloading: ${toMegabytes(loaded)} of ${toMegabytes(total)} MB`);
+        return;
+      }
+
+      // The files are here but the model is not ready: the weights still go to the GPU.
+      // That step reports no progress, so the bar moves without a percentage.
+      modelProgress.removeAttribute("value");
+      showModelText("Step 2 of 2 - Loading the model into memory...");
     });
 
     isModelReady = true;
     loadButton.hidden = true;
     modelProgress.hidden = true;
-    modelProgressText.hidden = true;
-    modelStatus.textContent = `${MODEL_ID} - running in this browser`;
+    showModelText("Model available", true);
+    modelStatus.textContent = MODEL_ID;
     setBusy(false);
     input.focus();
   } catch (error) {
@@ -76,12 +89,33 @@ loadButton.addEventListener("click", async () => {
     modelStatus.textContent = "Model not loaded";
     addMessage("error", `The model could not be loaded: ${error.message}`);
   } finally {
-    deleteButton.disabled = false;
+    await refreshStoredModel();
   }
 });
 
+async function refreshStoredModel() {
+  hasStoredModel = isModelReady || (await isModelStored());
+  deleteButton.disabled = !hasStoredModel;
+}
+
+function showModelText(text, isReady = false) {
+  modelProgressText.hidden = false;
+  modelProgressText.textContent = text;
+  modelProgressText.classList.toggle("ready", isReady);
+}
+
+// "Delete model" only asks; the model is deleted after the confirmation.
+deleteButton.addEventListener("click", () => {
+  deleteConfirm.hidden = false;
+});
+
+deleteNoButton.addEventListener("click", () => {
+  deleteConfirm.hidden = true;
+});
+
 // Removes the model from the GPU and from the browser cache; the next load downloads it again.
-deleteButton.addEventListener("click", async () => {
+deleteYesButton.addEventListener("click", async () => {
+  deleteConfirm.hidden = true;
   deleteButton.disabled = true;
 
   try {
@@ -90,14 +124,14 @@ deleteButton.addEventListener("click", async () => {
     setBusy(false);
     loadButton.hidden = false;
     loadButton.disabled = !isWebGpuAvailable();
-    modelProgress.value = 0;
+    modelProgress.hidden = true;
+    showModelText("Model deleted from this browser.");
     modelStatus.textContent = "Model not loaded";
-    addMessage("assistant", "Model deleted from this browser. Load it again to keep drawing.");
   } catch (error) {
     console.error(error);
     addMessage("error", `The model could not be deleted: ${error.message}`);
   } finally {
-    deleteButton.disabled = false;
+    await refreshStoredModel();
   }
 });
 
@@ -288,7 +322,8 @@ function setBusy(isBusy) {
   input.disabled = isBusy || !isModelReady;
   sendButton.disabled = isBusy || !isModelReady;
   sendButton.textContent = isBusy ? "Waiting..." : "Send";
-  deleteButton.disabled = isBusy;
+  deleteButton.disabled = isBusy || !hasStoredModel;
+  if (isBusy) deleteConfirm.hidden = true;
 }
 
 // One drawing function per command type.

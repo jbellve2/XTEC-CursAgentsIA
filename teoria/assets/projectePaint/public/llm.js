@@ -7,6 +7,7 @@ export const MODEL_ID = "onnx-community/LFM3-1.7B-ONNX";
 // 4-bit weights: about 1.1 GB, downloaded the first time and kept in the browser cache.
 const MODEL_DTYPE = "q4f16";
 const MAX_NEW_TOKENS = 1024;
+const MIN_WEIGHTS_BYTES = 100 * 1024 * 1024;
 
 let generator = null;
 
@@ -15,7 +16,8 @@ export function isWebGpuAvailable() {
 }
 
 // Downloads (or reads from the cache) and starts the model.
-// onProgress receives { loaded, total } in bytes, added up over all the files.
+// onProgress receives { loaded, total } in bytes, added up over all the files, and
+// isDownloaded: true when the files are here and the model is being loaded into memory.
 export async function loadModel(onProgress) {
   const files = new Map();
 
@@ -32,9 +34,19 @@ export async function loadModel(onProgress) {
         loaded += file.loaded;
         total += file.total;
       }
-      onProgress({ loaded, total });
+      // The small files finish before the weights file is announced: wait for the big one.
+      const isDownloaded = loaded >= total && total > MIN_WEIGHTS_BYTES;
+      onProgress({ loaded, total, isDownloaded });
     },
   });
+}
+
+// True when the browser cache holds files of this model.
+export async function isModelStored() {
+  if (!(await caches.has(env.cacheKey))) return false;
+  const cache = await caches.open(env.cacheKey);
+  const requests = await cache.keys();
+  return requests.some((request) => request.url.includes(MODEL_ID));
 }
 
 // Frees the GPU memory and removes the downloaded files from the browser cache.

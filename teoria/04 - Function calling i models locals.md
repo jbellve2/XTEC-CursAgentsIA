@@ -334,7 +334,7 @@ cd teoria/assets/projectePaint
 npm run dev
 ```
 
-Obre <http://localhost:3000> amb un navegador que tingui WebGPU (Chrome o Edge recents) i prem **Load model**. La primera vegada es baixen els pesos del model (1,1 GB), amb una barra de progrés; després es queden a la memòria cau del navegador. El model s'executa a la gràfica del teu ordinador.
+Obre <http://localhost:3000> amb un navegador que tingui WebGPU (Chrome o Edge recents) i prem **Load model**. La primera vegada es baixen els pesos del model (1,1 GB), amb una barra de progrés; després es queden a la memòria cau del navegador. Un cop baixats es carreguen a la memòria, i el panell **Model** mostra «Model available» quan tot és a punt. El model s'executa a la gràfica del teu ordinador.
 
 **El formulari** té servidor i `settings.env`, com l'eina CMD:
 
@@ -417,7 +417,7 @@ draw a blue circle with radius 40 at 100,100
 change the canvas background to gray
 ```
 
-Quan acabis, **Delete model from this browser** esborra el model de la memòria cau del navegador i allibera l'espai.
+Quan acabis, **Delete model** esborra el model de la memòria cau del navegador, després de demanar confirmació, i allibera l'espai.
 
 Al formulari, omple primer una incidència a mà i prem **Add to list**: és l'aplicació tradicional. Després escriu-la en una frase i deixa que l'ompli el model:
 
