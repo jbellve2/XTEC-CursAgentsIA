@@ -6,6 +6,7 @@ import { TOOL_DEFINITIONS } from "./tools.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Reads server/settings.env and stores each VARIABLE=value in process.env.
 export function loadEnvSettings() {
   const envPath = path.resolve(__dirname, "settings.env");
 
@@ -39,6 +40,7 @@ export function validateEnv() {
   }
 }
 
+// Required variables that are missing in settings.env.
 export function getMissingEnvVars() {
   const required = ["OPENAI_BASE_URL", "OPENAI_MODEL"];
   return required.filter((k) => !process.env[k]);
@@ -55,6 +57,7 @@ export function getModelSettings() {
   };
 }
 
+// The only place that talks to the model: sends messages and tools, returns the assistant message.
 export async function callModel(messages) {
   validateEnv();
 
@@ -62,6 +65,7 @@ export async function callModel(messages) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), settings.timeoutMs);
 
+  // The request body, in OpenAI chat completions format.
   const body = {
     model: settings.model,
     messages,
@@ -87,6 +91,7 @@ export async function callModel(messages) {
       "Content-Type": "application/json",
     };
 
+    // The key is sent only when there is one: a local Ollama does not need it.
     if (process.env.OPENAI_API_KEY) {
       headers.Authorization = `Bearer ${process.env.OPENAI_API_KEY}`;
     }

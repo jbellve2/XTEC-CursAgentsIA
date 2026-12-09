@@ -45,6 +45,7 @@ Your final answer is one short sentence for the teacher, with no reasoning.`;
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
+// Settings and allowed values, which the page uses to fill the selects.
 app.get("/api/settings", (_req, res) => {
   const missing = getMissingEnvVars();
   res.json({
@@ -73,6 +74,7 @@ app.delete("/api/incidents", (_req, res) => {
   res.json(clearIncidents());
 });
 
+// One chat request: builds messages with the current state, runs the loop and returns the form.
 app.post("/api/chat", async (req, res, next) => {
   try {
     const userMessage = String(req.body?.message || "").trim();
@@ -143,6 +145,7 @@ async function runConversation(messages, state) {
     // and sending it again would fill the context.
     messages.push({ role: "assistant", content: message.content, tool_calls: message.tool_calls });
 
+    // One tool message per call, with the matching tool_call_id.
     for (const toolCall of message.tool_calls) {
       const name = toolCall.function?.name;
       const { args, result } = executeTool(toolCall, state);
@@ -170,6 +173,7 @@ function fallbackReply(state) {
   return "The model returned an empty answer. Try again or raise MAX_TOKENS in server/settings.env.";
 }
 
+// Parses the arguments and runs the function from TOOLS. An error comes back as a result, not as an exception.
 function executeTool(toolCall, state) {
   const name = toolCall.function?.name;
   const rawArgs = toolCall.function?.arguments || "{}";

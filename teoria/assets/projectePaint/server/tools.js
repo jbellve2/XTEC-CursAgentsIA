@@ -1,16 +1,12 @@
 export const CANVAS_WIDTH = 700;
 export const CANVAS_HEIGHT = 400;
 
+// Turns a model call into a drawing command. Arguments the model does not give
+// get a random valid value. Returns null when the function does not exist.
 export function normalizeToolCall(toolCall) {
   const name = toolCall?.function?.name;
-  const rawArgs = toolCall?.function?.arguments || "{}";
-  let args;
-
-  try {
-    args = typeof rawArgs === "string" ? JSON.parse(rawArgs) : rawArgs;
-  } catch {
-    return null;
-  }
+  // When the arguments are not valid JSON, parseToolArguments returns the raw string.
+  const args = parseToolArguments(toolCall?.function?.arguments || "{}");
 
   if (!name || typeof args !== "object" || args === null) {
     return null;
@@ -117,6 +113,7 @@ export function normalizeToolCall(toolCall) {
   return null;
 }
 
+// Runs the call: returns { command } or { error }, and never throws.
 export function executeTool(toolCall) {
   const command = normalizeToolCall(toolCall);
   if (!command) {
@@ -126,6 +123,7 @@ export function executeTool(toolCall) {
   return { command };
 }
 
+// The call as the model sent it, to show it in the page.
 export function formatModelToolCall(toolCall) {
   const name = toolCall?.function?.name;
   const rawArgs = toolCall?.function?.arguments || "{}";
@@ -140,21 +138,9 @@ export function formatModelToolCall(toolCall) {
   };
 }
 
+// Default reply when the model draws but writes no text.
 export function buildDrawingReply(commands) {
-  const names = commands.map((command) => {
-    if (command.type === "line") return "line";
-    if (command.type === "circle") return "circle";
-    if (command.type === "rectangle") return "rectangle";
-    if (command.type === "square") return "square";
-    if (command.type === "oval") return "oval";
-    if (command.type === "triangle") return "triangle";
-    if (command.type === "star") return "star";
-    if (command.type === "background") return "background";
-    if (command.type === "clear") return "clear";
-    return "shape";
-  });
-
-  return `Done: ${names.join(", ")}.`;
+  return `Done: ${commands.map((command) => command.type).join(", ")}.`;
 }
 
 function parseToolArguments(rawArgs) {
@@ -204,6 +190,7 @@ function cssColor(value, fallback) {
   return value.trim().toLowerCase();
 }
 
+// Builds one function definition in the format the model expects.
 function tool(name, description, properties) {
   return {
     type: "function",
@@ -254,6 +241,7 @@ function colorProperty(description) {
   return { type: "string", description };
 }
 
+// All the model sees of the functions: name, description and parameters.
 export const TOOL_DEFINITIONS = [
   tool("draw_line", "Draws a straight line on the canvas.", {
     x1: numberProperty("Horizontal position of the start, in pixels."),

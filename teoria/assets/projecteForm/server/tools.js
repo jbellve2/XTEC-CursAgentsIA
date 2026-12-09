@@ -11,6 +11,7 @@ export const SEVERITIES = ["low", "medium", "high"];
 export const FORM_FIELDS = ["studentId", "date", "type", "severity", "description"];
 const MAX_DESCRIPTION_LENGTH = 200;
 
+// The students the model can find, from server/data/students.json.
 export function loadStudents() {
   return JSON.parse(readFileSync(DATA_PATH, "utf-8")).students;
 }
@@ -54,6 +55,7 @@ const VALIDATORS = {
   },
 };
 
+// Validates the five fields and returns the list of invalid ones.
 function validateFields(values) {
   const invalidFields = [];
   for (const field of FORM_FIELDS) {
@@ -63,6 +65,7 @@ function validateFields(values) {
   return invalidFields;
 }
 
+// Adds the student's name and group to the form, to show them.
 function withStudent(form) {
   const student = loadStudents().find((item) => item.id === form.studentId);
   return { ...form, studentName: student?.name ?? "", group: student?.group ?? "" };
@@ -117,6 +120,7 @@ const FIX_AND_RETRY = "Fix these fields and call the function again.";
 const TEACHER_ONLY_FIELDS = ["studentId", "date"];
 const AFTER_FILL = "The form is filled but NOT saved. Call add_to_list only if the teacher's message asks to add or save it; otherwise answer now.";
 
+// Picks the advice for the model: fix the call or ask the teacher.
 function nextStepFor(invalidFields) {
   return invalidFields.some((item) => TEACHER_ONLY_FIELDS.includes(item.field)) ? ASK_TEACHER : FIX_AND_RETRY;
 }
@@ -133,6 +137,7 @@ export function get_student_by_name({ name } = {}) {
   return student || { error: `student "${name.trim()}" not found`, knownStudents: students.map((item) => item.name), nextStep: ASK_TEACHER };
 }
 
+// Fills the whole form when the five fields pass validation.
 export function fill_incident_form(args = {}, state) {
   const invalidFields = validateFields(args);
   if (invalidFields.length > 0) {
@@ -151,6 +156,7 @@ export function fill_incident_form(args = {}, state) {
   return { ok: true, form: state.form, nextStep: AFTER_FILL };
 }
 
+// Changes a single field of a form that is already filled.
 export function update_form_field({ field, value } = {}, state) {
   if (!state.form) return { error: "the form is empty: use fill_incident_form first" };
   if (!FORM_FIELDS.includes(field)) return { error: `field must be one of: ${FORM_FIELDS.join(", ")}` };
@@ -182,8 +188,10 @@ export function add_to_list(_args, state) {
   return { ok: true, saved: result.incident, incidentsInList: result.incidents.length };
 }
 
+// Each function name and the code that runs it.
 export const TOOLS = { get_student_by_name, fill_incident_form, update_form_field, clear_form, add_to_list };
 
+// All the model sees of the functions: name, description and parameters.
 export const TOOL_DEFINITIONS = [
   {
     type: "function",

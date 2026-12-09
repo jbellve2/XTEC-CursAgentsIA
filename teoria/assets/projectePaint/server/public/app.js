@@ -17,6 +17,7 @@ setupCanvas();
 loadSettings();
 addMessage("assistant", "Write a drawing request in English and I will convert it into function calls.");
 
+// Sends the text to the server, draws the commands it returns and shows each call.
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const message = input.value.trim();
@@ -79,29 +80,30 @@ function setupCanvas() {
   clearCanvas();
 }
 
+// Asks the server for the settings; when they are missing, disables the chat.
 async function loadSettings() {
   try {
     const response = await fetch("/api/settings");
     const settings = await readJsonResponse(response);
 
     if (!settings.configured) {
-      isConfigured = false;
-      input.disabled = true;
-      sendButton.disabled = true;
-      modelStatus.textContent = "Configuration missing";
+      disableChat("Configuration missing");
       addMessage("error", `Missing configuration: ${settings.missing.join(", ")}. Create or edit server/settings.env.`);
       return;
     }
 
-    isConfigured = true;
     modelStatus.textContent = `${settings.model} - ${settings.baseUrl}`;
   } catch {
-    isConfigured = false;
-    input.disabled = true;
-    sendButton.disabled = true;
-    modelStatus.textContent = "Configuration unavailable";
+    disableChat("Configuration unavailable");
     addMessage("error", "Configuration unavailable. The server could not return /api/settings.");
   }
+}
+
+function disableChat(statusText) {
+  isConfigured = false;
+  input.disabled = true;
+  sendButton.disabled = true;
+  modelStatus.textContent = statusText;
 }
 
 async function readJsonResponse(response) {
@@ -148,6 +150,7 @@ function addWaitingIndicator() {
   return item;
 }
 
+// One block per call: function name and arguments.
 function addToolCallTrace(toolCalls) {
   if (!toolCalls.length) return;
 
@@ -181,6 +184,7 @@ function commandToToolCallTrace(command) {
   };
 }
 
+// The function name that matches each command type.
 function commandToFunctionName(command) {
   const names = {
     line: "draw_line",
@@ -197,50 +201,10 @@ function commandToFunctionName(command) {
   return names[command.type] || command.type || "unknown_function";
 }
 
+// A command is the function's arguments plus "type", so the arguments are everything else.
 function commandToFunctionArguments(command) {
-  if (command.type === "line") {
-    return pick(command, ["x1", "y1", "x2", "y2", "color", "width"]);
-  }
-
-  if (command.type === "circle") {
-    return pick(command, ["x", "y", "radius", "fillColor", "strokeColor", "strokeWidth"]);
-  }
-
-  if (command.type === "rectangle") {
-    return pick(command, ["x", "y", "width", "height", "fillColor", "strokeColor", "strokeWidth"]);
-  }
-
-  if (command.type === "square") {
-    return pick(command, ["x", "y", "size", "fillColor", "strokeColor", "strokeWidth"]);
-  }
-
-  if (command.type === "oval") {
-    return pick(command, ["x", "y", "radiusX", "radiusY", "fillColor", "strokeColor", "strokeWidth"]);
-  }
-
-  if (command.type === "triangle") {
-    return pick(command, ["x", "y", "size", "rotation", "fillColor", "strokeColor", "strokeWidth"]);
-  }
-
-  if (command.type === "star") {
-    return pick(command, ["x", "y", "outerRadius", "innerRadius", "points", "rotation", "fillColor", "strokeColor", "strokeWidth"]);
-  }
-
-  if (command.type === "background") {
-    return pick(command, ["color"]);
-  }
-
-  return {};
-}
-
-function pick(source, keys) {
-  const result = {};
-  for (const key of keys) {
-    if (source[key] !== undefined) {
-      result[key] = source[key];
-    }
-  }
-  return result;
+  const { type, ...args } = command;
+  return args;
 }
 
 function pruneChatItems() {
@@ -265,50 +229,21 @@ function setBusy(isBusy) {
   sendButton.textContent = isBusy ? "Waiting..." : "Send";
 }
 
+// One drawing function per command type.
+const DRAWERS = {
+  clear: clearCanvas,
+  line: drawLine,
+  circle: drawCircle,
+  rectangle: drawRectangle,
+  square: drawSquare,
+  oval: drawOval,
+  triangle: drawTriangle,
+  star: drawStar,
+  background: (command) => setCanvasBackground(command.color),
+};
+
 function applyCommand(command) {
-  if (command.type === "clear") {
-    clearCanvas();
-    return;
-  }
-
-  if (command.type === "line") {
-    drawLine(command);
-    return;
-  }
-
-  if (command.type === "circle") {
-    drawCircle(command);
-    return;
-  }
-
-  if (command.type === "rectangle") {
-    drawRectangle(command);
-    return;
-  }
-
-  if (command.type === "square") {
-    drawSquare(command);
-    return;
-  }
-
-  if (command.type === "oval") {
-    drawOval(command);
-    return;
-  }
-
-  if (command.type === "triangle") {
-    drawTriangle(command);
-    return;
-  }
-
-  if (command.type === "star") {
-    drawStar(command);
-    return;
-  }
-
-  if (command.type === "background") {
-    setCanvasBackground(command.color);
-  }
+  DRAWERS[command.type]?.(command);
 }
 
 function clearCanvas() {
@@ -419,6 +354,7 @@ function polygonPoints(x, y, radius, sides, rotation) {
   return points;
 }
 
+// Draws a closed polygon (triangle or star) from its points.
 function drawClosedPath(points, command) {
   if (!points.length) return;
 

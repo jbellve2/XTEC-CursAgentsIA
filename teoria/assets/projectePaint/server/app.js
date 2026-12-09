@@ -12,6 +12,7 @@ loadEnvSettings();
 const settings = getModelSettings();
 const app = express();
 
+// System message: the model's role and the rules shared by all functions.
 const SYSTEM_MESSAGE = `You are a drawing assistant. Draw on the canvas by calling the functions.
 The canvas is 700x400 pixels. The origin (0,0) is the top-left corner and the center is x=350, y=200.
 Numeric arguments are numbers. Omit every argument the user does not give: the server picks a random valid value.
@@ -19,6 +20,7 @@ Colors are CSS color names in English or hexadecimal values.
 "Border", "outline" and "stroke" of N pixels mean strokeWidth=N.
 If the request is not about drawing, answer briefly without calling functions.`;
 
+// Text sent with the result of every drawing function (see runConversation).
 const AFTER_DRAW = "This shape is on the canvas now. Do not call the function again for it. If the request asks for more shapes, draw them; otherwise answer with one short sentence.";
 
 const MAX_HISTORY = 20;
@@ -28,11 +30,11 @@ const MAX_MODEL_CALLS = 8;
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
+// Settings the page shows in its header.
 app.get("/api/settings", (_req, res) => {
   const missing = getMissingEnvVars();
 
   res.json({
-    port: settings.port,
     model: settings.model,
     baseUrl: settings.baseUrl,
     configured: missing.length === 0,
@@ -40,6 +42,7 @@ app.get("/api/settings", (_req, res) => {
   });
 });
 
+// One chat request: builds messages, runs the loop and returns the drawing commands.
 app.post("/api/chat", async (req, res, next) => {
   try {
     const userMessage = String(req.body?.message || "").trim();
@@ -57,24 +60,11 @@ app.post("/api/chat", async (req, res, next) => {
       { role: "user", content: userMessage },
     ];
 
-    const result = await runConversation(messages);
-    const assistantMessage = result.message;
-    const commands = result.commands;
-    const modelToolCalls = result.modelToolCalls;
+    const { message, commands, modelToolCalls } = await runConversation(messages);
+    // Used only when the model ends without any text.
+    const fallbackReply = commands.length > 0 ? buildDrawingReply(commands) : "The model did not call any drawing function.";
 
-    if (commands.length > 0) {
-      return res.json({
-        reply: assistantMessage.content || buildDrawingReply(commands),
-        commands,
-        modelToolCalls,
-      });
-    }
-
-    res.json({
-      reply: assistantMessage.content || "The model did not call any drawing function.",
-      commands: [],
-      modelToolCalls,
-    });
+    res.json({ reply: message.content || fallbackReply, commands, modelToolCalls });
   } catch (error) {
     next(error);
   }
@@ -99,6 +89,7 @@ app.listen(settings.port, () => {
   console.log(`Configured model: ${settings.model} (${settings.baseUrl})`);
 });
 
+// The function calling loop: while the model asks for functions, run them and call it again.
 async function runConversation(messages) {
   let conversationMessages = limitMessages(messages);
   const commands = [];
@@ -115,6 +106,7 @@ async function runConversation(messages) {
 
       conversationMessages.push(message);
 
+      // One tool message per call, with the matching tool_call_id.
       for (const toolCall of message.tool_calls) {
         const executed = executeTool(toolCall);
         modelToolCalls.push(formatModelToolCall(toolCall));
@@ -158,6 +150,7 @@ async function runConversation(messages) {
   };
 }
 
+// Keeps the system message and the last MAX_HISTORY messages.
 function limitMessages(messages) {
   const systemMessage = messages[0];
   const history = messages.slice(1);

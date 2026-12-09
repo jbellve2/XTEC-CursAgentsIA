@@ -33,7 +33,7 @@ let students = [];
 for (const fieldInput of Object.values(FIELD_INPUTS)) {
   fieldInput.addEventListener("input", () => {
     currentForm = readForm();
-    clearFieldErrors();
+    showFieldErrors([]);
     showFormStatus(currentForm ? "edited" : "empty");
     addButton.disabled = !isComplete(currentForm);
   });
@@ -43,6 +43,7 @@ loadSettings();
 loadIncidents();
 addMessage("assistant", "Describe an incident in English and I will fill the form with function calls.");
 
+// Sends the text and the current form to the server, and shows what the model returns.
 chatForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const message = input.value.trim();
@@ -171,6 +172,7 @@ function renderIncidents(incidents) {
   );
 }
 
+// Asks for the settings and fills the selects with the allowed values.
 async function loadSettings() {
   try {
     const response = await fetch("/api/settings");
@@ -264,10 +266,12 @@ function readForm() {
   return isEmpty ? null : form;
 }
 
+// The "Add to list" button is enabled only when the five fields are filled.
 function isComplete(form) {
   return Boolean(form && form.studentId && form.date && form.type && form.severity && form.description.trim());
 }
 
+// Marks the rejected fields, with the value and the reason.
 function showFieldErrors(invalidFields, rejectedValues = null) {
   for (const fieldEl of document.querySelectorAll(".field")) {
     const field = fieldEl.dataset.field;
@@ -277,10 +281,6 @@ function showFieldErrors(invalidFields, rejectedValues = null) {
     errorEl.hidden = !problem;
     errorEl.textContent = problem ? `Rejected ${JSON.stringify(rejectedValues?.[field] ?? "")}: ${problem.message}` : "";
   }
-}
-
-function clearFieldErrors() {
-  showFieldErrors([]);
 }
 
 const FORM_STATUS_TEXT = {
