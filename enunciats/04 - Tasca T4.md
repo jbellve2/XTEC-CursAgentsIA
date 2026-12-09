@@ -12,6 +12,39 @@ Aquesta tasca es fa amb l'agent **`build`**, directament, sense `/next-task`: l'
 
 > **Com fer servir els prompts.** Obre OpenCode a l'arrel del projecte: `cd lliuraments` i `opencode`. Els blocs `text` són prompts: s'enganxen a OpenCode, amb l'agent **`build`**, un cada vegada i en ordre. Els blocs `bash` i `powershell` van al terminal. Fes la comprovació de cada pas abans de passar al següent.
 
+## Què construiràs
+
+La mateixa eina que s'ha ensenyat a la demostració, ara a `cli/` i amb les dades del teu projecte. Aquest és el recorregut d'una pregunta quan l'eina està acabada:
+
+```mermaid
+sequenceDiagram
+  participant U as Terminal
+  participant A as El bucle<br/>cli/src/app.js
+  participant T as cli/src/tools.js
+  participant M as Model<br/>cli/src/llm.js
+  U->>A: 1 · npm start -- "la pregunta"
+  loop mentre el model respongui amb tool_calls
+    A->>M: 2 · callModel: messages + tools
+    M-->>A: 3 · tool_calls
+    A->>T: TOOLS[name](args)
+    T-->>A: resultat o { error }
+    A->>A: 4 · afegeix el missatge tool
+  end
+  M-->>A: 5 · resposta final, amb text
+  A-->>U: 6 · mostra la resposta
+```
+
+| Pas | On | Què passa |
+|---|---|---|
+| 1 | Terminal → `cli/src/app.js` | `npm start -- "la pregunta"`: la pregunta es llegeix de `process.argv` i s'afegeix a `messages` |
+| 2 | `cli/src/app.js` i `cli/src/llm.js` | El bucle crida `callModel`, que envia al model els `messages` i les `tools` |
+| 3 | Model → `cli/src/tools.js` | El model respon amb `tool_calls`. El bucle busca cada nom a `TOOLS` i executa la funció, que valida els arguments |
+| 4 | `cli/src/app.js` | Cada resultat s'afegeix com a missatge `tool` i es torna al pas 2 |
+| 5 | `cli/src/app.js` | La primera resposta amb text i sense `tool_calls` és la final |
+| 6 | Terminal | Es mostra la resposta i el programa acaba |
+
+Les funcions i les seves definicions es creen als passos 2 i 3, `callModel` al pas 5 i el bucle als passos 7 i 8.
+
 ## Punt de partida
 
 | Què has de tenir | D'on surt |

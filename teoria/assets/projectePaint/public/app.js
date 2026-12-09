@@ -1,0 +1,445 @@
+import { MODEL_ID, callModel, deleteModel, isWebGpuAvailable, loadModel } from "./llm.js";
+import { executeTool } from "./tools.js";
+
+const canvas = document.querySelector("#drawing-canvas");
+const ctx = canvas.getContext("2d");
+const messagesEl = document.querySelector("#messages");
+const form = document.querySelector("#chat-form");
+const input = document.querySelector("#prompt-input");
+const sendButton = document.querySelector("#send-button");
+const clearButton = document.querySelector("#clear-button");
+const modelStatus = document.querySelector("#model-status");
+const loadButton = document.querySelector("#load-button");
+const deleteButton = document.querySelector("#delete-button");
+const modelProgress = document.querySelector("#model-progress");
+const modelProgressText = document.querySelector("#model-progress-text");
+
+// System message: the model's role and the rules shared by all functions.
+const SYSTEM_MESSAGE = `You are a drawing assistant. Draw on the canvas by calling the functions.
+The canvas is 700x400 pixels. The origin (0,0) is the top-left corner and the center is x=350, y=200.
+Numeric arguments are numbers. Omit every argument the user does not give: the page picks a random valid value.
+Colors are CSS color names in English or hexadecimal values.
+"Border", "outline" and "stroke" of N pixels mean strokeWidth=N.
+If the request is not about drawing, answer briefly without calling functions.`;
+
+// Text sent with the result of every drawing function (see runConversation).
+const AFTER_DRAW = "This shape is on the canvas now. Do not call the function again for it. If the request asks for more shapes, draw them; otherwise answer with one short sentence.";
+
+const MAX_CHAT_ITEMS = 25;
+// Earlier requests that are sent again, each with its calls and results.
+const MAX_HISTORY_TURNS = 4;
+// A model that keeps adding shapes must not keep the request open forever.
+const MAX_MODEL_CALLS = 8;
+const history = [];
+let canvasBackground = "#ffffff";
+let isModelReady = false;
+
+setupCanvas();
+setBusy(false);
+addMessage("assistant", "Load the model, then write a drawing request in English and I will convert it into function calls.");
+
+if (!isWebGpuAvailable()) {
+  loadButton.disabled = true;
+  modelStatus.textContent = "WebGPU not available";
+  addMessage("error", "This browser has no WebGPU, which the model needs. Use a recent Chrome or Edge, or the server version in projectePaintOld.");
+}
+
+// Downloads the model into the browser and shows how much is left.
+loadButton.addEventListener("click", async () => {
+  loadButton.disabled = true;
+  deleteButton.disabled = true;
+  modelProgress.hidden = false;
+  modelProgressText.hidden = false;
+  modelProgressText.textContent = "Starting the download...";
+  modelStatus.textContent = "Loading the model...";
+
+  try {
+    await loadModel(({ loaded, total }) => {
+      modelProgress.value = Math.round((loaded / total) * 100);
+      modelProgressText.textContent = `Downloading the model: ${toMegabytes(loaded)} of ${toMegabytes(total)} MB`;
+      // The download ends before the model is ready: the weights still go to the GPU.
+      if (loaded >= total) modelProgressText.textContent = "Download complete. Starting the model...";
+    });
+
+    isModelReady = true;
+    loadButton.hidden = true;
+    modelProgress.hidden = true;
+    modelProgressText.hidden = true;
+    modelStatus.textContent = `${MODEL_ID} - running in this browser`;
+    setBusy(false);
+    input.focus();
+  } catch (error) {
+    console.error(error);
+    loadButton.disabled = false;
+    modelProgress.hidden = true;
+    modelProgressText.hidden = true;
+    modelStatus.textContent = "Model not loaded";
+    addMessage("error", `The model could not be loaded: ${error.message}`);
+  } finally {
+    deleteButton.disabled = false;
+  }
+});
+
+// Removes the model from the GPU and from the browser cache; the next load downloads it again.
+deleteButton.addEventListener("click", async () => {
+  deleteButton.disabled = true;
+
+  try {
+    await deleteModel();
+    isModelReady = false;
+    setBusy(false);
+    loadButton.hidden = false;
+    loadButton.disabled = !isWebGpuAvailable();
+    modelProgress.value = 0;
+    modelStatus.textContent = "Model not loaded";
+    addMessage("assistant", "Model deleted from this browser. Load it again to keep drawing.");
+  } catch (error) {
+    console.error(error);
+    addMessage("error", `The model could not be deleted: ${error.message}`);
+  } finally {
+    deleteButton.disabled = false;
+  }
+});
+
+function toMegabytes(bytes) {
+  return Math.round(bytes / 1024 / 1024).toLocaleString("en-US");
+}
+
+// Runs the loop with the request, draws the commands it returns and shows each call.
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = input.value.trim();
+  if (!message) return;
+
+  input.value = "";
+  addMessage("user", message);
+  setBusy(true);
+  const waitingIndicator = addWaitingIndicator();
+
+  try {
+    // This request's messages: the user's text, then every call, result and answer.
+    const turn = [{ role: "user", content: message }];
+    const { reply, commands } = await runConversation(turn);
+    waitingIndicator.remove();
+
+    if (commands.length > 0) {
+      addToolCallTrace(commands.map(commandToToolCallTrace));
+    } else {
+      addMessage("assistant", reply);
+    }
+
+    // The whole turn is kept, calls included: a history with only the answers
+    // teaches a small model to say "done" without calling any function.
+    history.push(turn);
+    if (history.length > MAX_HISTORY_TURNS) history.shift();
+  } catch (error) {
+    console.error(error);
+    addMessage("error", error.message);
+  } finally {
+    waitingIndicator.remove();
+    setBusy(false);
+    input.focus();
+  }
+});
+
+// The function calling loop: while the model asks for functions, run them and call it again.
+// It is the same loop as in a server; here it runs in the page because the model is here.
+async function runConversation(turn) {
+  const commands = [];
+
+  for (let call = 1; call <= MAX_MODEL_CALLS; call += 1) {
+    const message = await callModel([{ role: "system", content: SYSTEM_MESSAGE }, ...history.flat(), ...turn]);
+    turn.push(message);
+
+    if (!message.tool_calls) {
+      const fallbackReply = commands.length > 0 ? `Done: ${commands.map((command) => command.type).join(", ")}.` : "The model did not call any drawing function.";
+      return { reply: message.content || fallbackReply, commands };
+    }
+
+    // One tool message per call, with the matching tool_call_id.
+    for (const toolCall of message.tool_calls) {
+      let result = executeTool(toolCall);
+
+      if (result.command) {
+        commands.push(result.command);
+        // Draw at once, so each shape appears while the model keeps working.
+        applyCommand(result.command);
+        // Tell the model the work is done; a bare result makes some models call again.
+        result = { ok: true, drawn: result.command, nextStep: AFTER_DRAW };
+      }
+
+      console.log("FUNCTION EXECUTED", toolCall.function.name, result);
+      turn.push({ role: "tool", tool_call_id: toolCall.id, content: JSON.stringify(result) });
+    }
+  }
+
+  return { reply: `Stopped after ${MAX_MODEL_CALLS} model calls. This is what was drawn so far.`, commands };
+}
+
+clearButton.addEventListener("click", () => {
+  clearCanvas();
+  addMessage("assistant", "Canvas cleared.");
+});
+
+function setupCanvas() {
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  canvas.style.backgroundColor = canvasBackground;
+  clearCanvas();
+}
+
+function addMessage(role, content) {
+  const item = document.createElement("div");
+  item.className = `message ${role}`;
+  item.textContent = content;
+  messagesEl.appendChild(item);
+  pruneChatItems();
+  scrollMessagesToBottom();
+}
+
+// Shown while the request is at the model; the caller removes it when the answer arrives.
+function addWaitingIndicator() {
+  const item = document.createElement("div");
+  item.className = "message assistant waiting";
+  item.setAttribute("role", "status");
+
+  const label = document.createElement("span");
+  label.textContent = "The model is working in this page";
+
+  const dots = document.createElement("span");
+  dots.className = "waiting-dots";
+  dots.setAttribute("aria-hidden", "true");
+  dots.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+
+  item.append(label, dots);
+  messagesEl.appendChild(item);
+  scrollMessagesToBottom();
+  return item;
+}
+
+// One block per call: function name and arguments.
+function addToolCallTrace(toolCalls) {
+  if (!toolCalls.length) return;
+
+  const panel = document.createElement("div");
+  panel.className = "tool-trace";
+
+  for (const toolCall of toolCalls) {
+    const block = document.createElement("div");
+    block.className = "tool-trace-block";
+
+    const title = document.createElement("div");
+    title.className = "tool-trace-title";
+    title.textContent = `Function: ${toolCall.name}`;
+
+    const code = document.createElement("pre");
+    code.textContent = JSON.stringify(toolCall.arguments ?? {}, null, 2);
+
+    block.append(title, code);
+    panel.appendChild(block);
+  }
+
+  messagesEl.appendChild(panel);
+  pruneChatItems();
+  scrollMessagesToBottom();
+}
+
+function commandToToolCallTrace(command) {
+  return {
+    name: commandToFunctionName(command),
+    arguments: commandToFunctionArguments(command)
+  };
+}
+
+// The function name that matches each command type.
+function commandToFunctionName(command) {
+  const names = {
+    line: "draw_line",
+    circle: "draw_circle",
+    rectangle: "draw_rectangle",
+    square: "draw_square",
+    oval: "draw_oval",
+    triangle: "draw_triangle",
+    star: "draw_star",
+    background: "set_canvas_background",
+    clear: "clear_canvas"
+  };
+
+  return names[command.type] || command.type || "unknown_function";
+}
+
+// A command is the function's arguments plus "type", so the arguments are everything else.
+function commandToFunctionArguments(command) {
+  const { type, ...args } = command;
+  return args;
+}
+
+function pruneChatItems() {
+  while (messagesEl.children.length > MAX_CHAT_ITEMS) {
+    messagesEl.firstElementChild.remove();
+  }
+}
+
+function scrollMessagesToBottom() {
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function setBusy(isBusy) {
+  input.disabled = isBusy || !isModelReady;
+  sendButton.disabled = isBusy || !isModelReady;
+  sendButton.textContent = isBusy ? "Waiting..." : "Send";
+  deleteButton.disabled = isBusy;
+}
+
+// One drawing function per command type.
+const DRAWERS = {
+  clear: clearCanvas,
+  line: drawLine,
+  circle: drawCircle,
+  rectangle: drawRectangle,
+  square: drawSquare,
+  oval: drawOval,
+  triangle: drawTriangle,
+  star: drawStar,
+  background: (command) => setCanvasBackground(command.color),
+};
+
+function applyCommand(command) {
+  DRAWERS[command.type]?.(command);
+}
+
+function clearCanvas() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function setCanvasBackground(color) {
+  canvasBackground = color || "#ffffff";
+  canvas.style.backgroundColor = canvasBackground;
+}
+
+function drawLine(command) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(command.x1, command.y1);
+  ctx.lineTo(command.x2, command.y2);
+  ctx.strokeStyle = command.color || "black";
+  ctx.lineWidth = positiveNumber(command.width, 3);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCircle(command) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(command.x, command.y, positiveNumber(command.radius, 70), 0, Math.PI * 2);
+  ctx.fillStyle = command.fillColor || "transparent";
+  ctx.strokeStyle = command.strokeColor || "black";
+  ctx.lineWidth = positiveNumber(command.strokeWidth, 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRectangle(command) {
+  ctx.save();
+  ctx.fillStyle = command.fillColor || "transparent";
+  ctx.strokeStyle = command.strokeColor || "black";
+  ctx.lineWidth = positiveNumber(command.strokeWidth, 2);
+  ctx.fillRect(command.x, command.y, command.width, command.height);
+  ctx.strokeRect(command.x, command.y, command.width, command.height);
+  ctx.restore();
+}
+
+function drawSquare(command) {
+  drawRectangle({
+    ...command,
+    width: command.size,
+    height: command.size
+  });
+}
+
+function drawOval(command) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(
+    command.x,
+    command.y,
+    positiveNumber(command.radiusX, 90),
+    positiveNumber(command.radiusY, 55),
+    0,
+    0,
+    Math.PI * 2
+  );
+  ctx.fillStyle = command.fillColor || "transparent";
+  ctx.strokeStyle = command.strokeColor || "black";
+  ctx.lineWidth = positiveNumber(command.strokeWidth, 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawTriangle(command) {
+  const size = positiveNumber(command.size, 120);
+  const rotation = degreesToRadians(Number(command.rotation || 0) - 90);
+  const points = polygonPoints(command.x, command.y, size / 2, 3, rotation);
+  drawClosedPath(points, command);
+}
+
+function drawStar(command) {
+  const pointsCount = Math.max(4, Math.min(12, Math.round(Number(command.points || 5))));
+  const outerRadius = positiveNumber(command.outerRadius, 80);
+  const innerRadius = positiveNumber(command.innerRadius, outerRadius * 0.45);
+  const rotation = degreesToRadians(Number(command.rotation || -90));
+  const points = [];
+
+  for (let i = 0; i < pointsCount * 2; i += 1) {
+    const radius = i % 2 === 0 ? outerRadius : innerRadius;
+    const angle = rotation + (i * Math.PI) / pointsCount;
+    points.push({
+      x: command.x + Math.cos(angle) * radius,
+      y: command.y + Math.sin(angle) * radius
+    });
+  }
+
+  drawClosedPath(points, command);
+}
+
+function polygonPoints(x, y, radius, sides, rotation) {
+  const points = [];
+  for (let i = 0; i < sides; i += 1) {
+    const angle = rotation + (i * Math.PI * 2) / sides;
+    points.push({
+      x: x + Math.cos(angle) * radius,
+      y: y + Math.sin(angle) * radius
+    });
+  }
+  return points;
+}
+
+// Draws a closed polygon (triangle or star) from its points.
+function drawClosedPath(points, command) {
+  if (!points.length) return;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (const point of points.slice(1)) {
+    ctx.lineTo(point.x, point.y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = command.fillColor || "transparent";
+  ctx.strokeStyle = command.strokeColor || "black";
+  ctx.lineWidth = positiveNumber(command.strokeWidth, 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function degreesToRadians(degrees) {
+  return (degrees * Math.PI) / 180;
+}
+
+function positiveNumber(value, fallback) {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number : fallback;
+}

@@ -1,66 +1,47 @@
-# Function Calling Project
+# Function Calling Canvas (model in the browser)
 
-Node.js and Express server with a web UI on port 3000. The app converts natural-language drawing requests into OpenAI-compatible function calls.
+A web page that converts natural-language drawing requests into function calls. The model runs **inside the browser** with WebGPU: there is no model server, no Ollama, no API key and no `settings.env`.
 
-Write the requests in English: small local models handle them more reliably, and the web UI says so. Colors are CSS color names in English or hexadecimal values. When a request gives no position or size, the model leaves those arguments out and the server chooses valid random values.
+The version where a Node.js server calls a remote or Ollama model is in `projectePaintOld`.
 
-## Development
+## Run
 
 ```bash
 cd projectePaint
-cp server/settings.env.example server/settings.env   # Windows: Copy-Item server\settings.env.example server\settings.env
-npm install
 npm run dev
 ```
 
-`server/settings.env` holds your API key and is in `.gitignore`: never commit it.
+Open `http://localhost:3000` in a browser with WebGPU (a recent Chrome or Edge) and press **Load model**.
 
-Open `http://localhost:3000`.
+- `npm install` is not needed: `server.js` is a static file server with no dependencies.
+- The first time, the browser downloads the model weights (about 1.1 GB) and shows a progress bar. After that they stay in the browser cache. **Delete model from this browser** frees that space; the next load downloads them again.
+- The page must be served over `http://localhost` or HTTPS; opening `index.html` as a file does not work.
 
-## Production With PM2
+Write the requests in English: small models handle them more reliably. Colors are CSS color names in English or hexadecimal values. When a request gives no position or size, the page chooses valid random values.
 
-```bash
-npm run pm2start
-npm run pm2logs
-npm run pm2restart
-npm run pm2stop
-```
+## Files
 
-## Configuration
+| File | What it does |
+| --- | --- |
+| `public/llm.js` | `loadModel` downloads and starts the model, `deleteModel` removes it; `callModel` receives `messages` and returns the assistant message, with `tool_calls` |
+| `public/tools.js` | `TOOL_DEFINITIONS`, what the model sees of the functions, and `executeTool`, which validates the arguments |
+| `public/app.js` | The system message, `runConversation` (the function calling loop) and the drawing code |
+| `server.js` | Sends the files of `public/`. It never talks to the model |
 
-Edit `server/settings.env`:
+`callModel` has the same contract as a chat completions request, so the loop in `app.js` is the same loop a server would run. The model writes each call as text (`<tool_call><function=...>`), and `llm.js` converts it to the `tool_calls` format.
 
-```env
-PORT=3000
-OPENAI_TIMEOUT_MS=900000
-MAX_TOKENS=2500
-TEMPERATURE=0
-REASONING_EFFORT="low"
+Each step is logged in the browser console: `REQUEST SENT TO MODEL`, `MODEL TEXT`, `MODEL RESPONSE` and `FUNCTION EXECUTED`.
 
-# IETI agents (course proxy)
-# OPENAI_BASE_URL="https://agents.ieti.site/v1/chat/completions"
-# OPENAI_MODEL="active-model"
-# OPENAI_API_KEY="your-api-key-here"
+A request stops after 8 model calls and keeps what was drawn so far.
 
-# Local Ollama
-OPENAI_BASE_URL="http://127.0.0.1:11434/v1/chat/completions"
-OPENAI_MODEL="lfm3:1.7b-q4_K_M"
-OPENAI_API_KEY=""
-```
+## Model and library
 
-The settings follow the same structure as the command-line tool of session 04 (`app/`): `OPENAI_BASE_URL` points to the chat completions endpoint and `OPENAI_MODEL` selects the model. `OPENAI_API_KEY` is optional; leave it empty for local providers such as Ollama.
+- Library: [Transformers.js](https://huggingface.co/docs/transformers.js) 4.3.2 (Apache-2.0), loaded from a CDN by `public/llm.js`.
+- Model: [`onnx-community/LFM3-1.7B-ONNX`](https://huggingface.co/onnx-community/LFM3-1.7B-ONNX), 4-bit weights (`q4f16`), by Liquid AI under the [LFM Open License v1.0](https://huggingface.co/onnx-community/LFM3-1.7B-ONNX/blob/main/LICENSE). The weights are not in this repository: the browser downloads them from Hugging Face.
 
-`REASONING_EFFORT="low"` keeps the reasoning of thinking models on; it is also the default when the line is missing. Use `"none"` to turn it off. `"medium"` and `"high"` are rejected by the course proxy.
+To use another model, change `MODEL_ID` and `MODEL_DTYPE` in `public/llm.js`. A different model family writes its calls in a different text format, so `parseModelText` must be adapted too.
 
-With local Ollama the reasoning makes a request take up to a minute. Use `REASONING_EFFORT="none"` for fast answers.
-
-A request stops after 8 model calls and returns what was drawn so far.
-
-The server draws only what the model asks for through function calls: it does not read the request itself. If the model calls no function, nothing is drawn and the conversation shows the model's answer.
-
-The request uses `tool_choice: "auto"`, so the model decides whether to call a function. Forcing a call with `"required"` made one model send a first call with few arguments and then the complete one, and the shape was drawn twice.
-
-## Test Prompts
+## Test prompts
 
 ```text
 draw a green line from 50,75 to 200,300
@@ -72,7 +53,3 @@ draw a star with yellow fill and purple outline
 change the canvas background to gray
 clear the canvas
 ```
-
-If a request omits coordinates, sizes, or stroke widths, the model leaves those arguments out and the server fills them with random valid numbers inside the canvas range.
-
-The function definitions in `server/tools.js` are short on purpose: all of them are sent to the model on every request. The rules shared by every parameter (omit unknown numbers, CSS colors in English) are written once, in the system message of `server/app.js`.

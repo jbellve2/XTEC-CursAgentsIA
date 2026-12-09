@@ -318,38 +318,106 @@ OPENAI_API_KEY=""
 
 ### 10. Dos exemples per provar: paint i formulari
 
-A `teoria/assets/` hi ha dues aplicacions web ja fetes que fan servir *function calling*. Serveixen per veure'l funcionar abans de programar res. Totes dues s'engeguen igual, cadascuna des de la seva carpeta, i tenen el `settings.env` a `server/`:
+A `teoria/assets/` hi ha dues aplicacions web ja fetes que fan servir *function calling*. Serveixen per veure'l funcionar abans de programar res, i ensenyen dues maneres de posar un model en una aplicació:
+
+| Exemple | Carpeta | Adreça | On és el model | Què fa |
+|---|---|---|---|---|
+| Paint | `projectePaint` | <http://localhost:3000> | Dins del navegador, sense cap servidor de models | Converteix una frase en crides a funcions de dibuix: el model tria la funció i els arguments, i la pàgina dibuixa al canvas |
+| Formulari | `projecteForm` | <http://localhost:3001> | Al proxy del curs o a Ollama, a través del servidor | Omple un formulari d'incidències a partir d'un text: el model proposa els valors i el servidor els valida |
+
+Les peticions s'escriuen en anglès: els models petits les entenen millor.
+
+**El paint** no necessita `npm install`, `settings.env`, clau ni Ollama. El servidor només envia els fitxers de la pàgina:
 
 ```bash
 cd teoria/assets/projectePaint
+npm run dev
+```
+
+Obre <http://localhost:3000> amb un navegador que tingui WebGPU (Chrome o Edge recents) i prem **Load model**. La primera vegada es baixen els pesos del model (1,1 GB), amb una barra de progrés; després es queden a la memòria cau del navegador. El model s'executa a la gràfica del teu ordinador.
+
+**El formulari** té servidor i `settings.env`, com l'eina CMD:
+
+```bash
+cd teoria/assets/projecteForm
 cp server/settings.env.example server/settings.env
 npm install
 npm run dev
 ```
 
-A Windows, el fitxer es copia amb `Copy-Item server\settings.env.example server\settings.env`. Edita `server/settings.env` per triar el proxy (amb la teva clau) o Ollama. Les peticions s'escriuen en anglès: els models petits les entenen millor.
+A Windows, el fitxer es copia amb `Copy-Item server\settings.env.example server\settings.env`. Edita `server/settings.env` per triar el proxy (amb la teva clau) o Ollama.
 
-| Exemple | Carpeta | Adreça | Què fa |
-|---|---|---|---|
-| Paint | `projectePaint` | <http://localhost:3000> | Converteix una frase en crides a funcions de dibuix: el model tria la funció i els arguments, i el servidor dibuixa al canvas |
-| Formulari | `projecteForm` | <http://localhost:3001> | Omple un formulari d'incidències a partir d'un text: el model proposa els valors i el servidor els valida |
-
-Els dos exemples tenen els mateixos fitxers a `server/`, i són les mateixes peces que l'eina CMD de la demostració. Abans de provar-los, mira on és cada cosa:
+Els dos exemples tenen les mateixes peces, que són les de l'eina CMD de la demostració. Al paint són a `public/`, perquè tot s'executa al navegador; al formulari són a `server/`. Abans de provar-los, mira on és cada cosa:
 
 | Fitxer | Què hi has de mirar |
 |---|---|
-| `server/llm.js` | `callModel`: la petició al model, amb `messages` i `tools`. És l'únic lloc on es parla amb el model |
-| `server/tools.js` | `TOOL_DEFINITIONS` (l'únic que el model veu de les funcions), el codi que s'executa de debò i la validació dels arguments |
-| `server/app.js` | El missatge `system` i `runConversation`, el bucle: crida el model, executa cada `tool_call`, afegeix el resultat com a missatge `tool` i torna a cridar |
-| `server/public/app.js` | La pàgina: envia la frase al servidor i mostra cada crida amb els seus arguments. No parla mai amb el model |
+| `llm.js` | `callModel`: l'únic lloc on es parla amb el model. Al formulari és una petició HTTP amb `messages` i `tools`; al paint, el model s'executa dins de la pàgina |
+| `tools.js` | `TOOL_DEFINITIONS` (l'únic que el model veu de les funcions), el codi que s'executa de debò i la validació dels arguments |
+| `app.js` | El missatge `system` i `runConversation`, el bucle: crida el model, executa cada `tool_call`, afegeix el resultat com a missatge `tool` i torna a cridar |
+| `public/app.js` | La pàgina. Al formulari envia la frase al servidor i mostra cada crida; no parla mai amb el model. Al paint és el mateix fitxer que conté el bucle |
+
+Aquest és el recorregut d'una petició al paint. Tot passa dins del navegador:
+
+```mermaid
+sequenceDiagram
+  participant P as Pàgina<br/>public/app.js
+  participant T as public/tools.js
+  participant M as Model dins del navegador<br/>public/llm.js
+  P->>P: 1 · submit: «draw a red circle»
+  loop mentre el model respongui amb tool_calls
+    P->>M: 2 · callModel: messages + tools
+    M-->>P: 3 · tool_calls: draw_circle({fillColor: "red"})
+    P->>T: executeTool
+    T-->>P: 4 · comanda de dibuix, que applyCommand dibuixa
+    P->>P: 5 · afegeix el missatge tool
+  end
+  M-->>P: 6 · resposta final, amb text
+  P->>P: 7 · mostra el text al xat
+```
+
+| Pas | Fitxer | Què passa |
+|---|---|---|
+| 1 | `public/app.js` | El `submit` del xat passa la frase a `runConversation` |
+| 2 | `public/llm.js` | `callModel` escriu els `messages` i les `tools` amb la plantilla del model i el fa generar text dins de la pàgina, amb WebGPU. No hi ha cap petició HTTP |
+| 3 | `public/llm.js` i `public/tools.js` | El model respon amb text que conté les crides; `llm.js` les converteix a `tool_calls`. `executeTool` valida els arguments i en fa una comanda de dibuix |
+| 4 | `public/app.js` | `applyCommand` dibuixa la comanda al canvas |
+| 5 | `public/app.js` | El resultat s'afegeix com a missatge `tool` i es torna al pas 2 |
+| 6 i 7 | `public/app.js` | Quan el model respon amb text i sense `tool_calls`, el bucle s'acaba i el text es mostra al xat |
+
+`TOOL_DEFINITIONS`, el bucle i la validació són els mateixos que amb un servidor: només canvia `callModel`. Els logs de cada volta (`REQUEST SENT TO MODEL`, `MODEL TEXT`, `FUNCTION EXECUTED`) surten a la consola del navegador. La versió del paint amb servidor (proxy o Ollama) es conserva a `teoria/assets/projectePaintOld`, per als ordinadors sense WebGPU.
+
+Al formulari, el mateix recorregut passa pel servidor, perquè les funcions toquen dades:
+
+```mermaid
+sequenceDiagram
+  participant N as Navegador<br/>public/app.js
+  participant S as Servidor<br/>server/app.js
+  participant T as server/tools.js
+  participant M as Model<br/>server/llm.js
+  N->>S: 1 · POST /api/chat (la frase i el formulari actual)
+  loop mentre el model respongui amb tool_calls
+    S->>M: 2 · callModel: messages + tools
+    M-->>S: 3 · tool_calls: fill_incident_form({...})
+    S->>T: TOOLS[name](args)
+    T-->>S: resultat o error de validació
+    S->>S: 4 · afegeix el missatge tool
+  end
+  M-->>S: 5 · resposta final, amb text
+  S-->>N: 6 · res.json: reply + form
+  N->>N: renderForm omple el formulari
+```
+
+El model proposa; el servidor valida i desa les dades.
 
 Frases per provar al paint:
 
 ```text
 draw a red square
 draw a blue circle with radius 40 at 100,100
-draw two lines forming an X
+change the canvas background to gray
 ```
+
+Quan acabis, **Delete model from this browser** esborra el model de la memòria cau del navegador i allibera l'espai.
 
 Al formulari, omple primer una incidència a mà i prem **Add to list**: és l'aplicació tradicional. Després escriu-la en una frase i deixa que l'ompli el model:
 
@@ -376,6 +444,37 @@ opencode
 ```
 
 Tota la sessió es fa en aquest repositori: l'eina CMD es crea a `app/` i al final la farem funcionar també amb un model local. Construïm l'eina CMD amb OpenCode, prompt a prompt. Els blocs de text de cada pas són prompts: enganxa'ls a OpenCode, obert dins `ia-04-function-calling`. Després de cada pas, **llegeix el codi generat**.
+
+El recorregut d'una pregunta és el mateix que al paint, amb el terminal en lloc del navegador:
+
+```mermaid
+sequenceDiagram
+  participant U as Terminal
+  participant A as El bucle<br/>app/src/app.js
+  participant T as app/src/tools.js
+  participant M as Model<br/>app/src/llm.js
+  U->>A: 1 · npm start -- "la pregunta"
+  loop mentre el model respongui amb tool_calls
+    A->>M: 2 · callModel: messages + tools
+    M-->>A: 3 · tool_calls
+    A->>T: TOOLS[name](args)
+    T-->>A: resultat o { error }
+    A->>A: 4 · afegeix el missatge tool
+  end
+  M-->>A: 5 · resposta final, amb text
+  A-->>U: 6 · mostra la resposta
+```
+
+| Pas | On | Què passa |
+|---|---|---|
+| 1 | Terminal → `app/src/app.js` | `npm start -- "la pregunta"`: la pregunta es llegeix de `process.argv` i s'afegeix a `messages` |
+| 2 | `app/src/app.js` i `app/src/llm.js` | El bucle crida `callModel`, que envia al model els `messages` i les `tools` |
+| 3 | Model → `app/src/tools.js` | El model respon amb `tool_calls`. El bucle busca cada nom a `TOOLS` i executa la funció, que valida els arguments |
+| 4 | `app/src/app.js` | Cada resultat s'afegeix com a missatge `tool` i es torna al pas 2 |
+| 5 | `app/src/app.js` | La primera resposta amb text i sense `tool_calls` és la final |
+| 6 | Terminal | Es mostra la resposta i el programa acaba |
+
+Les funcions i les seves definicions es creen als passos 3 i 4, `callModel` al pas 6 i el bucle als passos 7 i 8.
 
 > 📋 **Tots els prompts, a punt per copiar:** [`assets/prompts-04-function-calling.md`](assets/prompts-04-function-calling.md). Hi ha els passos 0–8 en ordre, cadascun amb el seu bloc i la comprovació. El repositori comença **buit**: no es copia cap projecte, tot el codi el genera OpenCode amb aquests prompts.
 
@@ -591,6 +690,8 @@ Compara els logs amb els del proxy. Un model petit pot trigar més, equivocar-se
 ## Tasca de la sessió · Projecte «Lliuraments» (T4)
 
 L'enunciat de la T4 és a [enunciats/04 - Tasca T4.md](../enunciats/04%20-%20Tasca%20T4.md).
+
+Cada alumne hi construeix la mateixa eina de la demostració, a la carpeta `cli/` i amb les dades del seu projecte. El recorregut d'una pregunta és el mateix; només canvien la carpeta, les funcions i la numeració dels passos.
 
 ## Resum
 
