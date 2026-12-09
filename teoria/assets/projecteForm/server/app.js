@@ -76,6 +76,12 @@ app.delete("/api/incidents", (_req, res) => {
 
 // One chat request: builds messages with the current state, runs the loop and returns the form.
 app.post("/api/chat", async (req, res, next) => {
+  // If the page stops the request, the connection closes: stop the loop and the model request.
+  const stop = new AbortController();
+  res.on("close", () => {
+    if (!res.writableEnded) stop.abort();
+  });
+
   try {
     const userMessage = String(req.body?.message || "").trim();
     if (!userMessage) {
@@ -96,7 +102,7 @@ app.post("/api/chat", async (req, res, next) => {
     });
     messages.push({ role: "user", content: userMessage });
 
-    const result = await runConversation(messages, state);
+    const result = await runConversation(messages, state, stop.signal);
     res.json({
       reply: result.reply,
       form: state.form,
@@ -108,6 +114,10 @@ app.post("/api/chat", async (req, res, next) => {
       toolCalls: result.toolCalls,
     });
   } catch (error) {
+    if (stop.signal.aborted) {
+      console.log("REQUEST STOPPED BY THE PAGE\n");
+      return;
+    }
     next(error);
   }
 });
@@ -129,11 +139,11 @@ app.listen(settings.port, () => {
 });
 
 // The function calling loop: while the model asks for functions, run them and call it again.
-async function runConversation(messages, state) {
+async function runConversation(messages, state, stopSignal) {
   const toolCalls = [];
 
   for (let call = 1; call <= MAX_MODEL_CALLS; call += 1) {
-    const message = await callModel(messages);
+    const message = await callModel(messages, stopSignal);
 
     if (!message?.tool_calls || message.tool_calls.length === 0) {
       console.log("FINAL MODEL RESPONSE");

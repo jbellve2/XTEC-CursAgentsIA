@@ -1,4 +1,14 @@
-import { MODEL_ID, callModel, deleteModel, isModelStored, isWebGpuAvailable, loadModel } from "./llm.js";
+import {
+  MODEL_ID,
+  callModel,
+  deleteModel,
+  getServerModel,
+  isModelStored,
+  isWebGpuAvailable,
+  loadModel,
+  setModelSource,
+  stopModel,
+} from "./llm.js";
 import { executeTool } from "./tools.js";
 
 const canvas = document.querySelector("#drawing-canvas");
@@ -16,6 +26,7 @@ const deleteYesButton = document.querySelector("#delete-yes-button");
 const deleteNoButton = document.querySelector("#delete-no-button");
 const modelProgress = document.querySelector("#model-progress");
 const modelProgressText = document.querySelector("#model-progress-text");
+const sourceInputs = document.querySelectorAll('input[name="model-source"]');
 
 // System message: the model's role and the rules shared by all functions.
 const SYSTEM_MESSAGE = `You are a drawing assistant. Draw on the canvas by calling the functions.
@@ -35,19 +46,59 @@ const MAX_HISTORY_TURNS = 4;
 const MAX_MODEL_CALLS = 8;
 const history = [];
 let canvasBackground = "#ffffff";
-let isModelReady = false;
+// Where callModel sends the request: "browser" (the model in this page) or "server" (the relay).
+let modelSource = "browser";
+let isBrowserModelReady = false;
+// Name of the remote model behind the server, or null when the server has no settings.env.
+let serverModel = null;
+// True while a request is running: the Send button then works as Stop.
+let isBusy = false;
 // "Delete model" only works when there is something to delete.
 let hasStoredModel = false;
 
 setupCanvas();
-setBusy(false);
-refreshStoredModel();
-addMessage("assistant", "Load the model, then write a drawing request in English and I will convert it into function calls.");
+addMessage("assistant", "Choose where the model runs, then write a drawing request in English and I will convert it into function calls.");
 
-if (!isWebGpuAvailable()) {
-  loadButton.disabled = true;
-  modelStatus.textContent = "WebGPU not available";
-  addMessage("error", "This browser has no WebGPU, which the model needs. Use a recent Chrome or Edge, or the server version in projectePaintOld.");
+serverModel = await getServerModel().catch(() => null);
+// Without WebGPU the model cannot run in this page: start with the server.
+if (!isWebGpuAvailable()) modelSource = "server";
+for (const sourceInput of sourceInputs) {
+  sourceInput.checked = sourceInput.value === modelSource;
+  sourceInput.addEventListener("change", () => {
+    modelSource = sourceInput.value;
+    showModelSource();
+  });
+}
+showModelSource();
+refreshStoredModel();
+
+function isModelReady() {
+  return modelSource === "browser" ? isBrowserModelReady : Boolean(serverModel);
+}
+
+// Shows the panel for the chosen source. The loop and the functions are the same for both.
+function showModelSource() {
+  setModelSource(modelSource);
+  modelProgress.hidden = true;
+  loadButton.disabled = !isWebGpuAvailable();
+  loadButton.hidden = modelSource === "server" || isBrowserModelReady;
+
+  if (modelSource === "server") {
+    modelStatus.textContent = serverModel ? `${serverModel} - through the server` : "Server not configured";
+    if (serverModel) showModelText("Model available", true);
+    else showModelText("Copy settings.env.example to settings.env, add your key and start the server again.");
+  } else if (isBrowserModelReady) {
+    modelStatus.textContent = `${MODEL_ID} - in this browser`;
+    showModelText("Model available", true);
+  } else if (isWebGpuAvailable()) {
+    modelStatus.textContent = "Model not loaded";
+    modelProgressText.hidden = true;
+  } else {
+    modelStatus.textContent = "WebGPU not available";
+    showModelText('This browser has no WebGPU. Use a recent Chrome or Edge, or choose "Through the server".');
+  }
+
+  setBusy(false);
 }
 
 // Downloads the model into the browser, then loads it into memory.
@@ -55,6 +106,7 @@ loadButton.addEventListener("click", async () => {
   loadButton.disabled = true;
   deleteButton.disabled = true;
   deleteConfirm.hidden = true;
+  for (const sourceInput of sourceInputs) sourceInput.disabled = true;
   modelProgress.hidden = false;
   modelProgress.value = 0;
   showModelText("Starting the download...");
@@ -74,19 +126,12 @@ loadButton.addEventListener("click", async () => {
       showModelText("Step 2 of 2 - Loading the model into memory...");
     });
 
-    isModelReady = true;
-    loadButton.hidden = true;
-    modelProgress.hidden = true;
-    showModelText("Model available", true);
-    modelStatus.textContent = MODEL_ID;
-    setBusy(false);
+    isBrowserModelReady = true;
+    showModelSource();
     input.focus();
   } catch (error) {
     console.error(error);
-    loadButton.disabled = false;
-    modelProgress.hidden = true;
-    modelProgressText.hidden = true;
-    modelStatus.textContent = "Model not loaded";
+    showModelSource();
     addMessage("error", `The model could not be loaded: ${error.message}`);
   } finally {
     await refreshStoredModel();
@@ -94,7 +139,7 @@ loadButton.addEventListener("click", async () => {
 });
 
 async function refreshStoredModel() {
-  hasStoredModel = isModelReady || (await isModelStored());
+  hasStoredModel = isBrowserModelReady || (await isModelStored());
   deleteButton.disabled = !hasStoredModel;
 }
 
@@ -120,13 +165,9 @@ deleteYesButton.addEventListener("click", async () => {
 
   try {
     await deleteModel();
-    isModelReady = false;
-    setBusy(false);
-    loadButton.hidden = false;
-    loadButton.disabled = !isWebGpuAvailable();
-    modelProgress.hidden = true;
-    showModelText("Model deleted from this browser.");
-    modelStatus.textContent = "Model not loaded";
+    isBrowserModelReady = false;
+    showModelSource();
+    if (modelSource === "browser") showModelText("Model deleted from this browser.");
   } catch (error) {
     console.error(error);
     addMessage("error", `The model could not be deleted: ${error.message}`);
@@ -142,6 +183,11 @@ function toMegabytes(bytes) {
 // Runs the loop with the request, draws the commands it returns and shows each call.
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (isBusy) {
+    stopModel();
+    return;
+  }
+
   const message = input.value.trim();
   if (!message) return;
 
@@ -167,8 +213,13 @@ form.addEventListener("submit", async (event) => {
     history.push(turn);
     if (history.length > MAX_HISTORY_TURNS) history.shift();
   } catch (error) {
-    console.error(error);
-    addMessage("error", error.message);
+    if (error.name === "AbortError") {
+      // The stopped request is not added to the history.
+      addMessage("assistant", "Stopped. What was already drawn stays on the canvas.");
+    } else {
+      console.error(error);
+      addMessage("error", error.message);
+    }
   } finally {
     waitingIndicator.remove();
     setBusy(false);
@@ -177,7 +228,7 @@ form.addEventListener("submit", async (event) => {
 });
 
 // The function calling loop: while the model asks for functions, run them and call it again.
-// It is the same loop as in a server; here it runs in the page because the model is here.
+// It runs in the page with both sources: the functions draw on the canvas, which is here.
 async function runConversation(turn) {
   const commands = [];
 
@@ -318,10 +369,14 @@ function scrollMessagesToBottom() {
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
-function setBusy(isBusy) {
-  input.disabled = isBusy || !isModelReady;
-  sendButton.disabled = isBusy || !isModelReady;
-  sendButton.textContent = isBusy ? "Waiting..." : "Send";
+function setBusy(busy) {
+  isBusy = busy;
+  input.disabled = isBusy || !isModelReady();
+  // While busy the button stays enabled: it stops the request.
+  sendButton.disabled = !isBusy && !isModelReady();
+  sendButton.textContent = isBusy ? "Stop" : "Send";
+  sendButton.classList.toggle("stop", isBusy);
+  for (const sourceInput of sourceInputs) sourceInput.disabled = isBusy;
   deleteButton.disabled = isBusy || !hasStoredModel;
   if (isBusy) deleteConfirm.hidden = true;
 }

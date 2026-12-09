@@ -44,8 +44,18 @@ loadIncidents();
 addMessage("assistant", "Describe an incident in English and I will fill the form with function calls.");
 
 // Sends the text and the current form to the server, and shows what the model returns.
+// True while a request is running: the Send button then works as Stop.
+let isBusy = false;
+let abortController = null;
+
 chatForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (isBusy) {
+    // Closing the connection makes the server stop its loop and its request to the model.
+    abortController.abort();
+    return;
+  }
+
   const message = input.value.trim();
   if (!message) return;
 
@@ -55,10 +65,12 @@ chatForm.addEventListener("submit", async (event) => {
   const waitingIndicator = addWaitingIndicator();
 
   try {
+    abortController = new AbortController();
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message, history: history.slice(-MAX_HISTORY_MESSAGES), form: currentForm }),
+      signal: abortController.signal,
     });
 
     const payload = await readJsonResponse(response);
@@ -77,7 +89,12 @@ chatForm.addEventListener("submit", async (event) => {
     addMessage("assistant", reply);
     history.push({ role: "user", content: message }, { role: "assistant", content: reply });
   } catch (error) {
-    addMessage("error", error.message);
+    if (error.name === "AbortError") {
+      // The stopped request is not added to the history and the form stays as it was.
+      addMessage("assistant", "Stopped.");
+    } else {
+      addMessage("error", error.message);
+    }
   } finally {
     waitingIndicator.remove();
     setBusy(false);
@@ -381,8 +398,11 @@ function scrollMessagesToBottom() {
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
-function setBusy(isBusy) {
+function setBusy(busy) {
+  isBusy = busy;
   input.disabled = isBusy || !isConfigured;
-  sendButton.disabled = isBusy || !isConfigured;
-  sendButton.textContent = isBusy ? "Waiting..." : "Send";
+  // While busy the button stays enabled: it stops the request.
+  sendButton.disabled = !isBusy && !isConfigured;
+  sendButton.textContent = isBusy ? "Stop" : "Send";
+  sendButton.classList.toggle("stop", isBusy);
 }

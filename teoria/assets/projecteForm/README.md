@@ -77,6 +77,10 @@ When the five fields are filled, by hand or by the model, the **Add to list** bu
 - The model can fill and save in one request ("... Add it to the list."): it calls `get_student_by_name`, `fill_incident_form` and `add_to_list` one after the other.
 - Whether to save is the model's decision: the system message and the result of `fill_incident_form` tell it to call `add_to_list` only when the teacher asks. With `REASONING_EFFORT="none"` the small local model ignores this and saves every incident it fills; with reasoning on it does not.
 
+## Stopping a request
+
+While a request is running, the **Send** button becomes **Stop**. The page closes the connection, and the server then stops its loop and its request to the model. A function that had already run is not undone.
+
 ## What to look at
 
 - **The page**: each function call appears in the conversation with its arguments and `Accepted` or `Rejected`. Rejected fields are marked in the form with the reason.

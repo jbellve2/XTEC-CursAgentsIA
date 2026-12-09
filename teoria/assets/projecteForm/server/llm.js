@@ -58,12 +58,14 @@ export function getModelSettings() {
 }
 
 // The only place that talks to the model: sends messages and tools, returns the assistant message.
-export async function callModel(messages) {
+// stopSignal aborts the request when the page stops it.
+export async function callModel(messages, stopSignal) {
   validateEnv();
 
   const settings = getModelSettings();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), settings.timeoutMs);
+  stopSignal?.addEventListener("abort", () => controller.abort());
 
   // The request body, in OpenAI chat completions format.
   const body = {

@@ -1,6 +1,8 @@
-// The only place that talks to the model. Here the model is not behind a URL:
-// Transformers.js downloads it once and runs it in this page with WebGPU.
-import { env, pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
+// The only place that talks to the model. callModel has two ways to do it:
+//   "browser": Transformers.js downloads the model once and runs it in this page with WebGPU.
+//   "server":  the page sends messages and tools to our server, which relays them to a remote model.
+// Both receive the same messages and return the same assistant message, so the loop does not change.
+import { InterruptableStoppingCriteria, env, pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
 import { TOOL_DEFINITIONS } from "./tools.js";
 
 export const MODEL_ID = "onnx-community/LFM3-1.7B-ONNX";
@@ -10,6 +12,26 @@ const MAX_NEW_TOKENS = 1024;
 const MIN_WEIGHTS_BYTES = 100 * 1024 * 1024;
 
 let generator = null;
+let modelSource = "browser";
+// The two ways to stop a request: one for the model in the page, one for the HTTP request.
+const stoppingCriteria = new InterruptableStoppingCriteria();
+let abortController = null;
+
+// Stops the request that is running. callModel then throws an error named "AbortError".
+export function stopModel() {
+  stoppingCriteria.interrupt();
+  abortController?.abort();
+}
+
+export function setModelSource(source) {
+  modelSource = source;
+}
+
+// Name of the remote model the server relays to, or null when the server has no settings.env.
+export async function getServerModel() {
+  const response = await fetch("/api/model");
+  return (await response.json()).model;
+}
 
 export function isWebGpuAvailable() {
   return "gpu" in navigator;
@@ -59,11 +81,39 @@ export async function deleteModel() {
 // Same contract as a chat completions request: receives messages, returns the assistant
 // message, with tool_calls when the model asks for functions.
 export async function callModel(messages) {
+  console.log("REQUEST SENT TO MODEL", modelSource, messages);
+  const message = modelSource === "browser" ? await callBrowserModel(messages) : await callServerModel(messages);
+  console.log("MODEL RESPONSE", message);
+  return message;
+}
+
+// The remote model: one HTTP request to our own server, which adds the model name and the key.
+async function callServerModel(messages) {
+  abortController = new AbortController();
+  const response = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages, tools: TOOL_DEFINITIONS }),
+    signal: abortController.signal,
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error?.message || data.error || `Server error ${response.status}`);
+  }
+
+  // Keep only what the loop needs; a thinking model also returns its reasoning.
+  const { content, tool_calls: toolCalls } = data.choices[0].message;
+  const message = { role: "assistant", content: content || "" };
+  if (toolCalls?.length > 0) message.tool_calls = toolCalls;
+  return message;
+}
+
+// The model inside the page: no HTTP request, the text is generated here.
+async function callBrowserModel(messages) {
   if (!generator) {
     throw new Error("The model is not loaded.");
   }
-
-  console.log("REQUEST SENT TO MODEL", messages);
 
   // The chat template writes messages and tools as the text this model was trained on.
   const prompt = generator.tokenizer.apply_chat_template(messages.map(toTemplateMessage), {
@@ -73,17 +123,22 @@ export async function callModel(messages) {
     enable_thinking: false,
   });
 
+  stoppingCriteria.reset();
   const output = await generator(prompt, {
     max_new_tokens: MAX_NEW_TOKENS,
     do_sample: false,
     return_full_text: false,
+    // Checked after every token: stopModel makes the generation end at once.
+    stopping_criteria: stoppingCriteria,
   });
+
+  if (stoppingCriteria.interrupted) {
+    throw new DOMException("Stopped", "AbortError");
+  }
 
   // The model answers with plain text; parseModelText finds the calls written in it.
   console.log("MODEL TEXT", output[0].generated_text);
-  const message = parseModelText(output[0].generated_text);
-  console.log("MODEL RESPONSE", message);
-  return message;
+  return parseModelText(output[0].generated_text);
 }
 
 // The template wants the arguments as an object; our messages keep them as a JSON string.

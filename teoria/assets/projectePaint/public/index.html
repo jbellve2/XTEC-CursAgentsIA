@@ -38,6 +38,10 @@
             <button id="delete-no-button" class="small-button" type="button">Cancel</button>
           </div>
           <div class="model-body">
+            <div class="source-switch" role="radiogroup" aria-label="Where the model runs">
+              <label><input type="radio" name="model-source" value="browser" checked> In this browser</label>
+              <label><input type="radio" name="model-source" value="server"> Through the server</label>
+            </div>
             <button id="load-button" type="button">Load model (1.1 GB the first time)</button>
             <progress id="model-progress" max="100" value="0" hidden></progress>
             <p id="model-progress-text" hidden></p>

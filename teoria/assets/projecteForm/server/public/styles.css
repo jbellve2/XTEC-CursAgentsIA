@@ -538,3 +538,9 @@ textarea:disabled {
   margin-top: 4px;
   font-size: 14px;
 }
+
+/* While a request runs, the Send button becomes Stop. */
+.chat-form button.stop,
+.chat-form button.stop:hover {
+  background: #b91c1c;
+}

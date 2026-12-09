@@ -1,7 +1,7 @@
 {
-  "name": "paint-in-browser-model",
+  "name": "paint-function-calling",
   "version": "1.0.0",
-  "description": "Function calling with a model that runs inside the browser",
+  "description": "Function calling in the browser, with the model in the page or behind a relay server",
   "type": "module",
   "scripts": {
     "dev": "node ./server.js"

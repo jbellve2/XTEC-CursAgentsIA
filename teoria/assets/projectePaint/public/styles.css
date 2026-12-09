@@ -401,6 +401,20 @@ textarea:disabled {
   padding: 12px 18px;
 }
 
+.source-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 14px;
+}
+
+.source-switch label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
 .model-body button {
   padding: 10px 12px;
   border: 0;
@@ -432,4 +446,10 @@ textarea:disabled {
 .model-body p.ready {
   color: #15803d;
   font-weight: 600;
+}
+
+/* While a request runs, the Send button becomes Stop. */
+.chat-form button.stop,
+.chat-form button.stop:hover {
+  background: #b91c1c;
 }

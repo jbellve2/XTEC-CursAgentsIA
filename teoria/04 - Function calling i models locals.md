@@ -322,19 +322,30 @@ A `teoria/assets/` hi ha dues aplicacions web ja fetes que fan servir *function 
 
 | Exemple | Carpeta | Adreça | On és el model | Què fa |
 |---|---|---|---|---|
-| Paint | `projectePaint` | <http://localhost:3000> | Dins del navegador, sense cap servidor de models | Converteix una frase en crides a funcions de dibuix: el model tria la funció i els arguments, i la pàgina dibuixa al canvas |
+| Paint | `projectePaint` | <http://localhost:3000> | Dins del navegador o, a través del servidor, al proxy del curs o a Ollama | Converteix una frase en crides a funcions de dibuix: el model tria la funció i els arguments, i la pàgina dibuixa al canvas |
 | Formulari | `projecteForm` | <http://localhost:3001> | Al proxy del curs o a Ollama, a través del servidor | Omple un formulari d'incidències a partir d'un text: el model proposa els valors i el servidor els valida |
 
-Les peticions s'escriuen en anglès: els models petits les entenen millor.
+Les peticions s'escriuen en anglès: els models petits les entenen millor. Mentre una petició està en marxa, el botó **Send** passa a ser **Stop** i la talla.
 
-**El paint** no necessita `npm install`, `settings.env`, clau ni Ollama. El servidor només envia els fitxers de la pàgina:
+**El paint** no necessita `npm install`:
 
 ```bash
 cd teoria/assets/projectePaint
 npm run dev
 ```
 
-Obre <http://localhost:3000> amb un navegador que tingui WebGPU (Chrome o Edge recents) i prem **Load model**. La primera vegada es baixen els pesos del model (1,1 GB), amb una barra de progrés; després es queden a la memòria cau del navegador. Un cop baixats es carreguen a la memòria, i el panell **Model** mostra «Model available» quan tot és a punt. El model s'executa a la gràfica del teu ordinador.
+Obre <http://localhost:3000> amb Chrome o Edge recents. Al panell **Model** tries on és el model:
+
+- **In this browser.** El model s'executa dins de la pàgina, amb WebGPU, a la gràfica del teu ordinador. No cal `settings.env`, clau ni Ollama. Prem **Load model**: la primera vegada es baixen els pesos (1,1 GB), amb una barra de progrés, i es queden a la memòria cau del navegador. Després es carreguen a la memòria, i el panell mostra «Model available» quan tot és a punt.
+- **Through the server.** La pàgina envia `messages` i `tools` al servidor del projecte, que només repeteix la petició al proxy del curs o a Ollama i hi afegeix la clau. No es baixa res, però cal el `settings.env`:
+
+  ```bash
+  cp settings.env.example settings.env
+  ```
+
+  A Windows, `Copy-Item settings.env.example settings.env`. Posa-hi la teva clau i torna a engegar `npm run dev`.
+
+Amb les dues opcions, el bucle i les funcions s'executen a la pàgina. Es pot canviar d'una a l'altra a mitja conversa per comparar el mateix dibuix amb un model petit i amb un de gran.
 
 **El formulari** té servidor i `settings.env`, com l'eina CMD:
 
@@ -356,13 +367,13 @@ Els dos exemples tenen les mateixes peces, que són les de l'eina CMD de la demo
 | `app.js` | El missatge `system` i `runConversation`, el bucle: crida el model, executa cada `tool_call`, afegeix el resultat com a missatge `tool` i torna a cridar |
 | `public/app.js` | La pàgina. Al formulari envia la frase al servidor i mostra cada crida; no parla mai amb el model. Al paint és el mateix fitxer que conté el bucle |
 
-Aquest és el recorregut d'una petició al paint. Tot passa dins del navegador:
+Aquest és el recorregut d'una petició al paint. El bucle i les funcions són sempre dins del navegador; només canvia on és el model:
 
 ```mermaid
 sequenceDiagram
   participant P as Pàgina<br/>public/app.js
   participant T as public/tools.js
-  participant M as Model dins del navegador<br/>public/llm.js
+  participant M as Model<br/>public/llm.js
   P->>P: 1 · submit: «draw a red circle»
   loop mentre el model respongui amb tool_calls
     P->>M: 2 · callModel: messages + tools
@@ -378,15 +389,17 @@ sequenceDiagram
 | Pas | Fitxer | Què passa |
 |---|---|---|
 | 1 | `public/app.js` | El `submit` del xat passa la frase a `runConversation` |
-| 2 | `public/llm.js` | `callModel` escriu els `messages` i les `tools` amb la plantilla del model i el fa generar text dins de la pàgina, amb WebGPU. No hi ha cap petició HTTP |
-| 3 | `public/llm.js` i `public/tools.js` | El model respon amb text que conté les crides; `llm.js` les converteix a `tool_calls`. `executeTool` valida els arguments i en fa una comanda de dibuix |
+| 2 | `public/llm.js` | `callModel` té dos camins. Amb «In this browser» escriu els `messages` i les `tools` amb la plantilla del model i el fa generar text dins de la pàgina, sense cap petició HTTP. Amb «Through the server» els envia a `/api/chat`, i `server.js` repeteix la petició al proveïdor amb el nom del model i la clau |
+| 3 | `public/llm.js` i `public/tools.js` | `callModel` retorna sempre un missatge amb `tool_calls`: el model del navegador respon amb text, i `llm.js` el converteix a aquest format. `executeTool` valida els arguments i en fa una comanda de dibuix |
 | 4 | `public/app.js` | `applyCommand` dibuixa la comanda al canvas |
 | 5 | `public/app.js` | El resultat s'afegeix com a missatge `tool` i es torna al pas 2 |
 | 6 i 7 | `public/app.js` | Quan el model respon amb text i sense `tool_calls`, el bucle s'acaba i el text es mostra al xat |
 
-`TOOL_DEFINITIONS`, el bucle i la validació són els mateixos que amb un servidor: només canvia `callModel`. Els logs de cada volta (`REQUEST SENT TO MODEL`, `MODEL TEXT`, `FUNCTION EXECUTED`) surten a la consola del navegador. La versió del paint amb servidor (proxy o Ollama) es conserva a `teoria/assets/projectePaintOld`, per als ordinadors sense WebGPU.
+`TOOL_DEFINITIONS`, el bucle i la validació no canvien amb el model: només canvia `callModel`. Els logs de cada volta (`REQUEST SENT TO MODEL`, `MODEL RESPONSE`, `FUNCTION EXECUTED`) surten a la consola del navegador.
 
-Al formulari, el mateix recorregut passa pel servidor, perquè les funcions toquen dades:
+On és el model i on s'executen les funcions són dues decisions separades. Les funcions s'executen allà on és el que toquen: les del paint toquen el canvas, que és al navegador, i no hi ha res a protegir. El servidor del paint només hi és per no posar la clau a la pàgina: fixa la URL, el model i la clau, i no executa cap funció.
+
+Al formulari, el bucle i les funcions són al servidor, perquè les funcions validen i desen dades: si fossin a la pàgina, l'usuari se les podria saltar.
 
 ```mermaid
 sequenceDiagram
