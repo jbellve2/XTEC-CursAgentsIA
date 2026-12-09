@@ -14,7 +14,7 @@
 |---|---|
 | Explicació · part A: ATD i format de tasques (veure de [Per què](#1-per-què) a [Tasques en Markdown: `PLAN.md` + `tasks/T*.md`](#8-tasques-en-markdown-planmd--taskstmd)) | 30 min |
 | Explicació · part B: bucles agèntics (veure de [Què és un bucle](#9-què-és-un-bucle) a [Peces d'un bucle](#11-peces-dun-bucle)) | 12 min |
-| Explicació · part C: donar continuïtat a la feina (tasques programades i continuar més tard) | 13 min |
+| Explicació · part C: donar continuïtat a la feina (tasques programades, continuar més tard i altres usos dels agents) | 13 min |
 | Guiat · demostració del docent: el Sudoku, de les tasques en Markdown al bucle `/run-tasks` | 20 min |
 | Activitat · tasca T3, cada alumne pel seu compte: les tasques que falten i el bucle `/run-tasks`, a `lliuraments` | 1 h 20 min |
 | **Total a classe** | **2 h 35 min** (55 min d'explicació, 20 min de demostració i 1 h 20 min d'activitat) |
@@ -474,8 +474,20 @@ Prompts útils per guardar l'estat **fora de la conversa**:
 | Passar la feina a un altre agent | «Crea `HANDOFF.md` amb només la informació necessària perquè un altre agent pugui continuar des d'una conversa nova sense tornar a investigar el projecte.» |
 | Guardar decisions | «Actualitza `DECISIONS.md` amb les decisions tècniques d'avui i una frase explicant-ne el motiu.» |
 | Deixar el projecte segur | «Abans d'acabar, comprova que compila, executa els tests i escriu a `STATUS.md` què funciona i què no.» |
-| Reduir context | «Resumeix el context necessari per continuar aquesta tasca en menys de 500 paraules i desa'l a `CONTEXT.md`.» |
 | Evitar repetir investigació | «Crea `FINDINGS.md` amb el que ja has comprovat, incloses les hipòtesis descartades.» |
+
+### 14. Altres usos dels agents
+
+Tot el que hem vist fins ara (`AGENTS.md`, skills, comandes, tasques en Markdown, verificació i fitxers d'estat) serveix igual quan la feina no és programar. Canvia el contingut de l'arnès, no la manera de treballar:
+
+| Àmbit | Què fa l'agent | Què canvia a l'arnès |
+|---|---|---|
+| Gestió administrativa | Actes, informes i respostes a tràmits, a partir de documents i fulls de càlcul | `AGENTS.md` amb la normativa i les plantilles; una skill per tipus de document |
+| Investigació científica | Llegir articles, analitzar dades i redactar resultats | `FINDINGS.md` amb les fonts i les hipòtesis descartades; un agent revisor comprova que cada cita existeix |
+| Decisions comercials | Comparar ofertes, resumir vendes i preparar propostes | Dades amb accés de només lectura; l'agent proposa i una persona decideix |
+| Docència | Material, rúbriques i correcció amb criteris | Les rúbriques com a skill; una llista de comprovació en lloc de tests |
+
+El que tenen en comú és la **verificació**. On en programació hi ha tests, aquí hi ha una llista de comprovació, un agent revisor o una persona. Sense verificació, l'agent no hauria de treballar sol.
 
 ## Tasca de la sessió · Projecte «Lliuraments» (T3)
 
