@@ -45,3 +45,25 @@ Si prefereixes fer-ho manualment o verificar què està passant:
    cd /tmp && opencode
    ```
    *Comprovació:* Revisa el marcador de `Recent usage` durant 30 segons per confirmar que les crides i els tokens es mantenen completament aturats abans de tornar a la carpeta del teu projecte.
+
+
+
+## Per què pot passar?
+
+### 1. Per què l'agent pot entrar en bucle?
+
+* **Un requisit matemàticament impossible de complir:** L'agent *Orchestrator* està programat per repetir un cicle automàtic (`Implementer` → `Tester` → `Review`) fins que totes les tasques del projecte passen els tests. La tasca **Problemàtica** pot exigir cel·les de $44 \times 44\text{ px}$ en una pantalla de $320\text{ px}$ d'amplada, però $9 \times 44\text{ px} = 396\text{ px}$ no hi caben sense *scroll* horitzontal. Cada vegada que falla el test, torna a engegar el cicle des de zero.
+* **Confusió d'eines (*Tool-calling loop*):** En alguns torns, el model crida repetidament `opencode.session.move` cap al mateix directori perquè perd la referència de l'estat entre subagents, gastant milions de tokens de context en cada reintent.
+
+### 2. Per què s'executa en segon pla encara que no facis res?
+
+* **Arquitectura client-servidor d'OpenCode:** OpenCode no és només la finestra de text que veus a la pantalla; per sota arrenca un procés servidor en segon pla (`opencode.exe` / `opencode-pty`). Encara que tanquis una pestanya o obris una sessió en blanc, el servidor manté vives les sessions anteriors i continua executant les tasques que tenien pendents.
+
+### 3. Per què torna a arrencar tot sol cada vegada que obris OpenCode?
+
+* **Persistència d'estat al disc:** OpenCode desa automàticament l'estat de les sessions actives, els missatges pendents i les cues dels subagents a `~/.local/share/opencode` i `~/.local/state/opencode`. En obrir el programa de nou, llegeix aquestes carpetes, i veu que hi ha una execució "inacabada" i la repré automàticament sense demanar permís. En esborrar aquestes carpetes, s'elimina la memòria de la tasca pendent i el bucle desapareix.
+
+### 4. Com evitar que torni a passar
+
+* **Revisa els criteris d'acceptació abans de llançar un *Task loop*:** Assegura't que no hi ha restriccions contradictòries o físicament impossibles entre els tests i el codi que demanes.
+* **Posa límits explícits al *prompt* de l'Orchestrator:** Afegeix sempre una regla de seguretat com ara: *"Si una mateixa tasca falla 2 vegades seguides, atura el cicle complet i demana intervenció humana"*.
