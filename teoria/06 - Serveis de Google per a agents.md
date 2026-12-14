@@ -2,7 +2,7 @@
 
 > **Objectius de la sessió**
 > - Conèixer les dues maneres que té un agent d'arribar a Google: un MCP amb OAuth i el navegador integrat.
-> - Connectar l'agent amb Google Drive, Google Sheets i Gmail amb els MCP oficials de Google i OAuth.
+> - Connectar l'agent amb Google Drive, Sheets, Docs, Slides i Gmail amb els MCP oficials de Google i OAuth.
 > - Saber on es defineixen els permisos de l'agent (l'abast i les regles de `permissions`) i què és només una instrucció.
 >
 > Cal haver fet la [sessió 05](05%20-%20MCPs.md).
@@ -12,7 +12,7 @@
 | Bloc | Temps |
 |---|---|
 | Explicació · dues maneres d'arribar a Google i què és OAuth (veure [Dues maneres d'arribar a Google](#dues-maneres-darribar-a-google)) | 10 min |
-| Activitat guiada, passos 0 a 5 · client OAuth, MCP de Drive, Sheets i Gmail a la configuració global, permisos, autorització i la prova del full «Notes» (veure de [Client OAuth a Google Cloud](#1-client-oauth-a-google-cloud) a [MCP de Google: Drive, Sheets i Gmail](#2-mcp-de-google-drive-sheets-i-gmail)) | 25 min |
+| Activitat guiada, passos 0 a 5 · client OAuth, els cinc MCP de Google a la configuració global, permisos, autorització i la prova del full «Notes» (veure de [Client OAuth a Google Cloud](#1-client-oauth-a-google-cloud) a [Els MCP de Google](#2-els-mcp-de-google)) | 25 min |
 | Activitat guiada, pas 6 · el mateix full, al navegador integrat de l'aplicació d'escriptori, com a demostració (veure [Demostració: el full, al navegador integrat](#demostració-el-full-al-navegador-integrat)) | 5 min |
 | Activitat guiada, pas 7 · un resum del correu, amb l'MCP de Gmail (veure [Prova'l: un resum del correu](#proval-un-resum-del-correu)) | 5 min |
 | Activitat · tasca T6: el resum per alumne al full «Lliuraments» | 10 min |
@@ -32,7 +32,7 @@ Aquest tema es fa el mateix dia que el [tema 05](05%20-%20MCPs.md): entre tots d
 | Preparació | Consola de Google Cloud, client OAuth i consentiment | Iniciar sessió, i prou |
 | On funciona | Terminal i aplicació d'escriptori | Només a l'aplicació d'escriptori |
 | Per a què | Automatismes: funciona sense ningú davant | Treballar conversant, mirant el document |
-| Ús al curs | Drive, Sheets i Gmail, a l'activitat guiada; Drive i Sheets, a la T6 | Demostració guiada |
+| Ús al curs | Drive, Sheets i Gmail, a l'activitat guiada; Drive i Sheets, a la T6. Docs i Slides queden configurats per a la teva feina | Demostració guiada |
 
 Un MCP dona a l'agent **funcions específiques**: li passa les dades i rep el resultat, sense haver de mirar cap pantalla. Per això serveix per a automatismes. Amb el navegador, l'agent ha de llegir la pàgina i actuar-hi amb el ratolí i el teclat: no cal configurar res, però hi té tot el que tens tu.
 
@@ -58,18 +58,22 @@ Un **client OAuth** identifica l'aplicació que demana permís; aquí, OpenCode.
 
 1. **Crea un projecte.** A <https://console.cloud.google.com/cloud-resource-manager> crea un projecte (al curs, sota l'organització XTEC). Si ja en tens un, tria'l al selector de la barra de dalt.
 
-2. **Activa les sis API.** Obre cada adreça i prem el botó blau **«Habilitar»**:
+2. **Activa les deu API.** Obre cada adreça i prem el botó blau **«Habilitar»**:
 
    - Google Drive API: <https://console.cloud.google.com/apis/library/drive.googleapis.com>
    - Google Sheets API: <https://console.cloud.google.com/apis/library/sheets.googleapis.com>
    - Drive MCP API (a la biblioteca surt com a «Google Drive MCP»): <https://console.cloud.google.com/apis/library/drivemcp.googleapis.com>
    - Sheets MCP API: <https://console.cloud.google.com/apis/library/sheetsmcp.googleapis.com>
+   - Google Docs API: <https://console.cloud.google.com/apis/library/docs.googleapis.com>
+   - Docs MCP API: <https://console.cloud.google.com/apis/library/docsmcp.googleapis.com>
+   - Google Slides API: <https://console.cloud.google.com/apis/library/slides.googleapis.com>
+   - Slides MCP API: <https://console.cloud.google.com/apis/library/slidesmcp.googleapis.com>
    - Gmail API: <https://console.cloud.google.com/apis/library/gmail.googleapis.com>
    - Gmail MCP API: <https://console.cloud.google.com/apis/library/gmailmcp.googleapis.com>
 
    Cada servei té dues peces: l'API de sempre, que fa la feina, i l'API de l'MCP, que és el servidor amb què parla l'agent. Calen totes dues.
 
-   **Comprova-ho:** a <https://console.cloud.google.com/apis/dashboard>, apartat **«APIs y servicios habilitados»**, hi ha la llista de les API i dels MCP que tens activats al projecte. Hi han de sortir les sis.
+   **Comprova-ho:** a <https://console.cloud.google.com/apis/dashboard>, apartat **«APIs y servicios habilitados»**, hi ha la llista de les API i dels MCP que tens activats al projecte. Hi han de sortir les deu (la captura és d'un projecte que només en té sis).
 
    ![API i MCP activats](assets/images/captures/06-google-api-habilitades.png)
 
@@ -139,17 +143,19 @@ Un **client OAuth** identifica l'aplicació que demana permís; aquí, OpenCode.
 
    **Comprova-ho:** `cat ~/.secrets/google-client-id.txt` (a Windows, `Get-Content $HOME\.secrets\google-client-id.txt`) mostra un sol valor que acaba en `.apps.googleusercontent.com`. Després prem **«Aceptar»** al diàleg. Si l'has tancat sense copiar el secret, esborra el client i crea'n un de nou.
 
-## 2. MCP de Google: Drive, Sheets i Gmail
+## 2. Els MCP de Google
 
-Fem servir tres MCP oficials de Google. Tots tres es configuren igual i amb el mateix client OAuth; només canvien la URL i l'abast:
+Configurem cinc MCP oficials de Google. Tots cinc es configuren igual i amb el mateix client OAuth; només canvien la URL i l'abast:
 
 | MCP | URL | Abast | Per a què |
 |---|---|---|---|
 | `google-drive` | `https://drivemcp.googleapis.com/mcp/v1` | `drive` | Crear fitxers i carpetes, cercar, llegir i moure a la paperera |
 | `google-sheets` | `https://sheetsmcp.googleapis.com/mcp/v1` | `drive` | Llegir i escriure valors i fórmules en un full |
+| `google-docs` | `https://docsmcp.googleapis.com/mcp/v1` | `drive` | Llegir i modificar un document |
+| `google-slides` | `https://slidesmcp.googleapis.com/mcp/v1` | `drive` | Llegir i modificar una presentació, i veure'n la miniatura d'una diapositiva |
 | `gmail` | `https://gmailmcp.googleapis.com/mcp/v1` | `gmail.modify` | Cercar i llegir correus, etiquetar-los, moure'ls a la paperera, fer esborranys i enviar |
 
-L'MCP de Sheets no té cap eina per crear un full nou: el crea l'MCP de Drive.
+Els MCP de Sheets, Docs i Slides llegeixen i modifiquen, però no tenen cap eina per crear un fitxer nou: el crea l'MCP de Drive.
 
 Són abasts amplis: `drive` arriba a tots els fitxers del teu Drive i `gmail.modify` a tot el correu. Per això hi afegim regles de `permissions`: OpenCode et **demana confirmació** abans de cada accés, excepte per crear fitxers.
 
@@ -157,16 +163,18 @@ Com GitHub i Playwright a la sessió 05, els MCP de Google van a la configuraci�
 
 | Què hi ha | macOS i Linux | Windows |
 |---|---|---|
-| Els tres MCP de Google i les seves regles de `permissions` | `~/.config/opencode/opencode.json` | `$HOME\.config\opencode\opencode.json` |
+| Els cinc MCP de Google i les seves regles de `permissions` | `~/.config/opencode/opencode.json` | `$HOME\.config\opencode\opencode.json` |
 | L'identificador i el secret del client OAuth | `~/.secrets/` | `$HOME\.secrets\` |
 
 Executa aquest prompt a OpenCode dins del projecte:
 ```text
-Configura de manera global els tres MCP oficials de Google. Afegeix-los a la configuració global d'OpenCode (~/.config/opencode/opencode.json, o opencode.jsonc si és el fitxer que hi ha), dins de "mcp" > "servers", i conserva'n la resta de configuració i els comentaris:
+Configura de manera global els cinc MCP oficials de Google. Afegeix-los a la configuració global d'OpenCode (~/.config/opencode/opencode.json, o opencode.jsonc si és el fitxer que hi ha), dins de "mcp" > "servers", i conserva'n la resta de configuració i els comentaris:
 - google-drive: "type": "remote", "url": "https://drivemcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/drive
 - google-sheets: "type": "remote", "url": "https://sheetsmcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/drive
+- google-docs: "type": "remote", "url": "https://docsmcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/drive
+- google-slides: "type": "remote", "url": "https://slidesmcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/drive
 - gmail: "type": "remote", "url": "https://gmailmcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/gmail.modify
-A tots tres posa-hi un bloc "oauth" amb tres camps: "client_id": "{file:~/.secrets/google-client-id.txt}", "client_secret": "{file:~/.secrets/google-client-secret.txt}" i "scope", amb l'abast de cada un.
+A tots cinc posa-hi un bloc "oauth" amb tres camps: "client_id": "{file:~/.secrets/google-client-id.txt}", "client_secret": "{file:~/.secrets/google-client-secret.txt}" i "scope", amb l'abast de cada un.
 Escriu les referències {file:...} tal com estan: no obris els fitxers de ~/.secrets ni en copiïs el contingut.
 Al mateix fitxer, afegeix a "permissions" (crea la llista si no existeix), després de les regles que ja hi hagi i en aquest ordre, aquestes sis:
 - { "action": "google-drive_*", "resource": "*", "effect": "ask" }
@@ -177,7 +185,7 @@ Al mateix fitxer, afegeix a "permissions" (crea la llista si no existeix), despr
 - { "action": "gmail_create_filter", "resource": "*", "effect": "deny" }
 Mostra'm les seccions "mcp" i "permissions" del fitxer tal com han quedat.
 Després afegeix a l'AGENTS.md d'aquest projecte (crea'l si no existeix) la secció # MCPs, si encara no hi és, i dins seu aquestes dues línies, exactament en anglès:
-- Google Drive and Google Sheets MCPs: configured globally; act on my Google account with OAuth (drive scope). Creating files is allowed; every other Drive tool asks me first; sharing is denied.
+- Google Drive, Sheets, Docs and Slides MCPs: configured globally; act on my Google account with OAuth (drive scope). Creating files is allowed; every other Drive tool asks me first; sharing is denied.
 - Gmail MCP: configured globally (gmail.modify scope). Every Gmail tool asks me first, including sending; creating filters is denied.
 ```
 
@@ -232,7 +240,7 @@ El que l'agent pot fer amb el teu compte de Google es decideix en tres llocs. El
 - Quan una eina és en `ask`, OpenCode s'atura i mostra què vol fer l'agent. Pots respondre **«Allow once»** (només aquesta vegada), **«Allow always»** (queda desat per al projecte i no torna a preguntar) o **«Reject»**.
 - La confirmació és **per crida**: si acceptes una cerca, l'agent rep tots els resultats. Llegeix què vol cercar abans d'acceptar.
 - Amb `ask` cal algú davant: en una execució no interactiva (`opencode run`), l'eina queda rebutjada. Per a un automatisme, l'eina que necessiti ha de ser en `allow`.
-- L'MCP de Sheets no té cap regla: llegeix i escriu sense preguntar als fulls dels quals té l'identificador. Normalment l'aconsegueix creant el full o cercant-lo, i la cerca sí que pregunta.
+- Els MCP de Sheets, Docs i Slides no tenen cap regla: llegeixen i escriuen sense preguntar als fitxers dels quals tenen l'identificador. Normalment l'aconsegueixen creant el fitxer o cercant-lo, i la cerca sí que pregunta.
 - Les regles globals **se sumen** a les de l'`opencode.json` de cada projecte: a `lliuraments` continua valent la regla del `git push` de la T1.
 
 Per canviar què pot fer l'agent, canvia les regles o l'abast i escriu `/reload`. Si canvies l'abast, torna a autoritzar l'MCP.
@@ -249,22 +257,30 @@ S'obre el navegador. Tria el teu compte i, a la pantalla «… sol·licita acced
 
 ![Autorització feta](assets/images/captures/06-google-autoritzat.png)
 
-Després fes el mateix amb els altres dos:
+Després fes el mateix amb els altres quatre:
 
 ```bash
 opencode mcp auth google-sheets
 ```
 
 ```bash
+opencode mcp auth google-docs
+```
+
+```bash
+opencode mcp auth google-slides
+```
+
+```bash
 opencode mcp auth gmail
 ```
 
-La pantalla diu quin permís dones. Per a Drive i Sheets: «Veure, editar, crear i suprimir tots els teus fitxers de Google Drive». Per a Gmail: «Llegir, redactar i enviar correus electrònics des del teu compte de Gmail».
+La pantalla diu quin permís dones. Per a Drive, Sheets, Docs i Slides: «Veure, editar, crear i suprimir tots els teus fitxers de Google Drive». Per a Gmail: «Llegir, redactar i enviar correus electrònics des del teu compte de Gmail».
 
 Si ja havies autoritzat un MCP i n'has canviat l'abast, l'ordre pregunta «Re-authenticate?»: respon «Yes».
  Els tokens queden desats a la configuració d'OpenCode del teu usuari.
 
-**Comprova-ho:** `opencode mcp list` (al terminal) mostra `google-drive`, `google-sheets` i `gmail` amb `connected`. Si la llista surt buida, torna a executar l'ordre: la primera vegada el servidor encara pot estar arrencant.
+**Comprova-ho:** `opencode mcp list` (al terminal) mostra `google-drive`, `google-sheets`, `google-docs`, `google-slides` i `gmail` amb `connected`. Si la llista surt buida, torna a executar l'ordre: la primera vegada el servidor encara pot estar arrencant.
 
 Si el terminal diu `OAuth state mismatch` o el navegador mostra «Authorization failed», has fet servir una pestanya d'un intent anterior: tanca-la i torna a executar l'ordre.
 
@@ -326,7 +342,7 @@ La configuració de l'activitat confia en tu: l'agent pot arribar a tot el Drive
 
 | | A l'activitat | Més restrictiva |
 |---|---|---|
-| Abast de Drive i Sheets | `drive`: tots els fitxers | `drive.file`: només els fitxers creats amb aquest client |
+| Abast de Drive, Sheets, Docs i Slides | `drive`: tots els fitxers | `drive.file`: només els fitxers creats amb aquest client |
 | Abast de Gmail | `gmail.modify` | `gmail.readonly`: només llegir |
 | Regles | `ask` per a gairebé tot | `deny` per a tot, i `allow` només per a les eines que calen |
 
@@ -379,7 +395,7 @@ Amb els MCP configurats i provats, a la T6 l'agent crea el full «Lliuraments» 
 ## Resum
 
 - Dues maneres d'arribar a Google: un MCP amb OAuth (funcions concretes, amb l'abast que autoritzes) i el navegador integrat (tu, amb tota la sessió).
-- Els MCP oficials de Google (Drive, Sheets, Gmail…) són remots i funcionen amb OAuth: un client a Google Cloud, una autorització al navegador i res a instal·lar.
+- Els MCP oficials de Google (Drive, Sheets, Docs, Slides, Gmail…) són remots i funcionen amb OAuth: un client a Google Cloud, una autorització al navegador i res a instal·lar.
 - L'MCP serveix per a automatismes; el navegador integrat, per treballar conversant, i només a l'aplicació d'escriptori.
 - L'identificador i el secret del client OAuth, a `~/.secrets/`. La configuració hi fa referència amb `{file:…}` i no conté cap clau.
 - Els MCP de Google van a la configuració global, com GitHub i Playwright: el compte és teu, no d'un projecte. L'agent escriu la configuració i tu en comproves el resultat.

@@ -54,11 +54,13 @@ wl-paste -n > ~/.secrets/google-client-secret.txt
 ### Pas 3 · Configura els MCP de Google (global)
 
 ```text
-Configura de manera global els tres MCP oficials de Google. Afegeix-los a la configuració global d'OpenCode (~/.config/opencode/opencode.json, o opencode.jsonc si és el fitxer que hi ha), dins de "mcp" > "servers", i conserva'n la resta de configuració i els comentaris:
+Configura de manera global els cinc MCP oficials de Google. Afegeix-los a la configuració global d'OpenCode (~/.config/opencode/opencode.json, o opencode.jsonc si és el fitxer que hi ha), dins de "mcp" > "servers", i conserva'n la resta de configuració i els comentaris:
 - google-drive: "type": "remote", "url": "https://drivemcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/drive
 - google-sheets: "type": "remote", "url": "https://sheetsmcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/drive
+- google-docs: "type": "remote", "url": "https://docsmcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/drive
+- google-slides: "type": "remote", "url": "https://slidesmcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/drive
 - gmail: "type": "remote", "url": "https://gmailmcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/gmail.modify
-A tots tres posa-hi un bloc "oauth" amb tres camps: "client_id": "{file:~/.secrets/google-client-id.txt}", "client_secret": "{file:~/.secrets/google-client-secret.txt}" i "scope", amb l'abast de cada un.
+A tots cinc posa-hi un bloc "oauth" amb tres camps: "client_id": "{file:~/.secrets/google-client-id.txt}", "client_secret": "{file:~/.secrets/google-client-secret.txt}" i "scope", amb l'abast de cada un.
 Escriu les referències {file:...} tal com estan: no obris els fitxers de ~/.secrets ni en copiïs el contingut.
 Al mateix fitxer, afegeix a "permissions" (crea la llista si no existeix), després de les regles que ja hi hagi i en aquest ordre, aquestes sis:
 - { "action": "google-drive_*", "resource": "*", "effect": "ask" }
@@ -69,11 +71,11 @@ Al mateix fitxer, afegeix a "permissions" (crea la llista si no existeix), despr
 - { "action": "gmail_create_filter", "resource": "*", "effect": "deny" }
 Mostra'm les seccions "mcp" i "permissions" del fitxer tal com han quedat.
 Després afegeix a l'AGENTS.md d'aquest projecte (crea'l si no existeix) la secció # MCPs, si encara no hi és, i dins seu aquestes dues línies, exactament en anglès:
-- Google Drive and Google Sheets MCPs: configured globally; act on my Google account with OAuth (drive scope). Creating files is allowed; every other Drive tool asks me first; sharing is denied.
+- Google Drive, Sheets, Docs and Slides MCPs: configured globally; act on my Google account with OAuth (drive scope). Creating files is allowed; every other Drive tool asks me first; sharing is denied.
 - Gmail MCP: configured globally (gmail.modify scope). Every Gmail tool asks me first, including sending; creating filters is denied.
 ```
 
-No has d'editar cap fitxer a mà. **Comprova el resultat** que et mostra l'agent: tres MCP (`google-drive`, `google-sheets` i `gmail`) amb el seu bloc `oauth`, i sis regles noves a `permissions` (veure [On es defineixen els permisos](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#on-es-defineixen-els-permisos)). Si el teu fitxer global és `opencode.jsonc`, ha de ser aquest el que ha canviat. Després escriu `/reload` a OpenCode.
+No has d'editar cap fitxer a mà. **Comprova el resultat** que et mostra l'agent: cinc MCP (`google-drive`, `google-sheets`, `google-docs`, `google-slides` i `gmail`) amb el seu bloc `oauth`, i sis regles noves a `permissions` (veure [On es defineixen els permisos](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#on-es-defineixen-els-permisos)). Si el teu fitxer global és `opencode.jsonc`, ha de ser aquest el que ha canviat. Després escriu `/reload` a OpenCode.
 
 ### Pas 4 · Autoritza l'accés (terminal)
 
@@ -88,10 +90,18 @@ opencode mcp auth google-sheets
 ```
 
 ```bash
+opencode mcp auth google-docs
+```
+
+```bash
+opencode mcp auth google-slides
+```
+
+```bash
 opencode mcp auth gmail
 ```
 
-**Comprova-ho:** `opencode mcp list` mostra `google-drive`, `google-sheets` i `gmail` amb `connected`. Si la llista surt buida, torna a executar l'ordre.
+**Comprova-ho:** `opencode mcp list` mostra els cinc MCP de Google amb `connected`. Si la llista surt buida, torna a executar l'ordre.
 
 ### Pas 5 · Prova'l: un full de notes
 

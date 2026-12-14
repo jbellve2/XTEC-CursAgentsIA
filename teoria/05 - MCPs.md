@@ -5,7 +5,7 @@
 > - Instal·lar i fer servir MCPs públics: GitHub, Playwright i `computer-use` (control de l'escriptori).
 > - Crear un MCP propi.
 >
-> Els MCPs de Google (Drive, Sheets i Gmail) són a la [sessió 06](06%20-%20Serveis%20de%20Google%20per%20a%20agents.md).
+> Els MCPs de Google (Drive, Sheets, Docs, Slides i Gmail) són a la [sessió 06](06%20-%20Serveis%20de%20Google%20per%20a%20agents.md).
 
 | Bloc | Temps |
 |---|---|
