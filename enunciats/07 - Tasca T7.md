@@ -2,32 +2,79 @@
 
 > Enunciat de la tasca de la sessió 07. La teoria i la pràctica són a [07 - RAGs i serveis de dades](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md): els enllaços «veure …» d'aquest enunciat porten a l'apartat corresponent d'aquests apunts.
 
-**Objectiu:** que l'agent consulti la normativa del centre i en citi la font.
+**Objectiu:** que l'agent del projecte consulti la normativa del centre i en citi la font, amb l'enllaç a la pàgina.
 
-La T7 **és el darrer pas de la pràctica**: el RAG ja és configurat i indexat al repositori `lliuraments`.
+**Temps:** 40 min a classe. A l'activitat guiada has muntat el RAG al repositori `ia-07-rag`; aquí el portes al projecte `lliuraments`, amb els mateixos prompts.
 
-> 📋 El prompt de la T7 és a [`assets/prompts-07-rag.md`](../teoria/assets/prompts-07-rag.md), apartat T7.
+> 📋 Els prompts de la T7 són a [`assets/prompts-07-rag.md`](../teoria/assets/prompts-07-rag.md), apartat T7.
 
-1. Amb OpenCode obert a l'arrel del projecte `lliuraments`, executa aquest prompt:
+1. **Configura el RAG al projecte.** Crea `lliuraments/documents/` i copia-hi els dos PDF de la normativa (o els del teu centre). Amb OpenCode obert a l'arrel del projecte `lliuraments`, executa el prompt del [pas 1 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-1--configurar):
 
    ```text
-   Consulta el RAG local i escriu docs/normativa.md amb el que diu la normativa del centre sobre els retards i les faltes de puntualitat de l'alumnat. Cita literalment cada regla i indica de quin document i de quin apartat surt. Si la normativa no en diu res, escriu-ho: no t'inventis cap regla.
+   Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
+   - Crea (o mantén si existeix) la carpeta documents/ per als fitxers que s'han d'indexar.
+   - Crea .rag/ per a la base de dades i la cache dels models.
+   - Configura l'MCP de manera local al projecte, a opencode.json, amb la clau local-rag i l'ordre npx -y mcp-local-rag (sense instal·lar res).
+   - Posa a environment aquestes variables amb rutes absolutes (fes servir pwd per obtenir-les; l'MCP no accepta rutes relatives):
+     BASE_DIR: la carpeta documents/
+     DB_PATH: la carpeta .rag/lancedb
+     CACHE_DIR: la carpeta .rag/models
+   - Si opencode.json ja existeix, integra-hi la configuració sense sobreescriure ni eliminar altres MCPs.
+   - Afegeix .rag/ al .gitignore.
+   Al final mostra els fitxers creats o modificats i el contingut de la configuració de local-rag.
    ```
 
-2. Obre el document original i comprova que les cites de `docs/normativa.md` hi són.
-3. **Actualitza `AGENTS.md`.** Cada tasca que afegeix una peça al projecte l'ha de deixar documentada, perquè `AGENTS.md` és sempre al context dels agents. Amb OpenCode obert a l'arrel del projecte `lliuraments`, executa aquest prompt:
+   Escriu `/reload` i comprova amb `opencode mcp list` que surten connectats `local-rag` i els MCPs que ja tenies.
+
+2. **Indexa la normativa.**
+
+   ```text
+   Sincronitza el RAG local amb tots els documents de la carpeta documents/ i espera que acabi. Després digues quants documents i fragments s'han indexat.
+   ```
+
+3. **Digues a l'agent quan ha de consultar el RAG.** En aquest projecte no hi ha agent dedicat: és l'agent de sempre qui consulta, i `AGENTS.md` li diu quan (veure el [pas 5 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-5--cites-amb-enllaç)).
+
+   ```text
+   Afegeix a AGENTS.md (crea'l si no existeix) aquesta secció, exactament en anglès:
+   # Local RAG
+   The `local-rag` MCP contains the authoritative project documentation.
+   For any question about the contents, rules, procedures, policies, agreements or information in the documents, always query `local-rag` before answering.
+   Use `query_documents` proactively, without requiring the user to mention the RAG.
+   If the first search is insufficient, search again with related terms and use `read_chunk_neighbors` when more surrounding context is needed.
+   Do not answer document-specific questions from general model knowledge when the answer can be obtained from the local RAG.
+   If the answer is not in the documents, say so instead of guessing.
+   Si AGENTS.md ja té una secció # MCPs, afegeix-hi també aquesta línia, sense tocar les altres:
+   - local-rag MCP: contains the authoritative project documentation. See the Local RAG section.
+   ```
+
+   Prova-ho sense esmentar el RAG:
+
+   ```text
+   Què cal fer si un alumne es posa malalt dins del centre?
+   ```
+
+4. **Escriu la normativa, amb la font i l'enllaç.**
+
+   ```text
+   Consulta el RAG local i escriu docs/normativa.md amb el que diu la normativa del centre sobre els retards i les faltes de puntualitat de l'alumnat. Cita literalment cada regla entre cometes «» i posa a continuació la font com un enllaç Markdown a la pàgina del document, amb el nom del fitxer, l'apartat i la pàgina que retorna el RAG. Exemple: [DOC_ET_02_NOFC_V20.pdf, 5.2.1. Servei de menjador, p. 60](../documents/DOC_ET_02_NOFC_V20.pdf#page=60). Si la normativa no en diu res, escriu-ho: no t'inventis cap regla.
+   ```
+
+5. **Comprova les cites.** Obre el PDF a la pàgina d'un parell d'enllaços de `docs/normativa.md` i busca-hi el text citat.
+6. **Actualitza `AGENTS.md`.** Cada tasca que afegeix una peça al projecte l'ha de deixar documentada, perquè `AGENTS.md` és sempre al context dels agents.
 
    ```text
    Revisa AGENTS.md comparant-lo amb l'estat actual del projecte (carpetes, arnès de .agents/, opencode.json i package.json, inclosos els arxius nous que encara no són a git) i actualitza'l perquè reflecteixi el que hem afegit en aquesta tasca. Canvia només el que ja no sigui cert o hi falti; no reescriguis la resta. Escriu-lo en anglès.
    ```
 
-   Comprova que hi surt la secció *Local RAG* i la línia de `# MCPs`, i que `docs/normativa.md` surt de la normativa indexada.
+   Comprova que hi surt la secció *Local RAG* i la línia de `# MCPs`.
 
-4. Demana a l'agent el commit, l'etiqueta `t7` i el push (veure [Git sense comandes](../teoria/01%20-%20Agents%20IA%20i%20OpenCode.md#17-git-sense-comandes)). `.rag/` no s'hi puja; `documents/` només si els documents no són confidencials.
+7. Demana a l'agent el commit, l'etiqueta `t7` i el push (veure [Git sense comandes](../teoria/01%20-%20Agents%20IA%20i%20OpenCode.md#17-git-sense-comandes)). `.rag/` no s'hi puja; `documents/` només si els documents no són confidencials.
 
-**Lliurable:** enllaç a l'etiqueta `t7` de `lliuraments`, amb la secció *Local RAG* i la línia de `# MCPs` a `AGENTS.md`, i `docs/normativa.md` amb la font citada, i `AGENTS.md` actualitzat.
+**Lliurable:** enllaç a l'etiqueta `t7` de `lliuraments`, amb `local-rag` a `opencode.json`, la secció *Local RAG* i la línia de `# MCPs` a `AGENTS.md`, i `docs/normativa.md` amb cada regla citada i enllaçada a la pàgina del document.
 
-**Ampliació (opcional):** afegeix a `documents/` una normativa de lliuraments (la del teu centre o una de curta escrita per tu: termini, penalització per dies de retard i quan ja no s'accepta un lliurament), torna a sincronitzar el RAG i crea aquesta tasca amb el prompt següent, per executar-la amb `/next-task`:
+**Ampliació (opcional) · L'agent `consulta` al projecte:** repeteix a `lliuraments` el prompt del [pas 4 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-4--un-agent-que-només-consulta) i fes-li una pregunta sobre la normativa.
+
+**Ampliació (opcional) · Penalitzacions:** afegeix a `documents/` una normativa de lliuraments (la del teu centre o una de curta escrita per tu: termini, penalització per dies de retard i quan ja no s'accepta un lliurament), torna a sincronitzar el RAG i crea aquesta tasca amb el prompt següent, per executar-la amb `/next-task`:
 
 ```text
 Escriu a tasks/ una tasca nova, amb la mateixa plantilla que les altres i el primer id lliure, i afegeix-la a la secció "## Tasks" de PLAN.md amb l'estat [ready] i el número de prioritat següent:

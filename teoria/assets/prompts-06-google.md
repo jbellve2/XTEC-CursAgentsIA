@@ -6,87 +6,131 @@ Prompts de [06 - Serveis de Google per a agents](../06%20-%20Serveis%20de%20Goog
 
 - Els blocs `text` van a **OpenCode**, obert dins la carpeta del repositori on treballes. Els blocs `bash` i `powershell` van al **terminal**.
 - Enganxa **un prompt cada vegada** i revisa el resultat abans del següent.
-- Abans de començar, fes els passos de la consola de Google de la lliçó (veure [Compte de servei (Sheets i Drive)](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#1-compte-de-servei-sheets-i-drive) i [OAuth (Gmail)](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#3-oauth-gmail)): els prompts necessiten les credencials a `.secrets/`, la carpeta compartida i el full `Lliuraments`.
-- Requisits: Node.js 24.22 o superior (`node --version`) i `uv` (`uvx --version`). Veure [Requisits](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#0-requisits).
+- Abans de començar, fes els passos de la consola de Google de la lliçó (veure [Client OAuth a Google Cloud](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#1-client-oauth-a-google-cloud)).
+- No cal instal·lar res: els MCP de Google són remots.
 
 ---
 
-## Pràctica · Repositori `lliuraments`
+## Activitat guiada · Repositori `lliuraments`
 
-La pràctica es fa directament al repositori del projecte: el resultat dels passos 1 i 2 és la tasca T6.
+Es fa amb OpenCode obert al repositori `lliuraments`, i els passos porten el mateix número que a les diapositives. Els passos 0 i 1 no tenen prompt: obre OpenCode a `lliuraments` i activa les API a la consola de Google. Al pas 2 es crea el client OAuth i se'n desen l'identificador i el secret a `~/.secrets/`.
 
-### Pas 1 · MCP de Google Sheets
+### Pas 2 · Desa l'ID i el secret (terminal)
 
-Canvia `<ID_DE_LA_CARPETA>` per l'identificador de la carpeta compartida (l'última part de la URL de Drive).
+Per a cada valor: enganxa l'ordre al terminal **sense prémer Intro**, copia el valor al diàleg de Google amb el seu botó i torna al terminal a prémer Intro. Primer l'identificador del client, després el secret.
 
-```text
-Afegeix a l'opencode.json d'aquest projecte l'MCP comunitari de Google Sheets mcp-google-sheets (https://github.com/xing5/mcp-google-sheets) amb un compte de servei, seguint-ne la documentació. Arrenca'l amb uvx mcp-google-sheets@latest. Registra'l a mcp.servers amb la clau google-sheets.
-Posa a environment:
-- SERVICE_ACCOUNT_PATH: la ruta absoluta de .secrets/google-service-account.json (fes servir pwd per obtenir-la; l'MCP no accepta rutes relatives).
-- DRIVE_FOLDER_ID: <ID_DE_LA_CARPETA>. És només l'identificador, no la URL sencera.
-- ENABLED_TOOLS: get_sheet_data,update_cells,list_spreadsheets,list_sheets
-Si opencode.json ja existeix, conserva'n la resta de configuració.
-Afegeix a AGENTS.md (crea'l si no existeix) la secció # MCPs, si encara no hi és, i dins seu aquesta línia, exactament en anglès:
-- Google Sheets MCP: edits spreadsheets in the shared Drive folder with the service account at .secrets/google-service-account.json. Do not create spreadsheets; the user creates them.
-```
-
-Escriu `/reload` a OpenCode. **Comprova-ho:** `opencode mcp list` mostra `google-sheets` connectat.
-
-### Pas 2 · Resum per alumne al full «Lliuraments»
-
-```text
-Fes servir l'MCP de Google Sheets amb el full "Lliuraments" de la carpeta compartida.
-Llegeix data/lliuraments.json i escriu-hi una fila per alumne amb: nom, pràctiques lliurades dins del termini, lliurades tard i pendents.
-La fila 1 és la capçalera: Alumne, Lliurades, Tard, Pendents. Els alumnes van a partir de la fila 2.
-```
-
-**Comprova-ho:** tria un alumne i compara els seus tres números amb `data/lliuraments.json`.
-
-Els passos 3 a 6 (Gmail) són una demostració del professor; fer-los és opcional.
-
-### Pas 3 · Autoritzar Gmail (terminal)
-
-Des de `lliuraments`. S'obre el navegador per autoritzar l'accés, només de lectura.
+macOS:
 
 ```bash
-export GMAIL_OAUTH_PATH="$PWD/.secrets/google-client-secret.json"
-export GMAIL_CREDENTIALS_PATH="$PWD/.secrets/gmail-credentials.json"
-npx -y @klodr/gmail-mcp auth --scopes=gmail.readonly
+pbpaste > ~/.secrets/google-client-id.txt
 ```
 
-A Windows (PowerShell):
+```bash
+pbpaste > ~/.secrets/google-client-secret.txt
+```
+
+Windows (PowerShell):
 
 ```powershell
-$env:GMAIL_OAUTH_PATH = "$PWD\.secrets\google-client-secret.json"
-$env:GMAIL_CREDENTIALS_PATH = "$PWD\.secrets\gmail-credentials.json"
-npx -y @klodr/gmail-mcp auth --scopes=gmail.readonly
+[IO.File]::WriteAllText("$HOME\.secrets\google-client-id.txt", (Get-Clipboard).Trim())
 ```
 
-### Pas 4 · MCP de Gmail
+```powershell
+[IO.File]::WriteAllText("$HOME\.secrets\google-client-secret.txt", (Get-Clipboard).Trim())
+```
+
+Linux (amb X11, canvia `wl-paste -n` per `xclip -selection clipboard -o`):
+
+```bash
+wl-paste -n > ~/.secrets/google-client-id.txt
+```
+
+```bash
+wl-paste -n > ~/.secrets/google-client-secret.txt
+```
+
+**Comprova-ho:** `cat ~/.secrets/google-client-id.txt` mostra un sol valor que acaba en `.apps.googleusercontent.com`.
+
+### Pas 3 · Configura els MCP de Google (global)
 
 ```text
-Afegeix a l'opencode.json d'aquest projecte l'MCP de Gmail @klodr/gmail-mcp (https://github.com/klodr/gmail-mcp), seguint-ne la documentació. Arrenca'l amb npx -y @klodr/gmail-mcp. Registra'l a mcp.servers amb la clau gmail.
-Posa a environment les rutes absolutes (fes servir pwd; l'MCP no accepta rutes relatives):
-- GMAIL_OAUTH_PATH: .secrets/google-client-secret.json
-- GMAIL_CREDENTIALS_PATH: .secrets/gmail-credentials.json
-No executis l'autorització: ja l'he feta al terminal. Conserva la resta de configuració d'opencode.json.
-Afegeix a la secció # MCPs d'AGENTS.md aquesta línia, exactament en anglès:
-- Gmail MCP: read-only access to my inbox (gmail.readonly scope). Never try to send, modify or delete emails.
+Configura de manera global els tres MCP oficials de Google. Afegeix-los a la configuració global d'OpenCode (~/.config/opencode/opencode.json, o opencode.jsonc si és el fitxer que hi ha), dins de "mcp" > "servers", i conserva'n la resta de configuració i els comentaris:
+- google-drive: "type": "remote", "url": "https://drivemcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/drive
+- google-sheets: "type": "remote", "url": "https://sheetsmcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/drive
+- gmail: "type": "remote", "url": "https://gmailmcp.googleapis.com/mcp/v1", amb l'abast https://www.googleapis.com/auth/gmail.modify
+A tots tres posa-hi un bloc "oauth" amb tres camps: "client_id": "{file:~/.secrets/google-client-id.txt}", "client_secret": "{file:~/.secrets/google-client-secret.txt}" i "scope", amb l'abast de cada un.
+Escriu les referències {file:...} tal com estan: no obris els fitxers de ~/.secrets ni en copiïs el contingut.
+Al mateix fitxer, afegeix a "permissions" (crea la llista si no existeix), després de les regles que ja hi hagi i en aquest ordre, aquestes sis:
+- { "action": "google-drive_*", "resource": "*", "effect": "ask" }
+- { "action": "google-drive_create_file", "resource": "*", "effect": "allow" }
+- { "action": "google-drive_share_file", "resource": "*", "effect": "deny" }
+- { "action": "google-drive_request_access", "resource": "*", "effect": "deny" }
+- { "action": "gmail_*", "resource": "*", "effect": "ask" }
+- { "action": "gmail_create_filter", "resource": "*", "effect": "deny" }
+Mostra'm les seccions "mcp" i "permissions" del fitxer tal com han quedat.
+Després afegeix a l'AGENTS.md d'aquest projecte (crea'l si no existeix) la secció # MCPs, si encara no hi és, i dins seu aquestes dues línies, exactament en anglès:
+- Google Drive and Google Sheets MCPs: configured globally; act on my Google account with OAuth (drive scope). Creating files is allowed; every other Drive tool asks me first; sharing is denied.
+- Gmail MCP: configured globally (gmail.modify scope). Every Gmail tool asks me first, including sending; creating filters is denied.
 ```
 
-Escriu `/reload` a OpenCode. **Comprova-ho:** `opencode mcp list` mostra `gmail` connectat.
+No has d'editar cap fitxer a mà. **Comprova el resultat** que et mostra l'agent: tres MCP (`google-drive`, `google-sheets` i `gmail`) amb el seu bloc `oauth`, i sis regles noves a `permissions` (veure [On es defineixen els permisos](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#on-es-defineixen-els-permisos)). Si el teu fitxer global és `opencode.jsonc`, ha de ser aquest el que ha canviat. Després escriu `/reload` a OpenCode.
 
-### Pas 5 · Resum del correu
+### Pas 4 · Autoritza l'accés (terminal)
+
+Una ordre cada vegada. S'obre el navegador: tria el teu compte i prem «Permet». Si l'ordre pregunta «Re-authenticate?», respon «Yes».
+
+```bash
+opencode mcp auth google-drive
+```
+
+```bash
+opencode mcp auth google-sheets
+```
+
+```bash
+opencode mcp auth gmail
+```
+
+**Comprova-ho:** `opencode mcp list` mostra `google-drive`, `google-sheets` i `gmail` amb `connected`. Si la llista surt buida, torna a executar l'ordre.
+
+### Pas 5 · Prova'l: un full de notes
+
+```text
+Fes servir els MCP de Google Drive i Google Sheets. Crea a Google Drive un full de càlcul nou anomenat "Notes" i omple'l amb dades de 10 alumnes ficticis de l'assignatura "Llenguatges de programació", amb notes també fictícies de dues pràctiques i un examen.
+La fila 1 són les capçaleres: Alumne, Pràctica 1, Pràctica 2, Examen, Nota final. La fila 2 són els percentatges de ponderació: 20% (pràctica 1), 30% (pràctica 2) i 50% (examen). Els alumnes van a partir de la fila 3. Escriu les notes com a nombres, no com a text.
+Calcula la nota final de cada alumne amb una fórmula que faci servir les cel·les dels percentatges de la fila 2, de manera que canviar una nota o un percentatge actualitzi les notes finals automàticament.
+Quan acabis, dona'm l'enllaç del full.
+```
+
+**Comprova-ho:** obre l'enllaç. Les notes finals són fórmules: canvia un percentatge de la fila 2 i mira com canvien totes. Demana després a l'agent que cerqui al teu Drive una carpeta que ja tinguis: OpenCode et demana confirmació abans de cercar.
+
+### Pas 6 · El mateix full, al navegador integrat (demostració)
+
+Cal l'aplicació d'escriptori d'OpenCode. Obre el full «Notes» al navegador integrat, amb la sessió de Google iniciada, i demana-ho conversant. Exemples:
+
+- «Quins alumnes tenen la nota final per sota de 5?»
+- «Ordena la taula per la nota final, de més a menys.»
+- «Afegeix una columna Observacions.»
+
+Fes-la amb dades inventades: el que l'agent llegeix s'envia al proveïdor del model. A la feina real, fes servir identificadors anònims en lloc de dades personals.
+
+### Pas 7 · Prova'l: un resum del correu
+
+Fes-ho amb un compte sense correus amb dades d'alumnes: el que l'agent llegeix s'envia al proveïdor del model. OpenCode et demanarà confirmació abans de cercar i de llegir.
 
 ```text
 Fes servir l'MCP de Gmail per resumir els 10 correus més importants dels dos últims dies. Mostra'n l'assumpte.
 ```
 
-**Comprova-ho:** demana-li que marqui un correu com a llegit. Ha de respondre que no té cap eina per fer-ho.
+**Comprova-ho:** demana-li que t'enviï a tu mateix un correu amb el resum. OpenCode et demana confirmació abans d'enviar-lo.
 
-### Pas 6 · Comanda `/gmail-important`
+---
 
-Crea `.agents/commands/gmail-important.md` amb el contingut de la lliçó (veure [Una comanda per a Gmail](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#5-una-comanda-per-a-gmail)), o demana-ho a l'agent:
+## Ampliació (opcional) · Comanda `/gmail-important`
+
+No es fa a classe.
+
+Crea `.agents/commands/gmail-important.md` amb el contingut de la lliçó (veure [Una comanda per a Gmail](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#3-una-comanda-per-a-gmail)), o demana-ho a l'agent:
 
 ```text
 Crea l'arxiu .agents/commands/gmail-important.md amb exactament aquest contingut:
@@ -96,7 +140,7 @@ agent: build
 ---
 # /gmail-important — Top 10 most important Gmail messages
 
-Use the Gmail MCP. It has read-only access.
+Use the Gmail MCP.
 Find the 10 most important recent emails in my inbox. Rank them, in this order, by:
 1. Marked as important or starred.
 2. Requiring an action, reply, decision or follow-up.
@@ -112,7 +156,18 @@ Si no hi ha l'enllaç `.opencode` → `.agents`, crea'l (veure [Compartir l'arn�
 
 ## Tasca T6 · Projecte «Lliuraments»
 
-La T6 és el resultat dels passos 1 i 2 de la pràctica. Comparteix el full «Lliuraments» amb el professor (només lectura) i comprova amb `git status` que `.secrets/` no hi apareix. Abans de tancar la tasca, actualitza `AGENTS.md`:
+Amb els MCP ja configurats i provats, l'agent crea el full «Lliuraments» amb el resum per alumne:
+
+```text
+Fes servir els MCP de Google Drive i Google Sheets. Crea a Google Drive un full de càlcul nou anomenat "Lliuraments".
+Llegeix data/lliuraments.json i escriu-hi una fila per alumne amb: nom, pràctiques lliurades dins del termini, lliurades tard i pendents.
+La fila 1 és la capçalera: Alumne, Lliurades, Tard, Pendents. Els alumnes van a partir de la fila 2.
+Quan acabis, dona'm l'enllaç del full.
+```
+
+**Comprova-ho:** tria un alumne i compara els seus tres números amb `data/lliuraments.json`.
+
+Comparteix el full «Lliuraments» amb el professor (només lectura). Abans de tancar la tasca, actualitza `AGENTS.md`:
 
 ```text
 Revisa AGENTS.md comparant-lo amb l'estat actual del projecte (carpetes, arnès de .agents/, opencode.json i package.json, inclosos els arxius nous que encara no són a git) i actualitza'l perquè reflecteixi el que hem afegit en aquesta tasca. Canvia només el que ja no sigui cert o hi falti; no reescriguis la resta. Escriu-lo en anglès.
@@ -123,15 +178,3 @@ I tanca la tasca:
 ```text
 Fes un commit de tots els canvis, crea l'etiqueta t6 i fes push de la branca main i de les etiquetes.
 ```
-
-### Ampliació (opcional) · Notes ponderades
-
-Crea tu un segon full, «Notes», a la carpeta compartida.
-
-```text
-Fes servir l'MCP de Google Sheets amb el full "Notes" de la carpeta compartida.
-Afegeix-hi dades d'exemple per a un grup de 5 alumnes amb les notes "Ex, Pr1, Pr2, Obs" i una columna "Total" amb la mitjana ponderada, calculada amb una fórmula del full.
-A la fila 1 posa les capçaleres i a la fila 2 els pesos de cada nota: 40%, 20%, 20%, 20%. Els alumnes van a partir de la fila 3.
-```
-
-**Comprova-ho:** els totals són fórmules i fan servir els pesos de la fila 2.
