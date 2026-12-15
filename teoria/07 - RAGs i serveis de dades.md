@@ -83,6 +83,17 @@ Un **embedding** és un vector: una llista de números que representa el signifi
 
 Això només funciona si el model d'embeddings entén la llengua dels documents. No tots els models situen igual els textos en català (veure [Quin model triem per al català](#quin-model-triem-per-al-català)).
 
+**Què és un vector?** Són les coordenades del punt. En un mapa de carrers en calen dues, latitud i longitud; aquí en calen centenars, perquè amb dues no n'hi ha prou per representar el significat d'un text. Dos textos semblants tenen vectors semblants, i la distància entre vectors es pot calcular.
+
+Amb números inventats, la distància entre «falta greu» i «infracció important» es calcularia així:
+
+| Dimensions | «falta greu» | «infracció important» | Distància |
+|---|---|---|---|
+| 2 | [2, 4] | [4, 3] | √(2² + 1²) ≈ 2,2 |
+| 3 | [2, 4, 1] | [4, 3, 3] | √(2² + 1² + 2²) = 3 |
+
+En realitat no són ni 2 ni 3 dimensions: al model que fem servir són **384**. El càlcul és el mateix, amb més sumands, però ja no es pot dibuixar.
+
 - Els embeddings es calculen amb un **model d'embeddings**, diferent del model de xat i molt més petit. Pot funcionar en local.
 - El mapa és una simplificació. El real no té dues dimensions sinó centenars: les **dimensions** són el nombre de valors de cada vector (habitualment 384, 768, 1024, 1536…), i no són conceptes llegibles un per un.
 - Per decidir què és «a prop» es fa servir una funció de **distància**. La més habitual és la similitud del cosinus; algunes bases de dades vectorials permeten escollir-ne d'altres (euclidiana, producte escalar).
@@ -95,6 +106,8 @@ Un RAG té dues fases:
 
 1. **Indexar** (un cop, i cada vegada que canvien els documents): els documents es tallen en fragments, cada fragment es converteix en un vector i es guarda en una base de dades vectorial, l'índex.
 2. **Consultar** (a cada pregunta): la pregunta també es converteix en vector, es busquen a l'índex els fragments més propers i s'envien al model juntament amb la pregunta.
+
+**Es tornen a llegir els documents per respondre?** No. L'índex guarda dues coses de cada fragment: el **vector**, per trobar-lo, i el **text**, amb el fitxer, l'apartat i la pàgina, per respondre i citar. El model de xat llegeix aquest text i no veu mai els vectors. Tot i així, els originals s'han de conservar (veure [Puc esborrar els documents originals després d'indexar?](#6-puc-esborrar-els-documents-originals-després-dindexar)).
 
 > Important: els documents i les preguntes s'han de vectoritzar **amb el mateix model**. Vectors de models diferents no es poden comparar, encara que tinguin les mateixes dimensions. Si canvies de model d'embeddings, cal un índex nou.
 
@@ -188,7 +201,7 @@ Quan la pregunta i el document comparteixen paraules, la cerca híbrida salva el
 | Comprovar | Les respostes citen fragments; per verificar-los, o llegir el document sencer, cal l'original |
 | No és portable | Cada eina RAG guarda l'índex en un format propi. Si demà canvies d'eina, només els originals es poden reaprofitar |
 
-Algunes bases de dades vectorials guarden el text de cada fragment juntament amb el vector, i d'altres només el vector i una referència al fitxer. Amb `mcp-local-rag` la documentació no garanteix que les consultes continuïn funcionant si s'esborra el fitxer original, de manera que no hi confiïs.
+Algunes bases de dades vectorials guarden el text de cada fragment juntament amb el vector, i d'altres només el vector i una referència al fitxer. `mcp-local-rag` guarda el text: si s'esborra un original, les consultes encara en tornen els fragments, però només fins a la primera sincronització.
 
 **I a l'inrevés: esborrar l'original no esborra la informació.** L'índex conté fragments i vectors derivats del document. Si un document s'ha de retirar (per privacitat o perquè ja no és vàlid):
 
