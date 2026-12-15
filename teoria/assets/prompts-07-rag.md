@@ -51,10 +51,13 @@ Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
 - Crea (o mantén si existeix) la carpeta documents/ per als fitxers que s'han d'indexar.
 - Crea .rag/ per a la base de dades i la cache dels models.
 - Configura l'MCP de manera local al projecte, a opencode.json, amb la clau local-rag i l'ordre npx -y mcp-local-rag (sense instal·lar res).
-- Posa a environment aquestes variables amb rutes absolutes (fes servir pwd per obtenir-les; l'MCP no accepta rutes relatives):
+- Posa a environment aquestes variables amb rutes absolutes (fes servir pwd per obtenir-les; les relatives depenen de la carpeta des d'on s'engega el servidor):
   BASE_DIR: la carpeta documents/
   DB_PATH: la carpeta .rag/lancedb
   CACHE_DIR: la carpeta .rag/models
+- Posa-hi també aquestes dues, tal com estan escrites. Trien el model d'embeddings:
+  MODEL_NAME: Xenova/paraphrase-multilingual-MiniLM-L12-v2
+  RAG_DTYPE: q8
 - Si opencode.json ja existeix, integra-hi la configuració sense sobreescriure ni eliminar altres MCPs.
 - Afegeix .rag/ al .gitignore.
 Al final mostra els fitxers creats o modificats i el contingut de la configuració de local-rag.
@@ -69,7 +72,7 @@ Executa aquest prompt a OpenCode dins del projecte:
 Sincronitza el RAG local amb tots els documents de la carpeta documents/ i espera que acabi. Després digues quants documents i fragments s'han indexat.
 ```
 
-La primera vegada descarrega el model d'embeddings (uns 90 MB). Amb aquests dos documents triga prop d'un minut i en surten uns 1.200 fragments. Comprova què s'ha indexat, al terminal i des de la carpeta `ia-07-rag`:
+La primera vegada descarrega el model d'embeddings (uns 130 MB). Amb aquests dos documents triga un minut o dos i en surten uns 650 fragments. Comprova què s'ha indexat, al terminal i des de la carpeta `ia-07-rag`:
 
 ```bash
 npx mcp-local-rag --db-path ./.rag/lancedb list --base-dir ./documents
@@ -90,8 +93,14 @@ Amb la informació del RAG local, a partir de quants minuts es considera un reta
 Ara mira què rep l'agent. Al terminal, des de la carpeta `ia-07-rag`:
 
 ```bash
-npx mcp-local-rag --db-path ./.rag/lancedb --cache-dir ./.rag/models query --limit 3 "retard a classe"
+RAG_DTYPE=q8 npx mcp-local-rag --db-path ./.rag/lancedb --cache-dir ./.rag/models --model-name Xenova/paraphrase-multilingual-MiniLM-L12-v2 query --limit 3 "ús del mòbil a classe"
 ```
+
+```powershell
+$env:RAG_DTYPE="q8"; npx mcp-local-rag --db-path ./.rag/lancedb --cache-dir ./.rag/models --model-name Xenova/paraphrase-multilingual-MiniLM-L12-v2 query --limit 3 "ús del mòbil a classe"
+```
+
+El model ha de ser el mateix amb què s'ha indexat. Al terminal s'ha d'indicar, perquè aquesta ordre no llegeix `opencode.json`.
 
 ### Pas 4 · Un agent que només consulta
 
@@ -148,8 +157,12 @@ Quin és el preu del menú del menjador?
 Torna a l'agent de sempre amb «MAJ + TAB» i executa aquest prompt a OpenCode dins del projecte:
 ```text
 Crea la comanda .agents/commands/rag-test.md amb exactament aquest contingut:
+
+---
 description: Answer every question in rag-tests.json with the local RAG and check the cited pages
-agent: consulta# /rag-test — check the local RAG against known answers
+agent: consulta
+---
+# /rag-test — check the local RAG against known answers
 
 These are the test questions, with the file and the pages where each answer is:
 
@@ -177,23 +190,35 @@ La comanda enganxa les preguntes al prompt (amb `` !`ordre` ``, com a la [sessi�
 
 Amb els documents del teu centre, el joc de proves és el primer que has de canviar: escriu-hi les preguntes que et fan de debò.
 
-### Pas 7 (opcional) · Un model d'embeddings multilingüe
+### Pas 7 (opcional) · Comparar amb el model per defecte
 
-El model per defecte està entrenat sobretot amb anglès (veure [LanceDB](../07%20-%20RAGs%20i%20serveis%20de%20dades.md#5-lancedb)). Per comparar-lo amb un de multilingüe cal **un altre índex**: els vectors de dos models no es poden barrejar. Al terminal, des de la carpeta `ia-07-rag` (triga uns tres minuts):
+Per veure què hi guanyes amb el model multilingüe, compara'l amb el que `mcp-local-rag` porta per defecte, entrenat sobretot amb anglès (veure [Quin model triem per al català](../07%20-%20RAGs%20i%20serveis%20de%20dades.md#quin-model-triem-per-al-català)). Cal **un altre índex**: els vectors de dos models no es poden barrejar. Tot es fa al terminal, des de la carpeta `ia-07-rag`, i la configuració d'OpenCode no canvia.
+
+Obre un terminal nou i crea l'índex amb el model per defecte (triga un minut o dos):
 
 ```bash
-npx mcp-local-rag --db-path ./.rag/lancedb-multi --cache-dir ./.rag/models --model-name Xenova/paraphrase-multilingual-MiniLM-L12-v2 ingest --base-dir ./documents ./documents
+npx mcp-local-rag --db-path ./.rag/lancedb-default --cache-dir ./.rag/models ingest --base-dir ./documents ./documents
 ```
 
-Després executa aquest prompt a OpenCode dins del projecte:
-```text
-Canvia a opencode.json la configuració de l'MCP local-rag perquè faci servir un altre model d'embeddings i un índex a part:
-- DB_PATH: la carpeta .rag/lancedb-multi, amb la ruta absoluta.
-- Afegeix la variable MODEL_NAME amb el valor Xenova/paraphrase-multilingual-MiniLM-L12-v2.
-No toquis BASE_DIR, CACHE_DIR ni la resta de la configuració.
+Fes la mateixa cerca als dos índexs. Primer, amb el model per defecte:
+
+```bash
+npx mcp-local-rag --db-path ./.rag/lancedb-default --cache-dir ./.rag/models query --limit 3 "Qui vigila els nois si el professor està malalt?"
 ```
 
-Escriu `/reload`, torna a passar `/rag-test` i compara el resultat amb el del pas 6.
+I ara amb el multilingüe:
+
+```bash
+RAG_DTYPE=q8 npx mcp-local-rag --db-path ./.rag/lancedb --cache-dir ./.rag/models --model-name Xenova/paraphrase-multilingual-MiniLM-L12-v2 query --limit 3 "Qui vigila els nois si el professor està malalt?"
+```
+
+```powershell
+$env:RAG_DTYPE="q8"; npx mcp-local-rag --db-path ./.rag/lancedb --cache-dir ./.rag/models --model-name Xenova/paraphrase-multilingual-MiniLM-L12-v2 query --limit 3 "Qui vigila els nois si el professor està malalt?"
+```
+
+**Comprova-ho:** mira `headingPaths` al primer resultat. Amb el multilingüe és «6.1.3. Les guàrdies»; amb el model per defecte surt un apartat que no hi té res a veure.
+
+Amb l'agent la diferència es nota menys, perquè si no troba la resposta torna a cercar amb altres paraules.
 
 ### Pas 8 · Mantenir l'índex
 
@@ -229,10 +254,13 @@ Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
 - Crea (o mantén si existeix) la carpeta documents/ per als fitxers que s'han d'indexar.
 - Crea .rag/ per a la base de dades i la cache dels models.
 - Configura l'MCP de manera local al projecte, a opencode.json, amb la clau local-rag i l'ordre npx -y mcp-local-rag (sense instal·lar res).
-- Posa a environment aquestes variables amb rutes absolutes (fes servir pwd per obtenir-les; l'MCP no accepta rutes relatives):
+- Posa a environment aquestes variables amb rutes absolutes (fes servir pwd per obtenir-les; les relatives depenen de la carpeta des d'on s'engega el servidor):
   BASE_DIR: la carpeta documents/
   DB_PATH: la carpeta .rag/lancedb
   CACHE_DIR: la carpeta .rag/models
+- Posa-hi també aquestes dues, tal com estan escrites. Trien el model d'embeddings:
+  MODEL_NAME: Xenova/paraphrase-multilingual-MiniLM-L12-v2
+  RAG_DTYPE: q8
 - Si opencode.json ja existeix, integra-hi la configuració sense sobreescriure ni eliminar altres MCPs.
 - Afegeix .rag/ al .gitignore.
 Al final mostra els fitxers creats o modificats i el contingut de la configuració de local-rag.

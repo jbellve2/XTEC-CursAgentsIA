@@ -28,6 +28,7 @@ Els apunts i les tasques no anomenen cap model concret, perquè canvien d'una ed
 |---|---|---|
 | Servidor del curs, a `opencode.json` i a l'eina `cli/` | `active-model` | És un nom genèric: el model real el decideix el servidor |
 | Model local amb Ollama (tema 04, T4 i T8) | `lfm3:1.7b-q4_K_M` | Als apunts surt com a `<MODEL_LOCAL>`. Ocupa 1,1 GB i és la mateixa variant a Windows, Linux i macOS |
+| Model d'embeddings del RAG (tema 07 i T7), a `MODEL_NAME` | `Xenova/paraphrase-multilingual-MiniLM-L12-v2` | Surt amb el nom real als prompts del tema 07, que es copien literalment. Amb `RAG_DTYPE: q8` ocupa uns 130 MB |
 | Model dins del navegador, a l'exemple `projectePaint` (tema 04) | `onnx-community/LFM3-1.7B-ONNX` | El mateix model local, convertit per a Transformers.js. El navegador en baixa 1,1 GB la primera vegada. Llicència: LFM Open License v1.0 |
 
 ## Temes

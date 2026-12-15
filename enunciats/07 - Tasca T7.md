@@ -15,10 +15,13 @@
    - Crea (o mantén si existeix) la carpeta documents/ per als fitxers que s'han d'indexar.
    - Crea .rag/ per a la base de dades i la cache dels models.
    - Configura l'MCP de manera local al projecte, a opencode.json, amb la clau local-rag i l'ordre npx -y mcp-local-rag (sense instal·lar res).
-   - Posa a environment aquestes variables amb rutes absolutes (fes servir pwd per obtenir-les; l'MCP no accepta rutes relatives):
+   - Posa a environment aquestes variables amb rutes absolutes (fes servir pwd per obtenir-les; les relatives depenen de la carpeta des d'on s'engega el servidor):
      BASE_DIR: la carpeta documents/
      DB_PATH: la carpeta .rag/lancedb
      CACHE_DIR: la carpeta .rag/models
+   - Posa-hi també aquestes dues, tal com estan escrites. Trien el model d'embeddings:
+     MODEL_NAME: Xenova/paraphrase-multilingual-MiniLM-L12-v2
+     RAG_DTYPE: q8
    - Si opencode.json ja existeix, integra-hi la configuració sense sobreescriure ni eliminar altres MCPs.
    - Afegeix .rag/ al .gitignore.
    Al final mostra els fitxers creats o modificats i el contingut de la configuració de local-rag.

@@ -69,6 +69,8 @@ Un **embedding** és un vector: una llista de números que representa el signifi
 
 «Falta greu» i «infracció important» no comparteixen cap paraula, però queden junts. «Horari del menjador» queda lluny. La pregunta també es converteix en un punt, i **buscar és mirar quins fragments té més a prop**.
 
+Això només funciona si el model d'embeddings entén la llengua dels documents. No tots els models situen igual els textos en català (veure [Quin model triem per al català](#quin-model-triem-per-al-català)).
+
 - Els embeddings es calculen amb un **model d'embeddings**, diferent del model de xat i molt més petit. Pot funcionar en local.
 - El mapa és una simplificació. El real no té dues dimensions sinó centenars: les **dimensions** són el nombre de valors de cada vector (habitualment 384, 768, 1024, 1536…), i no són conceptes llegibles un per un.
 - Per decidir què és «a prop» es fa servir una funció de **distància**. La més habitual és la similitud del cosinus; algunes bases de dades vectorials permeten escollir-ne d'altres (euclidiana, producte escalar).
@@ -88,9 +90,79 @@ Un RAG té dues fases:
 
 **LanceDB** és la base de dades vectorial que fem servir. No només guarda text com una BD tradicional: guarda els embeddings i permet buscar per proximitat. És un arxiu local, sense servidor.
 
-`mcp-local-rag` fa servir per defecte el model d'embeddings `Xenova/all-MiniLM-L6-v2`, de 384 dimensions. Es descarrega el primer cop (uns 90 MB) a `CACHE_DIR`. La cerca és **híbrida**: combina la proximitat dels vectors amb la coincidència de paraules clau.
+### Com es connecten les peces
 
-> **Documents en català.** `all-MiniLM-L6-v2` està entrenat sobretot amb anglès. Amb documents en català funciona gràcies a la part de paraules clau, però un model multilingüe pot trobar millor els fragments quan la pregunta fa servir paraules diferents de les del document. Es canvia amb la variable `MODEL_NAME` (per exemple, `Xenova/paraphrase-multilingual-MiniLM-L12-v2`). Si ho proves, fes-ho amb un `DB_PATH` nou i compara les respostes amb les preguntes de l'apartat [Com saber si el RAG funciona bé](#7-com-saber-si-el-rag-funciona-bé).
+OpenCode no parla mai directament amb LanceDB. Només coneix les eines de l'MCP `mcp-local-rag`, que fa la resta:
+
+```mermaid
+sequenceDiagram
+  actor U as Tu
+  participant O as OpenCode
+  participant X as Model de xat
+  participant M as mcp-local-rag
+  participant E as Model d'embeddings
+  participant L as LanceDB
+  U->>O: 1. pregunta
+  O->>X: 2. pregunta
+  X-->>O: cal buscar als documents
+  O->>M: 3. cerca (query_documents)
+  M->>E: 4. text de la cerca
+  E-->>M: vector
+  M->>L: 5. vector
+  L-->>M: 6. fragments més propers
+  M-->>O: 7. fragments
+  O->>X: 8. pregunta + fragments
+  X-->>O: resposta
+  O-->>U: 9. resposta
+```
+
+El pas 2 és el *function calling* de la [sessió 04](04%20-%20Function%20calling%20i%20models%20locals.md): el model de xat no busca, demana que s'executi l'eina. Si els fragments no són suficients, pot tornar a buscar, i es repeteixen els passos 2 a 7.
+
+| Peça | Què fa | On és |
+|---|---|---|
+| **OpenCode** | Rep la teva pregunta, executa l'eina de cerca quan el model de xat la demana i li passa els fragments | Al teu ordinador |
+| **`mcp-local-rag`** | Talla els documents, demana els vectors, busca a l'índex i ofereix les eines a l'agent | Un procés que engega OpenCode |
+| **Model d'embeddings** | Converteix text en vectors | Dins del mateix procés; els fitxers, a `.rag/models` |
+| **LanceDB** | Desa els fragments i els vectors, i troba els més propers | Fitxers a `.rag/lancedb` |
+| **Model de xat** | Decideix si cal buscar, llegeix els fragments i redacta la resposta | Al servidor del curs |
+
+En indexar, el camí és semblant però sense el model de xat: l'MCP talla els documents, en calcula els vectors i els desa a LanceDB.
+
+### Què fa el model d'embeddings
+
+LanceDB no sap llegir: desa llistes de números i calcula quines són més a prop. El model d'embeddings és qui converteix cada text en aquests números, i per això és imprescindible. No és un xat: no escriu, no respon i no entén instruccions. Rep un text i torna sempre **384 números**, que el situen al [mapa de significats](#4-embeddings-i-dimensions).
+
+- Treballa **dos cops**: en indexar, amb cada fragment, i en consultar, amb la pregunta.
+- És petit i funciona al teu ordinador, sense gràfica. Es descarrega el primer cop (uns 130 MB) a `CACHE_DIR`.
+- Si situa malament un text, el model de xat rep fragments que no toquen, i la resposta serà dolenta encara que el model de xat sigui molt bo.
+
+> **No és el mateix que tokenitzar.** Tokenitzar és tallar el text en trossos i donar a cada tros un número d'identificació; que dos números s'assemblin no vol dir res. El model d'embeddings primer tokenitza i després **calcula el significat**: si dos textos volen dir el mateix, els seus vectors queden a prop.
+
+La cerca és **híbrida**: a més de la proximitat dels vectors, té en compte la coincidència de paraules clau.
+
+### Quin model triem per al català
+
+`mcp-local-rag` porta per defecte `Xenova/all-MiniLM-L6-v2`, entrenat sobretot amb anglès. Nosaltres fem servir `Xenova/paraphrase-multilingual-MiniLM-L12-v2`, que és multilingüe. Aquesta és la semblança de cada text amb la pregunta «què és una falta greu?» (com més a prop d'1, més semblant):
+
+| Text | Per defecte | Multilingüe |
+|---|---|---|
+| «falta greu» | 0,78 | 0,67 |
+| «infracció important» | **0,24** | **0,63** |
+| «horari del menjador» | **0,43** | **0,07** |
+
+El model per defecte situa l'horari del menjador més a prop que la infracció important. Amb les NOFC i el PEC passa el mateix: en 14 preguntes de prova, aquestes són les que tenien una pàgina correcta entre els tres primers fragments, amb una sola cerca:
+
+| | Per defecte | Multilingüe |
+|---|---|---|
+| 7 preguntes de `rag-tests.json` | 5 | 6 |
+| Les mateixes, amb altres paraules | **2** | **6** |
+
+Quan la pregunta i el document comparteixen paraules, la cerca híbrida salva el model per defecte. Quan no en comparteixen, no. L'agent també hi ajuda, perquè torna a cercar amb altres paraules, però és millor que la primera cerca ja vagi bé.
+
+- El model es tria amb la variable `MODEL_NAME`. `RAG_DTYPE: q8` en baixa la versió comprimida: 130 MB en lloc de 465, i indexa més de pressa.
+- Si canvies qualsevol de les dues variables, cal un índex nou, en un altre `DB_PATH`.
+
+> **I sense agent?** Eines com [Open WebUI](https://docs.openwebui.com/features/knowledge/) fan el mateix des d'un xat web: puges els documents, els indexa i respon amb els fragments que troba i la font. Si un document és curt, l'envia sencer al context: és la regla pràctica de l'apartat [Tipus de dades per a un agent](#1-tipus-de-dades-per-a-un-agent). Va bé perquè tot el claustre consulti els mateixos documents. Aquí fem servir un MCP perquè volem que els consulti l'agent del projecte.
 
 ## 6. Puc esborrar els documents originals després d'indexar?
 
@@ -157,16 +229,21 @@ Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
 - Crea (o mantén si existeix) la carpeta documents/ per als fitxers que s'han d'indexar.
 - Crea .rag/ per a la base de dades i la cache dels models.
 - Configura l'MCP de manera local al projecte, a opencode.json, amb la clau local-rag i l'ordre npx -y mcp-local-rag (sense instal·lar res).
-- Posa a environment aquestes variables amb rutes absolutes (fes servir pwd per obtenir-les; l'MCP no accepta rutes relatives):
+- Posa a environment aquestes variables amb rutes absolutes (fes servir pwd per obtenir-les; les relatives depenen de la carpeta des d'on s'engega el servidor):
   BASE_DIR: la carpeta documents/
   DB_PATH: la carpeta .rag/lancedb
   CACHE_DIR: la carpeta .rag/models
+- Posa-hi també aquestes dues, tal com estan escrites. Trien el model d'embeddings:
+  MODEL_NAME: Xenova/paraphrase-multilingual-MiniLM-L12-v2
+  RAG_DTYPE: q8
 - Si opencode.json ja existeix, integra-hi la configuració sense sobreescriure ni eliminar altres MCPs.
 - Afegeix .rag/ al .gitignore.
 Al final mostra els fitxers creats o modificats i el contingut de la configuració de local-rag.
 ```
 
 Escriu `/reload` a OpenCode i comprova amb `opencode mcp list` (al terminal) que `local-rag` surt connectat.
+
+Si més endavant mous el projecte o el clones en un altre ordinador, caldrà actualitzar aquestes rutes (veure el [pas 8](#pas-8--mantenir-líndex)).
 
 ### Pas 2 · Indexar
 
@@ -175,7 +252,7 @@ Executa aquest prompt a OpenCode dins del projecte:
 Sincronitza el RAG local amb tots els documents de la carpeta documents/ i espera que acabi. Després digues quants documents i fragments s'han indexat.
 ```
 
-La primera vegada descarrega el model d'embeddings (uns 90 MB). Amb aquests dos documents triga prop d'un minut i en surten uns 1.200 fragments. Comprova què s'ha indexat, al terminal i des de la carpeta `ia-07-rag`:
+La primera vegada descarrega el model d'embeddings (uns 130 MB). Amb aquests dos documents triga un minut o dos i en surten uns 650 fragments. Comprova què s'ha indexat, al terminal i des de la carpeta `ia-07-rag`:
 
 ```bash
 npx mcp-local-rag --db-path ./.rag/lancedb list --base-dir ./documents
@@ -196,15 +273,21 @@ Amb la informació del RAG local, a partir de quants minuts es considera un reta
 Ara mira què rep l'agent. Al terminal, des de la carpeta `ia-07-rag`:
 
 ```bash
-npx mcp-local-rag --db-path ./.rag/lancedb --cache-dir ./.rag/models query --limit 3 "retard a classe"
+RAG_DTYPE=q8 npx mcp-local-rag --db-path ./.rag/lancedb --cache-dir ./.rag/models --model-name Xenova/paraphrase-multilingual-MiniLM-L12-v2 query --limit 3 "ús del mòbil a classe"
 ```
+
+```powershell
+$env:RAG_DTYPE="q8"; npx mcp-local-rag --db-path ./.rag/lancedb --cache-dir ./.rag/models --model-name Xenova/paraphrase-multilingual-MiniLM-L12-v2 query --limit 3 "ús del mòbil a classe"
+```
+
+El model ha de ser el mateix amb què s'ha indexat. Al terminal s'ha d'indicar, perquè aquesta ordre no llegeix `opencode.json`.
 
 Cada resultat porta, a més del text del fragment, **d'on surt**:
 
 | Camp | Què és |
 |---|---|
 | `filePath` | El fitxer original |
-| `sourceContext.headingPaths` | El títol de l'apartat, per exemple «6.2.3. Actuacions en cas d'absentisme de l'alumnat» |
+| `sourceContext.headingPaths` | El títol de l'apartat, per exemple «6.2.7. Normes d'ús de telèfons mòbils» |
 | `sourceContext.startPage` | La pàgina del PDF |
 | `score` | La distància: com més petita, més proper |
 
@@ -224,7 +307,7 @@ Un RAG pot respondre amb seguretat… a partir del fragment equivocat. Perquè t
 
 Quan una pregunta falla, les causes habituals són aquestes:
 
-- La pregunta fa servir paraules diferents de les del document. L'agent ho compensa cercant més d'una vegada amb altres paraules; un model d'embeddings multilingüe també hi ajuda (veure [LanceDB](#5-lancedb)).
+- La pregunta fa servir paraules diferents de les del document. L'agent ho compensa cercant més d'una vegada amb altres paraules; per això també fem servir un model d'embeddings multilingüe (veure [Quin model triem per al català](#quin-model-triem-per-al-català)).
 - El text del document s'ha extret malament, o el PDF és escanejat i no té text: l'eina no fa OCR.
 - La resposta no és als documents. Llavors la resposta correcta és «no hi consta».
 
@@ -330,23 +413,35 @@ La comanda enganxa les preguntes al prompt (amb `` !`ordre` ``, com a la [sessi�
 
 Amb els documents del teu centre, el joc de proves és el primer que has de canviar: escriu-hi les preguntes que et fan de debò.
 
-### Pas 7 (opcional) · Un model d'embeddings multilingüe
+### Pas 7 (opcional) · Comparar amb el model per defecte
 
-El model per defecte està entrenat sobretot amb anglès (veure [LanceDB](#5-lancedb)). Per comparar-lo amb un de multilingüe cal **un altre índex**: els vectors de dos models no es poden barrejar. Al terminal, des de la carpeta `ia-07-rag` (triga uns tres minuts):
+Per veure què hi guanyes amb el model multilingüe, compara'l amb el que `mcp-local-rag` porta per defecte, entrenat sobretot amb anglès (veure [Quin model triem per al català](#quin-model-triem-per-al-català)). Cal **un altre índex**: els vectors de dos models no es poden barrejar. Tot es fa al terminal, des de la carpeta `ia-07-rag`, i la configuració d'OpenCode no canvia.
+
+Obre un terminal nou i crea l'índex amb el model per defecte (triga un minut o dos):
 
 ```bash
-npx mcp-local-rag --db-path ./.rag/lancedb-multi --cache-dir ./.rag/models --model-name Xenova/paraphrase-multilingual-MiniLM-L12-v2 ingest --base-dir ./documents ./documents
+npx mcp-local-rag --db-path ./.rag/lancedb-default --cache-dir ./.rag/models ingest --base-dir ./documents ./documents
 ```
 
-Després executa aquest prompt a OpenCode dins del projecte:
-```text
-Canvia a opencode.json la configuració de l'MCP local-rag perquè faci servir un altre model d'embeddings i un índex a part:
-- DB_PATH: la carpeta .rag/lancedb-multi, amb la ruta absoluta.
-- Afegeix la variable MODEL_NAME amb el valor Xenova/paraphrase-multilingual-MiniLM-L12-v2.
-No toquis BASE_DIR, CACHE_DIR ni la resta de la configuració.
+Fes la mateixa cerca als dos índexs. Primer, amb el model per defecte:
+
+```bash
+npx mcp-local-rag --db-path ./.rag/lancedb-default --cache-dir ./.rag/models query --limit 3 "Qui vigila els nois si el professor està malalt?"
 ```
 
-Escriu `/reload`, torna a passar `/rag-test` i compara el resultat amb el del pas 6.
+I ara amb el multilingüe:
+
+```bash
+RAG_DTYPE=q8 npx mcp-local-rag --db-path ./.rag/lancedb --cache-dir ./.rag/models --model-name Xenova/paraphrase-multilingual-MiniLM-L12-v2 query --limit 3 "Qui vigila els nois si el professor està malalt?"
+```
+
+```powershell
+$env:RAG_DTYPE="q8"; npx mcp-local-rag --db-path ./.rag/lancedb --cache-dir ./.rag/models --model-name Xenova/paraphrase-multilingual-MiniLM-L12-v2 query --limit 3 "Qui vigila els nois si el professor està malalt?"
+```
+
+**Comprova-ho:** mira `headingPaths` al primer resultat. Amb el multilingüe és «6.1.3. Les guàrdies»; amb el model per defecte surt un apartat que no hi té res a veure.
+
+Amb l'agent la diferència es nota menys, perquè si no troba la resposta torna a cercar amb altres paraules.
 
 ### Pas 8 · Mantenir l'índex
 
@@ -362,6 +457,16 @@ Per posar l'índex al dia amb tota la carpeta (fitxers nous, modificats i elimin
 ```text
 Sincronitza el RAG local amb la carpeta documents/ i digues quins fitxers s'han afegit, actualitzat o eliminat de l'índex.
 ```
+
+> **Si mous o clones el projecte.** Les rutes d'`opencode.json` són les de l'ordinador on s'ha configurat, i l'índex també guarda la ruta absoluta de cada document.
+>
+> - **Si mous la carpeta:** canvia les tres rutes d'`opencode.json` (`BASE_DIR`, `DB_PATH` i `CACHE_DIR`), executa aquesta ordre al terminal des de la carpeta nova i escriu `/reload`. No n'hi ha prou amb sincronitzar: els documents quedarien duplicats a l'índex, amb la ruta antiga i amb la nova.
+>
+>   ```bash
+>   npx mcp-local-rag --db-path ./.rag/lancedb relocate --from /ruta/antiga/ia-07-rag --to /ruta/nova/ia-07-rag
+>   ```
+>
+> - **Si el clones en un altre ordinador:** `.rag/` no és al repositori. Canvia les tres rutes, escriu `/reload` i torna a indexar (pas 2).
 
 Recorda (veure [Puc esborrar els documents originals després d'indexar?](#6-puc-esborrar-els-documents-originals-després-dindexar)): la sincronització elimina de l'índex els documents que ja no són a la carpeta. Els originals s'han de quedar a `documents/`.
 
@@ -387,7 +492,7 @@ A la T7 portes el RAG al projecte `lliuraments`: el configures, hi indexes la no
 ## Resum
 
 - RAG = buscar fragments rellevants i afegir-los al context, sense entrenar el model.
-- Documents i preguntes amb el mateix model d'embeddings; si el canvies, un índex nou.
+- Documents i preguntes amb el mateix model d'embeddings; si el canvies, un índex nou. Per a documents en català, un model multilingüe.
 - A la configuració de `mcp-local-rag`, rutes absolutes.
 - L'índex és una còpia derivada: **conserva sempre els originals**, i per retirar un document elimina'l primer de l'índex.
 - Cada fragment porta fitxer, apartat i pàgina: demana sempre la cita literal i l'enllaç a la font.
