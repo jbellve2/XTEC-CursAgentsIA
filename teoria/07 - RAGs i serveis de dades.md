@@ -52,12 +52,24 @@ Els dos apartats següents expliquen com es troba el fragment que toca: els docu
 
 ## 3. Fragments (*chunks*)
 
-Els documents no s'indexen sencers: es tallen en fragments d'uns centenars de paraules, normalment amb una mica de solapament entre ells perquè una idea no quedi partida.
+Perquè el RAG pugui trobar el paràgraf que toca, abans els documents es tallen en trossos: els **fragments**. Un fragment sol ser un paràgraf curt, i guarda de quin fitxer, apartat i pàgina ve.
+
+**Per a què serveixen?** Per donar al model només el tros que necessita. Per saber a partir de quants minuts es considera un retard no cal passar-li les 89 pàgines de les NOFC, que omplirien el context de coses que no hi tenen res a veure: n'hi ha prou amb el fragment de l'apartat 5.1.1.
+
+| Fragment de les NOFC (resumit) | Va al context? |
+|---|---|
+| 5.1.1 Horaris: «retard de cinc minuts o més…» | **Sí** |
+| 5.2.1 Menjador: no hi ha servei de menjador | No |
+| 6.2.7 Mòbils: prohibits a ESO i Batxillerat… | No |
+
+La mida importa:
 
 | Fragments… | Problema |
 |---|---|
 | Massa petits | Perden el context («el termini és de 3 dies»… de què?) |
 | Massa grans | Barregen temes i omplen el context de soroll |
+
+`mcp-local-rag` no talla cada tantes paraules: ajunta frases seguides mentre parlen del mateix tema. Altres eines tallen per nombre de paraules, amb una mica de solapament perquè una idea no quedi partida.
 
 Quan un fragment no és suficient, es poden demanar els fragments veïns (a `mcp-local-rag`: `read_chunk_neighbors`).
 
