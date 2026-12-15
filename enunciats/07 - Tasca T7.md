@@ -14,7 +14,8 @@
    Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
    - Crea (o mantén si existeix) la carpeta documents/ per als fitxers que s'han d'indexar.
    - Crea .rag/ per a la base de dades i la cache dels models.
-   - Configura l'MCP de manera local al projecte, a opencode.json, amb la clau local-rag i l'ordre npx -y mcp-local-rag (sense instal·lar res).
+   - Comprova que Node.js és la versió 24.22 o superior (node --version) i baixa el paquet amb npx -y mcp-local-rag --help. npx el desa a la seva memòria cau, fora del projecte: no facis npm install.
+   - Configura l'MCP de manera local al projecte, a opencode.json, amb la clau local-rag i l'ordre npx -y mcp-local-rag.
    - Posa a environment aquestes variables amb rutes absolutes (fes servir pwd per obtenir-les; les relatives depenen de la carpeta des d'on s'engega el servidor):
      BASE_DIR: la carpeta documents/
      DB_PATH: la carpeta .rag/lancedb
@@ -23,11 +24,11 @@
      MODEL_NAME: Xenova/paraphrase-multilingual-MiniLM-L12-v2
      RAG_DTYPE: q8
    - Si opencode.json ja existeix, integra-hi la configuració sense sobreescriure ni eliminar altres MCPs.
-   - Afegeix .rag/ al .gitignore.
+   - Afegeix .rag/ i node_modules/ al .gitignore, si encara no hi són.
    Al final mostra els fitxers creats o modificats i el contingut de la configuració de local-rag.
    ```
 
-   Escriu `/reload` i comprova amb `opencode mcp list` que surten connectats `local-rag` i els MCPs que ja tenies.
+   Escriu `/reload` i comprova amb `/mcps` que surten connectats `local-rag` i els MCPs que ja tenies.
 
 2. **Indexa la normativa.**
 
@@ -46,6 +47,7 @@
    If the first search is insufficient, search again with related terms and use `read_chunk_neighbors` when more surrounding context is needed.
    Do not answer document-specific questions from general model knowledge when the answer can be obtained from the local RAG.
    If the answer is not in the documents, say so instead of guessing.
+   Setup on a new computer: it requires Node.js 24.22 or later. Do not run `npm install`: `npx -y mcp-local-rag` downloads the package on first run, outside the project. Update the absolute paths of `BASE_DIR`, `DB_PATH` and `CACHE_DIR` in `opencode.json`, ask the user to type `/reload`, and then sync the `documents/` folder to rebuild the index in `.rag/`, which is not in the repository.
    Si AGENTS.md ja té una secció # MCPs, afegeix-hi també aquesta línia, sense tocar les altres:
    - local-rag MCP: contains the authoritative project documentation. See the Local RAG section.
    ```

@@ -129,7 +129,7 @@ Crea un servidor MCP senzill amb Node.js anomenat deliveries a .agents/mcp/deliv
 Crea només els fitxers de l'MCP; no modifiquis la web, el servidor, les dades ni el package.json de l'arrel.
 ```
 
-**Comprova-ho:** `npm --prefix .agents/mcp/deliveries test` passa. Escriu `/reload` a OpenCode i comprova amb `opencode mcp list` que `deliveries` surt connectat.
+**Comprova-ho:** `npm --prefix .agents/mcp/deliveries test` passa. Escriu `/reload` a OpenCode i comprova amb `/mcps` que `deliveries` surt connectat.
 
 ## Pas 8 · Prova `deliveries`
 

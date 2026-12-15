@@ -12,7 +12,7 @@ Prompts de [07 - RAGs i serveis de dades](../07%20-%20RAGs%20i%20serveis%20de%20
 
 ## Activitat guiada · Repositori `ia-07-rag`
 
-Un repositori nou on es munta l'assistent de normativa del centre. Passos 0 a 3: muntar el RAG. Passos 4 a 8: fer-lo de fiar.
+Un repositori nou on es munta un RAG de documentació, amb els documents del centre. Passos 0 a 3: muntar el RAG. Passos 4 a 8: fer-lo de fiar.
 
 
 ### Pas 0 · El repositori i els documents
@@ -45,12 +45,13 @@ Crea un .gitignore per a aquest projecte que ignori .secrets/, keys.env, *.env, 
 
 ### Pas 1 · Configurar
 
-`mcp-local-rag` necessita **rutes absolutes**: amb rutes relatives, l'índex i els models es creen a la carpeta des d'on s'arrenca el servidor, que no sempre és la del projecte. Executa aquest prompt a OpenCode dins del projecte:
+**Per què rutes absolutes?** Perquè `./` vol dir «la carpeta des d'on s'engega l'MCP», i no sempre és la del projecte. Amb una ruta relativa, l'MCP pot obrir un altre índex, o crear-ne un de buit, sense avisar de cap error. Executa aquest prompt a OpenCode dins del projecte:
 ```text
 Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
 - Crea (o mantén si existeix) la carpeta documents/ per als fitxers que s'han d'indexar.
 - Crea .rag/ per a la base de dades i la cache dels models.
-- Configura l'MCP de manera local al projecte, a opencode.json, amb la clau local-rag i l'ordre npx -y mcp-local-rag (sense instal·lar res).
+- Comprova que Node.js és la versió 24.22 o superior (node --version) i baixa el paquet amb npx -y mcp-local-rag --help. npx el desa a la seva memòria cau, fora del projecte: no facis npm install.
+- Configura l'MCP de manera local al projecte, a opencode.json, amb la clau local-rag i l'ordre npx -y mcp-local-rag.
 - Posa a environment aquestes variables amb rutes absolutes (fes servir pwd per obtenir-les; les relatives depenen de la carpeta des d'on s'engega el servidor):
   BASE_DIR: la carpeta documents/
   DB_PATH: la carpeta .rag/lancedb
@@ -59,11 +60,11 @@ Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
   MODEL_NAME: Xenova/paraphrase-multilingual-MiniLM-L12-v2
   RAG_DTYPE: q8
 - Si opencode.json ja existeix, integra-hi la configuració sense sobreescriure ni eliminar altres MCPs.
-- Afegeix .rag/ al .gitignore.
+- Afegeix .rag/ i node_modules/ al .gitignore, si encara no hi són.
 Al final mostra els fitxers creats o modificats i el contingut de la configuració de local-rag.
 ```
 
-Escriu `/reload` a OpenCode i comprova amb `opencode mcp list` (al terminal) que `local-rag` surt connectat.
+Sense sortir d'OpenCode, escriu `/reload` i després `/mcps`: `local-rag` ha de sortir `Connected`. Tanca la llista amb Esc (la barra d'espai desconnecta l'MCP seleccionat). Si encara no surt connectat, espera uns segons i torna-ho a mirar.
 
 ### Pas 2 · Indexar
 
@@ -78,7 +79,14 @@ La primera vegada descarrega el model d'embeddings (uns 130 MB). Amb aquests dos
 npx mcp-local-rag --db-path ./.rag/lancedb list --base-dir ./documents
 ```
 
-Han de sortir els dos documents com a indexats. Sense `--base-dir`, `list` mostra els fitxers de la carpeta actual, no els de `documents/`.
+Han de sortir els dos documents amb `"ingested": true`. Sense `--base-dir`, `list` mostra els fitxers de la carpeta actual, no els de `documents/`.
+
+**Si més endavant afegeixes o modifiques documents,** no s'indexen sols. Copia'ls a `documents/` i demana-ho amb aquest prompt:
+```text
+He canviat documents de la carpeta documents/. Sincronitza el RAG local: afegeix els nous, actualitza els modificats i treu de l'índex els que ja no hi són. Després digues què ha canviat.
+```
+
+No ho reindexa tot: només processa els nous i els que han canviat, i treu de l'índex els que ja no són a la carpeta.
 
 ### Pas 3 · Consultar, i mirar què torna el RAG
 
@@ -101,6 +109,25 @@ $env:RAG_DTYPE="q8"; npx mcp-local-rag --db-path ./.rag/lancedb --cache-dir ./.r
 ```
 
 El model ha de ser el mateix amb què s'ha indexat. Al terminal s'ha d'indicar, perquè aquesta ordre no llegeix `opencode.json`.
+
+#### Retira un document, i torna'l a posar
+
+Què passa si un document ja no és vàlid? S'ha de treure de dos llocs: de l'índex i de la carpeta. Executa aquests prompts a OpenCode dins del projecte, un per un:
+```text
+Retira del RAG el document documents/DOC_ET_02_NOFC_V20.pdf: primer elimina'l de l'índex i després mou el fitxer a la carpeta retired/, fora de documents/.
+```
+```text
+Només amb el que hi ha ara al RAG local, sense indexar ni llegir cap altre fitxer: què es considera una falta greu?
+```
+
+**Comprova-ho:** és la primera pregunta d'aquest pas, i ara ha de dir que no ho pot respondre. Al RAG només queda el PEC.
+
+Torna a deixar-ho com estava, perquè els passos següents necessiten les NOFC:
+```text
+Torna a posar al RAG el document DOC_ET_02_NOFC_V20.pdf: mou-lo de retired/ a documents/, elimina la carpeta retired/ si queda buida i torna a indexar-lo.
+```
+
+> **Per què també s'ha de treure de la carpeta?** Perquè, si el fitxer es queda a `documents/`, la sincronització el torna a indexar. Fins i tot l'agent ho pot fer pel seu compte, si veu que li falta per respondre.
 
 ### Pas 4 · Un agent que només consulta
 
@@ -222,17 +249,14 @@ Amb l'agent la diferència es nota menys, perquè si no troba la resposta torna 
 
 ### Pas 8 · Mantenir l'índex
 
-Executa aquests prompts a OpenCode dins del projecte, un per un:
-```text
-Elimina del RAG el document documents/DOC_ET_01_PEC_V13.docx.pdf
-```
+Al [pas 3](#retira-un-document-i-tornal-a-posar) has retirat un document i l'has tornat a posar. Si un document canvia, torna'l a indexar: la versió nova substitueix l'anterior. Executa aquest prompt a OpenCode dins del projecte:
 ```text
 Torna a indexar documents/DOC_ET_01_PEC_V13.docx.pdf perquè ha estat modificat.
 ```
 
 Per posar l'índex al dia amb tota la carpeta (fitxers nous, modificats i eliminats) hi ha la sincronització. Executa aquest prompt a OpenCode dins del projecte:
 ```text
-Sincronitza el RAG local amb la carpeta documents/ i digues quins fitxers s'han afegit, actualitzat o eliminat de l'índex.
+He canviat documents de la carpeta documents/. Sincronitza el RAG local: afegeix els nous, actualitza els modificats i treu de l'índex els que ja no hi són. Després digues què ha canviat.
 ```
 
 Recorda (veure [Puc esborrar els documents originals després d'indexar?](../07%20-%20RAGs%20i%20serveis%20de%20dades.md#6-puc-esborrar-els-documents-originals-després-dindexar)): la sincronització elimina de l'índex els documents que ja no són a la carpeta. Els originals s'han de quedar a `documents/`.
@@ -253,7 +277,8 @@ Copia abans els dos PDF a `lliuraments/documents/`.
 Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
 - Crea (o mantén si existeix) la carpeta documents/ per als fitxers que s'han d'indexar.
 - Crea .rag/ per a la base de dades i la cache dels models.
-- Configura l'MCP de manera local al projecte, a opencode.json, amb la clau local-rag i l'ordre npx -y mcp-local-rag (sense instal·lar res).
+- Comprova que Node.js és la versió 24.22 o superior (node --version) i baixa el paquet amb npx -y mcp-local-rag --help. npx el desa a la seva memòria cau, fora del projecte: no facis npm install.
+- Configura l'MCP de manera local al projecte, a opencode.json, amb la clau local-rag i l'ordre npx -y mcp-local-rag.
 - Posa a environment aquestes variables amb rutes absolutes (fes servir pwd per obtenir-les; les relatives depenen de la carpeta des d'on s'engega el servidor):
   BASE_DIR: la carpeta documents/
   DB_PATH: la carpeta .rag/lancedb
@@ -262,11 +287,11 @@ Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
   MODEL_NAME: Xenova/paraphrase-multilingual-MiniLM-L12-v2
   RAG_DTYPE: q8
 - Si opencode.json ja existeix, integra-hi la configuració sense sobreescriure ni eliminar altres MCPs.
-- Afegeix .rag/ al .gitignore.
+- Afegeix .rag/ i node_modules/ al .gitignore, si encara no hi són.
 Al final mostra els fitxers creats o modificats i el contingut de la configuració de local-rag.
 ```
 
-Escriu `/reload` i comprova amb `opencode mcp list` que `local-rag` surt connectat.
+Escriu `/reload` i comprova amb `/mcps` que `local-rag` surt `Connected`.
 
 ### T7.2 · Indexa la normativa
 
@@ -285,6 +310,7 @@ Use `query_documents` proactively, without requiring the user to mention the RAG
 If the first search is insufficient, search again with related terms and use `read_chunk_neighbors` when more surrounding context is needed.
 Do not answer document-specific questions from general model knowledge when the answer can be obtained from the local RAG.
 If the answer is not in the documents, say so instead of guessing.
+Setup on a new computer: it requires Node.js 24.22 or later. Do not run `npm install`: `npx -y mcp-local-rag` downloads the package on first run, outside the project. Update the absolute paths of `BASE_DIR`, `DB_PATH` and `CACHE_DIR` in `opencode.json`, ask the user to type `/reload`, and then sync the `documents/` folder to rebuild the index in `.rag/`, which is not in the repository.
 Si AGENTS.md ja té una secció # MCPs, afegeix-hi també aquesta línia, sense tocar les altres:
 - local-rag MCP: contains the authoritative project documentation. See the Local RAG section.
 ```
