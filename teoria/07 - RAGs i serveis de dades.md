@@ -271,16 +271,32 @@ L'activitat té dues parts: a la primera es munta el RAG (passos 0 a 3) i a la s
 
 ### Pas 0 · El repositori i els documents
 
-Crea a GitHub un repositori nou i buit `ia-07-rag`, clona'l i entra-hi:
+**1. Crea el repositori.** Fes-lo a GitHub, nou i buit, amb el nom `ia-07-rag`. Clona'l i entra-hi:
 
 ```bash
 git clone https://github.com/<usuari>/ia-07-rag.git
 cd ia-07-rag
 ```
 
-Crea la carpeta `documents/` i copia-hi les NOFC ([`assets/DOC_ET_02_NOFC_V20.pdf`](assets/DOC_ET_02_NOFC_V20.pdf), 89 pàgines) i el PEC ([`assets/DOC_ET_01_PEC_V13.docx.pdf`](assets/DOC_ET_01_PEC_V13.docx.pdf), 43 pàgines) d'un centre. Copia també a l'arrel del repositori [`assets/rag-tests.json`](assets/rag-tests.json): són les preguntes del joc de proves del pas 6.
+**2. Copia aquests tres arxius.** Ho fas tu, a mà, **abans d'obrir OpenCode**. Són a la carpeta `teoria/assets` del curs:
 
-Com a la T2, l'arnès viu a `.agents/` i `.opencode` n'és un enllaç:
+| Arxiu | Què és | On el copies |
+|---|---|---|
+| [`DOC_ET_02_NOFC_V20.pdf`](assets/DOC_ET_02_NOFC_V20.pdf) | Les NOFC d'un centre, 89 pàgines | `ia-07-rag/documents/` |
+| [`DOC_ET_01_PEC_V13.docx.pdf`](assets/DOC_ET_01_PEC_V13.docx.pdf) | El PEC d'un centre, 43 pàgines | `ia-07-rag/documents/` |
+| [`rag-tests.json`](assets/rag-tests.json) | Les preguntes del joc de proves del pas 6 | `ia-07-rag/`, a l'arrel |
+
+La carpeta `documents/` l'has de crear tu. Ha de quedar així:
+
+```
+ia-07-rag/
+├── documents/
+│   ├── DOC_ET_01_PEC_V13.docx.pdf
+│   └── DOC_ET_02_NOFC_V20.pdf
+└── rag-tests.json
+```
+
+**3. Prepara l'arnès.** Com a la T2, viu a `.agents/` i `.opencode` n'és un enllaç:
 
 ```bash
 mkdir -p .agents && ln -s .agents .opencode
@@ -290,12 +306,13 @@ mkdir -p .agents && ln -s .agents .opencode
 New-Item -ItemType Directory -Force .agents; cmd /c mklink /D .opencode .agents
 ```
 
-Obre OpenCode (`opencode`) i executa aquest prompt:
+**4. Fes el primer commit.** Obre OpenCode (`opencode`) i executa aquest prompt:
 ```text
-Crea un .gitignore per a aquest projecte que ignori .secrets/, keys.env, *.env, node_modules/, .DS_Store i .rag/. Després fes un commit amb el .gitignore i la carpeta documents/ amb el missatge "chore: add .gitignore and school documents". Després fes push.
+Abans de res, comprova que la carpeta documents/ té documents i que rag-tests.json és a l'arrel del projecte. Si falta alguna cosa, atura't i digues-m'ho: no busquis ni copiïs fitxers de fora del projecte.
+Si hi és tot, crea un .gitignore per a aquest projecte que ignori .secrets/, keys.env, *.env, node_modules/, .DS_Store i .rag/. Després fes un commit amb el .gitignore, la carpeta documents/ i rag-tests.json, amb el missatge "chore: add .gitignore and school documents". Després fes push.
 ```
 
-**Comprova-ho:** `git status` no mostra res pendent i a GitHub hi ha els dos PDF.
+**Comprova-ho:** a GitHub hi ha els dos PDF, dins de `documents/`, i `rag-tests.json`. Si l'agent diu que falta algun arxiu, torna al punt 2.
 
 ### On es configura, què es baixa i com s'hi parla
 

@@ -8,7 +8,14 @@
 
 > 📋 Els prompts de la T7 són a [`assets/prompts-07-rag.md`](../teoria/assets/prompts-07-rag.md), apartat T7.
 
-1. **Configura el RAG al projecte.** Crea `lliuraments/documents/` i copia-hi els dos PDF de la normativa (o els del teu centre). Amb OpenCode obert a l'arrel del projecte `lliuraments`, executa el prompt del [pas 1 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-1--configurar):
+1. **Configura el RAG al projecte.** Primer, **a mà i abans d'obrir OpenCode**, crea `lliuraments/documents/` i copia-hi aquests dos arxius (o els del teu centre):
+
+   | Arxiu | Què és | On el copies |
+   |---|---|---|
+   | [`DOC_ET_02_NOFC_V20.pdf`](../teoria/assets/DOC_ET_02_NOFC_V20.pdf) | Les NOFC | `lliuraments/documents/` |
+   | [`DOC_ET_01_PEC_V13.docx.pdf`](../teoria/assets/DOC_ET_01_PEC_V13.docx.pdf) | El PEC | `lliuraments/documents/` |
+
+   Després, amb OpenCode obert a l'arrel del projecte `lliuraments`, executa el prompt del [pas 1 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-1--configurar):
 
    ```text
    Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
