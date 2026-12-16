@@ -88,13 +88,22 @@
 
 **Ampliació (opcional) · L'agent `consulta` al projecte:** repeteix a `lliuraments` el prompt del [pas 4 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-4--un-agent-que-només-consulta) i fes-li una pregunta sobre la normativa.
 
-**Ampliació (opcional) · Penalitzacions:** afegeix a `documents/` una normativa de lliuraments (la del teu centre o una de curta escrita per tu: termini, penalització per dies de retard i quan ja no s'accepta un lliurament), torna a sincronitzar el RAG i crea aquesta tasca amb el prompt següent, per executar-la amb `/next-task`:
+**Ampliació (opcional) · Penalitzacions:** afegeix a `documents/` una normativa de lliuraments (la del teu centre o una de curta escrita per tu: termini, penalització per dies de retard i quan ja no s'accepta un lliurament) i torna a sincronitzar el RAG. Primer, l'agent `build` busca la regla al RAG i la deixa escrita:
+
+```text
+Consulta el RAG local i afegeix al final de docs/normativa.md, sense tocar la resta, un apartat "## Lliuraments" amb el que diu la normativa sobre el termini dels lliuraments, la penalització per dies de retard i quan ja no s'accepta un lliurament. Cita literalment cada regla entre cometes «» i posa a continuació la font com un enllaç Markdown al document, amb el nom del fitxer, l'apartat i la pàgina (si en té), amb el mateix format que les altres cites. Si la normativa no en diu res, escriu-ho: no t'inventis cap regla.
+Després fes un commit de docs/normativa.md i dels documents nous de documents/, i fes push.
+```
+
+**Comprova-ho:** obre el document i busca-hi les regles citades. Són el contracte de la tasca: el `programmer` no pot consultar el RAG, i només llegirà `docs/normativa.md`.
+
+Després, crea aquesta tasca, per executar-la amb `/next-task`:
 
 ```text
 Escriu a tasks/ una tasca nova, amb la mateixa plantilla que les altres i el primer id lliure, i afegeix-la a la secció "## Tasks" de PLAN.md amb l'estat [ready] i el número de prioritat següent:
-Title: "Show the penalty of every late delivery according to the school rules in the local RAG."
+Title: "Show the penalty of every late delivery according to the school rules in docs/normativa.md."
 Acceptance criteria:
-- docs/normativa.md quotes the rule and names the source document
+- The penalty follows the rules quoted in docs/normativa.md, without changing that file
 - The penalty logic is a pure function in webs/lliuraments.js
 - npm test passes and includes tests for on-time, late and not-accepted deliveries
 - The web shows the penalty next to every late delivery
