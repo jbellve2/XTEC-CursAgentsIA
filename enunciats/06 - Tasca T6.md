@@ -4,7 +4,7 @@
 
 **Objectiu:** que l'agent publiqui el resum per alumne en un full de càlcul.
 
-**Temps:** 10 min a classe, amb els MCP de Google ja configurats i provats a l'activitat guiada (veure [MCP de Google: Drive, Sheets i Gmail](../teoria/06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#2-mcp-de-google-drive-sheets-i-gmail)). Si a classe no has acabat la configuració del client OAuth, la pots acabar fora de classe.
+**Temps:** 10 min a classe, amb els MCP de Google ja configurats i provats a l'activitat guiada (veure [Els MCP de Google](../teoria/06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#2-els-mcp-de-google)). Si a classe no has acabat la configuració del client OAuth, la pots acabar fora de classe.
 
 > 📋 Els prompts de la T6 són a [`assets/prompts-06-google.md`](../teoria/assets/prompts-06-google.md), apartat T6.
 

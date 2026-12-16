@@ -5,7 +5,7 @@
 > - Instal·lar i fer servir MCPs públics: GitHub, Playwright i `computer-use` (control de l'escriptori).
 > - Crear un MCP propi.
 >
-> Els MCPs de Google (Drive, Sheets i Gmail) són a la [sessió 06](06%20-%20Serveis%20de%20Google%20per%20a%20agents.md).
+> Els MCPs de Google (Drive, Sheets, Docs, Slides i Gmail) són a la [sessió 06](06%20-%20Serveis%20de%20Google%20per%20a%20agents.md).
 
 | Bloc | Temps |
 |---|---|
@@ -185,7 +185,7 @@ Això és el que l'agent escriu a la configuració global:
 
 > Aquest és el format d'OpenCode 2: els servidors van dins de `mcp.servers` i es connecten sols; per desactivar-ne un, `"disabled": true`. En molts exemples d'internet (format d'OpenCode 1) els trobaràs directament a `mcp` i amb `"enabled"`. OpenCode 2 encara els llegeix, però no barregis els dos formats en un mateix servidor.
 
-**Comprova-ho:** escriu `/reload` a OpenCode i executa `opencode mcp list` al terminal: han de sortir `github` i `playwright` connectats. Sense el `/reload`, la llista encara no els mostra. Com que són globals, també sortiran si executes `opencode mcp list` des de qualsevol altra carpeta.
+**Comprova-ho:** escriu `/reload` a OpenCode i executa `opencode mcp list` al terminal: han de sortir `github` i `playwright` connectats. Sense el `/reload`, pot ser que la llista encara no els mostri. Com que són globals, també sortiran si executes `opencode mcp list` des de qualsevol altra carpeta.
 
 ![MCPs disponibles](assets/images/captures/05-opencode-mcp-list.png)
 
@@ -329,7 +329,7 @@ Executa aquest prompt a OpenCode dins del projecte:
 Afegeix a la configuració global d'OpenCode un segon MCP de Playwright que es digui playwright-session: igual que playwright, però amb l'opció --user-data-dir i la ruta absoluta de la carpeta .cache/playwright-session de la meva carpeta d'usuari. No toquis l'MCP playwright ni la resta de la configuració.
 ```
 
-Escriu `/reload` a OpenCode i comprova amb `opencode mcp list` que surten `playwright` i `playwright-session`. Als prompts, tria'l pel nom: «Fes servir l'MCP playwright-session per obrir…».
+Escriu `/reload` a OpenCode i comprova amb `/mcps` que surten `playwright` i `playwright-session`. `/mcps` mostra la mateixa llista sense sortir d'OpenCode: es tanca amb Esc, i la barra d'espai desconnecta l'MCP seleccionat. Als prompts, tria'l pel nom: «Fes servir l'MCP playwright-session per obrir…».
 
 ---
 
@@ -409,7 +409,7 @@ Afegeix a la secció # MCPs d'AGENTS.md aquesta línia, exactament en anglès:
 - computer-use MCP: desktop control, only for the apps listed in COMPUTER_USE_ALLOWED_APPS. Disable it ("disabled": true) when not in use.
 ```
 
-Escriu `/reload` a OpenCode i comprova amb `opencode mcp list` que `computer-use` surt connectat. Després, comprova que té els permisos que necessita:
+Escriu `/reload` a OpenCode i comprova amb `/mcps` que `computer-use` surt connectat. Després, comprova que té els permisos que necessita:
 
 ```text
 Fes servir l'eina doctor de l'MCP computer-use i explica'm quins permisos o dependències falten en aquest ordinador i com activar-los.
@@ -463,7 +463,7 @@ Si alguna comprovació falla, l'eina no desa res i torna un error que diu què f
 └── README.md          què fa, quines eines té i com es prova
 ```
 
-Després de crear-lo, escriu `/reload` a OpenCode i comprova amb `opencode mcp list` que `deliveries` surt connectat.
+Després de crear-lo, escriu `/reload` a OpenCode i comprova amb `/mcps` que `deliveries` surt connectat.
 
 Per provar-lo (pas 8 de l'enunciat), l'agent consulta els pendents, apunta un lliurament, comprova que ja no surt com a pendent, prova una data impossible (`2026-13-45`, que torna un error) i esborra el lliurament de prova. Tot sense obrir `data/lliuraments.json`.
 

@@ -430,7 +430,7 @@ Per a tasques complexes: explica què vols amb `plan`, revisa la planificació i
 | `/sessions` | Canviar de sessió |
 | `/thinking` | Mostrar/amagar el pensament |
 | `/compact` | Resumir el context |
-| `/mcp` | Llistar els MCPs |
+| `/mcps` | Veure els MCPs i el seu estat, connectar-los o desconnectar-los |
 | `/help`, `/exit` | Ajuda, sortir |
 
 **Mode shell `!`**: executa una comanda i n'afegeix la crida i el resultat al context.

@@ -182,7 +182,7 @@ Per tenir un perfil propi, compartit per tots els projectes, s'afegeix un segon 
 Afegeix a la configuració global d'OpenCode un segon MCP de Playwright que es digui playwright-session: igual que playwright, però amb l'opció --user-data-dir i la ruta absoluta de la carpeta .cache/playwright-session de la meva carpeta d'usuari. No toquis l'MCP playwright ni la resta de la configuració.
 ```
 
-**Comprova-ho:** escriu `/reload` a OpenCode; `opencode mcp list` mostra `playwright` i `playwright-session` connectats. Demana a l'agent «Fes servir l'MCP playwright-session per obrir…»: el que facis en aquell navegador hi serà la propera vegada, des de qualsevol projecte.
+**Comprova-ho:** escriu `/reload` a OpenCode; `/mcps` mostra `playwright` i `playwright-session` connectats. Demana a l'agent «Fes servir l'MCP playwright-session per obrir…»: el que facis en aquell navegador hi serà la propera vegada, des de qualsevol projecte.
 
 ---
 
@@ -203,7 +203,7 @@ Afegeix a la secció # MCPs d'AGENTS.md aquesta línia, exactament en anglès:
 - computer-use MCP: desktop control, only for the apps listed in COMPUTER_USE_ALLOWED_APPS. Disable it ("disabled": true) when not in use.
 ```
 
-**Comprova-ho:** escriu `/reload` a OpenCode; `opencode mcp list` mostra `computer-use` connectat.
+**Comprova-ho:** escriu `/reload` a OpenCode; `/mcps` mostra `computer-use` connectat.
 
 ```text
 Fes servir l'eina doctor de l'MCP computer-use i explica'm quins permisos o dependències falten en aquest ordinador i com activar-los.
