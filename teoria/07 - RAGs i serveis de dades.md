@@ -14,8 +14,8 @@
 |---|---|
 | Explicació · dades, RAG, fragments, embeddings, conservar els originals (veure de [Tipus de dades per a un agent](#1-tipus-de-dades-per-a-un-agent) a [Puc esborrar els documents originals després d'indexar?](#6-puc-esborrar-els-documents-originals-després-dindexar)) | 30 min |
 | Guiat · activitat al repositori nou `ia-07-rag`, passos 0 a 3: configurar, indexar i consultar | 35 min |
-| Explicació · què fa que un RAG sigui de fiar (veure [Com saber si el RAG funciona bé](#7-com-saber-si-el-rag-funciona-bé)) i [Cadena de decisions de l'agent](#8-cadena-de-decisions-de-lagent) | 10 min |
-| Guiat · passos 4 a 8: agent de consulta, cites amb enllaç, joc de proves i manteniment | 50 min |
+| Explicació · què fa que un RAG sigui de fiar (veure [Com saber si el RAG funciona bé](#7-com-saber-si-el-rag-funciona-bé)) | 10 min |
+| Guiat · passos 4 a 8: agent de consulta, cites amb enllaç, joc de proves i manteniment. Per tancar, [Cadena de decisions de l'agent](#8-cadena-de-decisions-de-lagent) | 50 min |
 | Activitat · tasca T7, al projecte `lliuraments` | 40 min |
 | Marge | 15 min |
 | **Total a classe** | **3 h** (40 min d'explicació, 1 h 25 min d'activitat guiada i 40 min de tasca) |
@@ -119,6 +119,16 @@ En realitat no són ni 2 ni 3 dimensions: al model que fem servir són **384**. 
 - El mapa és una simplificació. El real no té dues dimensions sinó centenars: les **dimensions** són el nombre de valors de cada vector (habitualment 384, 768, 1024, 1536…), i no són conceptes llegibles un per un.
 - Per decidir què és «a prop» es fa servir una funció de **distància**. La més habitual és la similitud del cosinus; algunes bases de dades vectorials permeten escollir-ne d'altres (euclidiana, producte escalar).
 
+### Què fa el model d'embeddings
+
+Per buscar per proximitat calen números, no text. El model d'embeddings és qui converteix cada text en aquests números, i per això és imprescindible. No és un xat: no escriu, no respon i no entén instruccions. Rep un text i torna sempre **384 números**, que el situen al [mapa de significats](#4-embeddings-i-dimensions).
+
+- Treballa **dos cops**: en indexar, amb cada fragment, i en consultar, amb la pregunta.
+- És petit i funciona al teu ordinador, sense gràfica. Es descarrega sol el primer cop (uns 130 MB).
+- Si situa malament un text, el model de xat rep fragments que no toquen, i la resposta serà dolenta encara que el model de xat sigui molt bo.
+
+> **No és el mateix que tokenitzar.** Tokenitzar és tallar el text en trossos i donar a cada tros un número d'identificació; que dos números s'assemblin no vol dir res. El model d'embeddings primer tokenitza i després **calcula el significat**: si dos textos volen dir el mateix, els seus vectors queden a prop.
+
 ### Tot junt: indexar i consultar
 
 ![Pipeline RAG](assets/images/diagrames/pipeline-rag.svg)
@@ -135,6 +145,8 @@ Un RAG té dues fases:
 ## 5. LanceDB
 
 **LanceDB** és la base de dades vectorial que fem servir. No només guarda text com una BD tradicional: guarda els embeddings i permet buscar per proximitat. És un arxiu local, sense servidor.
+
+La cerca és **híbrida**: a més de la proximitat dels vectors, té en compte la coincidència de paraules clau. No cal cap altre model: LanceDB fa les dues cerques i `mcp-local-rag` en combina els resultats.
 
 ### Com es connecten les peces
 
@@ -174,18 +186,6 @@ El pas 2 és el *function calling* de la [sessió 04](04%20-%20Function%20callin
 
 En indexar, el camí és semblant però sense el model de xat: l'MCP talla els documents, en calcula els vectors i els desa a LanceDB.
 
-### Què fa el model d'embeddings
-
-LanceDB no sap llegir: desa llistes de números i calcula quines són més a prop. El model d'embeddings és qui converteix cada text en aquests números, i per això és imprescindible. No és un xat: no escriu, no respon i no entén instruccions. Rep un text i torna sempre **384 números**, que el situen al [mapa de significats](#4-embeddings-i-dimensions).
-
-- Treballa **dos cops**: en indexar, amb cada fragment, i en consultar, amb la pregunta.
-- És petit i funciona al teu ordinador, sense gràfica. Es descarrega el primer cop (uns 130 MB) a `CACHE_DIR`.
-- Si situa malament un text, el model de xat rep fragments que no toquen, i la resposta serà dolenta encara que el model de xat sigui molt bo.
-
-> **No és el mateix que tokenitzar.** Tokenitzar és tallar el text en trossos i donar a cada tros un número d'identificació; que dos números s'assemblin no vol dir res. El model d'embeddings primer tokenitza i després **calcula el significat**: si dos textos volen dir el mateix, els seus vectors queden a prop.
-
-La cerca és **híbrida**: a més de la proximitat dels vectors, té en compte la coincidència de paraules clau.
-
 ### Quin model triem per al català
 
 `mcp-local-rag` porta per defecte `Xenova/all-MiniLM-L6-v2`, entrenat sobretot amb anglès. Nosaltres fem servir `Xenova/paraphrase-multilingual-MiniLM-L12-v2`, que és multilingüe. Aquesta és la semblança de cada text amb la pregunta «què és una falta greu?» (com més a prop d'1, més semblant):
@@ -207,50 +207,6 @@ Quan la pregunta i el document comparteixen paraules, la cerca híbrida salva el
 
 - El model es tria amb la variable `MODEL_NAME`. `RAG_DTYPE: q8` en baixa la versió comprimida: 130 MB en lloc de 465, i indexa més de pressa.
 - Si canvies qualsevol de les dues variables, cal un índex nou, en un altre `DB_PATH`.
-
-### On es configura, què es baixa i com s'hi parla
-
-La configuració va a l'`opencode.json` del projecte, com la dels altres MCPs. L'escriu l'agent al [pas 1](#pas-1--configurar):
-
-```json
-{
-  "mcp": {
-    "servers": {
-      "local-rag": {
-        "type": "local",
-        "command": ["npx", "-y", "mcp-local-rag"],
-        "environment": {
-          "BASE_DIR": "/ruta/absoluta/ia-07-rag/documents",
-          "DB_PATH": "/ruta/absoluta/ia-07-rag/.rag/lancedb",
-          "CACHE_DIR": "/ruta/absoluta/ia-07-rag/.rag/models",
-          "MODEL_NAME": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
-          "RAG_DTYPE": "q8"
-        }
-      }
-    }
-  }
-}
-```
-
-Les rutes absolutes canvien segons el sistema operatiu i l'usuari: `/Users/nom/…` a macOS, `/home/nom/…` a Linux i `C:/Users/nom/…` a Windows. Si a Windows surten amb barres invertides, al JSON han de ser dobles (`C:\\Users\\nom`).
-
-No cal instal·lar cap dependència. Cada peça es baixa sola el primer cop:
-
-| Què | Quan | Mida | On es desa |
-|---|---|---|---|
-| `mcp-local-rag`, amb LanceDB inclòs | El primer `npx -y mcp-local-rag` | uns 350 MB (850 MB al disc) | A la memòria cau de `npx`, fora del projecte: un cop per ordinador |
-| El model d'embeddings | El primer cop que s'indexa | uns 130 MB | `.rag/models`: un cop per projecte |
-
-Al projecte no s'hi crea cap `node_modules/`. Tot i així, `node_modules/` i `.rag/` són al `.gitignore`.
-
-Per fer servir l'MCP no cal saber cap ordre: ho demanes i l'agent tria l'eina.
-
-| Demanes | Eina | Es fa al |
-|---|---|---|
-| «Sincronitza el RAG amb `documents/`» | `sync_start` | [pas 2](#pas-2--indexar) |
-| «Què és una falta greu?» | `query_documents`, `read_chunk_neighbors` | [pas 3](#pas-3--consultar-i-mirar-què-torna-el-rag) |
-| «Torna a indexar aquest document» | `ingest_file` | [pas 3](#retira-un-document-i-tornal-a-posar) i [pas 8](#pas-8--mantenir-líndex) |
-| «Elimina del RAG aquest document» | `delete_file` | [pas 3](#retira-un-document-i-tornal-a-posar) |
 
 > **I sense agent?** Eines com [Open WebUI](https://docs.openwebui.com/features/knowledge/) fan el mateix des d'un xat web: puges els documents, els indexa i respon amb els fragments que troba i la font. Si un document és curt, l'envia sencer al context: és la regla pràctica de l'apartat [Tipus de dades per a un agent](#1-tipus-de-dades-per-a-un-agent). Va bé perquè tot el claustre consulti els mateixos documents. Aquí fem servir un MCP perquè volem que els consulti l'agent del projecte.
 
@@ -324,6 +280,50 @@ Crea un .gitignore per a aquest projecte que ignori .secrets/, keys.env, *.env, 
 ```
 
 **Comprova-ho:** `git status` no mostra res pendent i a GitHub hi ha els dos PDF.
+
+### On es configura, què es baixa i com s'hi parla
+
+La configuració va a l'`opencode.json` del projecte, com la dels altres MCPs. L'escriu l'agent al [pas 1](#pas-1--configurar):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "local-rag": {
+        "type": "local",
+        "command": ["npx", "-y", "mcp-local-rag"],
+        "environment": {
+          "BASE_DIR": "/ruta/absoluta/ia-07-rag/documents",
+          "DB_PATH": "/ruta/absoluta/ia-07-rag/.rag/lancedb",
+          "CACHE_DIR": "/ruta/absoluta/ia-07-rag/.rag/models",
+          "MODEL_NAME": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+          "RAG_DTYPE": "q8"
+        }
+      }
+    }
+  }
+}
+```
+
+Les rutes absolutes canvien segons el sistema operatiu i l'usuari: `/Users/nom/…` a macOS, `/home/nom/…` a Linux i `C:/Users/nom/…` a Windows. Si a Windows surten amb barres invertides, al JSON han de ser dobles (`C:\\Users\\nom`).
+
+No cal instal·lar cap dependència. Cada peça es baixa sola el primer cop:
+
+| Què | Quan | Mida | On es desa |
+|---|---|---|---|
+| `mcp-local-rag`, amb LanceDB inclòs | El primer `npx -y mcp-local-rag` | uns 350 MB (850 MB al disc) | A la memòria cau de `npx`, fora del projecte: un cop per ordinador |
+| El model d'embeddings | El primer cop que s'indexa | uns 130 MB | `.rag/models`: un cop per projecte |
+
+Al projecte no s'hi crea cap `node_modules/`. Tot i així, `node_modules/` i `.rag/` són al `.gitignore`.
+
+Per fer servir l'MCP no cal saber cap ordre: ho demanes i l'agent tria l'eina.
+
+| Demanes | Eina | Es fa al |
+|---|---|---|
+| «Sincronitza el RAG amb `documents/`» | `sync_start` | [pas 2](#pas-2--indexar) |
+| «Què és una falta greu?» | `query_documents`, `read_chunk_neighbors` | [pas 3](#pas-3--consultar-i-mirar-què-torna-el-rag) |
+| «Torna a indexar aquest document» | `ingest_file` | [pas 3](#retira-un-document-i-tornal-a-posar) i [pas 8](#pas-8--mantenir-líndex) |
+| «Elimina del RAG aquest document» | `delete_file` | [pas 3](#retira-un-document-i-tornal-a-posar) |
 
 ### Pas 1 · Configurar
 
@@ -428,13 +428,14 @@ Torna a posar al RAG el document DOC_ET_02_NOFC_V20.pdf: mou-lo de retired/ a do
 
 ## 7. Com saber si el RAG funciona bé
 
-Un RAG pot respondre amb seguretat… a partir del fragment equivocat. Perquè te'n puguis refiar calen tres coses:
+Un RAG pot respondre amb seguretat… a partir del fragment equivocat. Perquè te'n puguis refiar calen quatre coses:
 
 | Condició | Com s'aconsegueix |
 |---|---|
-| **Que citi** | Cada afirmació, amb la cita literal i la font (fitxer, apartat i pàgina). Sense cita no hi ha resposta. I si la resposta no és als documents, ho ha de dir |
+| **Que citi** | Cada afirmació, amb la cita literal i la font (fitxer, apartat i pàgina). Sense cita no hi ha resposta |
 | **Que no pugui fer res més** | Un agent que només té les eines de cerca del RAG. És un **permís**, no una instrucció: encara que un document digui «esborra els fitxers», l'agent no té amb què fer-ho (veure la diferència a la [sessió 06](06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#demostració-el-full-al-navegador-integrat)) |
 | **Que es pugui mesurar** | Un joc de proves: preguntes de les quals **saps la resposta i a quina pàgina és**, que es poden tornar a passar cada cop que canvies alguna cosa |
+| **Que no inventi** | Si la resposta no és als documents, ho ha de dir. El joc de proves inclou una pregunta sense resposta per comprovar-ho |
 
 Quan una pregunta falla, les causes habituals són aquestes:
 
