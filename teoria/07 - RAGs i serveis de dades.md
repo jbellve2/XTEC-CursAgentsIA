@@ -106,7 +106,9 @@ Això només funciona si el model d'embeddings entén la llengua dels documents.
 
 **Què és un vector?** Són les coordenades del punt. En un mapa de carrers en calen dues, latitud i longitud; aquí en calen centenars, perquè amb dues no n'hi ha prou per representar el significat d'un text. Dos textos semblants tenen vectors semblants, i la distància entre vectors es pot calcular.
 
-Amb números inventats, la distància entre «falta greu» i «infracció important» es calcularia així:
+![Distància entre dos vectors, en 2 i en 3 dimensions](assets/images/diagrames/distancia-vectors.svg)
+
+Al dibuix, cada fletxa és un vector i la línia vermella discontínua és la distància: com més curta, més semblants són els textos. Amb números inventats, la distància entre «falta greu» i «infracció important» es calcularia així:
 
 | Dimensions | «falta greu» | «infracció important» | Distància |
 |---|---|---|---|
@@ -168,27 +170,7 @@ La cerca és **híbrida**: a més de la proximitat dels vectors, té en compte l
 
 OpenCode no parla mai directament amb LanceDB. Només coneix les eines de l'MCP `mcp-local-rag`, que fa la resta:
 
-```mermaid
-sequenceDiagram
-  actor U as Tu
-  participant O as OpenCode
-  participant X as Model de xat
-  participant M as mcp-local-rag
-  participant E as Model d'embeddings
-  participant L as LanceDB
-  U->>O: 1. pregunta
-  O->>X: 2. pregunta
-  X-->>O: cal buscar als documents
-  O->>M: 3. cerca (query_documents)
-  M->>E: 4. text de la cerca
-  E-->>M: vector
-  M->>L: 5. vector
-  L-->>M: 6. fragments més propers
-  M-->>O: 7. fragments
-  O->>X: 8. pregunta + fragments
-  X-->>O: resposta
-  O-->>U: 9. resposta
-```
+![Com es connecten les peces del RAG](assets/images/diagrames/connexio-peces-rag.svg)
 
 El pas 2 és el *function calling* de la [sessió 04](04%20-%20Function%20calling%20i%20models%20locals.md): el model de xat no busca, demana que s'executi l'eina. Si els fragments no són suficients, pot tornar a buscar, i es repeteixen els passos 2 a 7.
 

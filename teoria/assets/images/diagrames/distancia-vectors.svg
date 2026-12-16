@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 868 244" width="868" height="244" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif"><title>La distància entre dos vectors, en 2 i en 3 dimensions</title><defs><marker id="m2f9e57" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2f9e57"/></marker><marker id="m3b6fd8" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#3b6fd8"/></marker><marker id="m64748b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker></defs>
+<rect x="2" y="2" width="417.6" height="240" rx="9.6" fill="#f4f6f8" stroke="#64748b" stroke-width="1.3"/>
+<rect x="448.4" y="2" width="417.6" height="240" rx="9.6" fill="#f4f6f8" stroke="#64748b" stroke-width="1.3"/>
+<line x1="88.4" y1="213.2" x2="88.4" y2="27.4" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="126.8" y1="213.2" x2="126.8" y2="27.4" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="165.2" y1="213.2" x2="165.2" y2="27.4" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="203.6" y1="213.2" x2="203.6" y2="27.4" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="242" y1="213.2" x2="242" y2="27.4" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="280.4" y1="213.2" x2="280.4" y2="27.4" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="318.8" y1="213.2" x2="318.8" y2="27.4" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="357.2" y1="213.2" x2="357.2" y2="27.4" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="50" y1="170" x2="380.2" y2="170" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="50" y1="126.8" x2="380.2" y2="126.8" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="50" y1="83.6" x2="380.2" y2="83.6" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="50" y1="40.4" x2="380.2" y2="40.4" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="50" y1="213.2" x2="391.8" y2="213.2" stroke="#64748b" stroke-width="1.7" marker-end="url(#m64748b)"/>
+<line x1="50" y1="213.2" x2="50" y2="14.5" stroke="#64748b" stroke-width="1.7" marker-end="url(#m64748b)"/>
+<line x1="50" y1="213.2" x2="126.8" y2="40.4" stroke="#3b6fd8" stroke-width="2.7" marker-end="url(#m3b6fd8)"/>
+<line x1="50" y1="213.2" x2="203.6" y2="83.6" stroke="#2f9e57" stroke-width="2.7" marker-end="url(#m2f9e57)"/>
+<line x1="126.8" y1="40.4" x2="203.6" y2="83.6" stroke="#d0455a" stroke-width="3" stroke-dasharray="9.0 4.5"/>
+<circle cx="126.8" cy="40.4" r="6.7" fill="#3b6fd8"/>
+<circle cx="203.6" cy="83.6" r="6.7" fill="#2f9e57"/>
+<text x="138.3" y="34.0" font-size="14.9" text-anchor="start" fill="#1f2937" font-weight="600">«falta greu» [2, 4]</text>
+<text x="217" y="98.3" font-size="14.9" text-anchor="start" fill="#1f2937" font-weight="600">«infracció important»</text>
+<text x="217" y="117.5" font-size="14.9" text-anchor="start" fill="#1f2937" font-weight="600">[4, 3]</text>
+<text x="180.6" y="59.9" font-size="14.9" text-anchor="start" fill="#1f2937" font-weight="600">distància: 2,2</text>
+<text x="410" y="200.5" font-size="17.4" text-anchor="end" fill="#1f2937" font-weight="600">2 dimensions</text>
+<line x1="555" y1="176.7" x2="785.4" y2="176.7" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="536.7" y1="193" x2="767.1" y2="193" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="518.5" y1="209.4" x2="748.9" y2="209.4" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="500.2" y1="225.7" x2="730.6" y2="225.7" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="611.6" y1="160.4" x2="538.6" y2="225.7" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="650" y1="160.4" x2="577" y2="225.7" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="688.4" y1="160.4" x2="615.4" y2="225.7" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="726.8" y1="160.4" x2="653.8" y2="225.7" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="765.2" y1="160.4" x2="692.2" y2="225.7" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="803.6" y1="160.4" x2="730.6" y2="225.7" stroke="#cbd5e1" stroke-width="0.7"/>
+<line x1="573.2" y1="160.4" x2="838.2" y2="160.4" stroke="#64748b" stroke-width="1.7" marker-end="url(#m64748b)"/>
+<line x1="573.2" y1="160.4" x2="573.2" y2="9.2" stroke="#64748b" stroke-width="1.7" marker-end="url(#m64748b)"/>
+<line x1="573.2" y1="160.4" x2="491.1" y2="233.8" stroke="#64748b" stroke-width="1.7" marker-end="url(#m64748b)"/>
+<line x1="631.8" y1="42.3" x2="631.8" y2="176.7" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4.0 3.0"/>
+<circle cx="631.8" cy="176.7" r="3.4" fill="#94a3b8"/>
+<line x1="672.1" y1="108.6" x2="672.1" y2="209.4" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4.0 3.0"/>
+<circle cx="672.1" cy="209.4" r="3.4" fill="#94a3b8"/>
+<line x1="573.2" y1="160.4" x2="631.8" y2="42.3" stroke="#3b6fd8" stroke-width="2.7" marker-end="url(#m3b6fd8)"/>
+<line x1="573.2" y1="160.4" x2="672.1" y2="108.6" stroke="#2f9e57" stroke-width="2.7" marker-end="url(#m2f9e57)"/>
+<line x1="631.8" y1="42.3" x2="672.1" y2="108.6" stroke="#d0455a" stroke-width="3" stroke-dasharray="9.0 4.5"/>
+<circle cx="631.8" cy="42.3" r="6.7" fill="#3b6fd8"/>
+<circle cx="672.1" cy="108.6" r="6.7" fill="#2f9e57"/>
+<text x="643.3" y="35.9" font-size="14.9" text-anchor="start" fill="#1f2937" font-weight="600">«falta greu» [2, 4, 1]</text>
+<text x="683.6" y="115.6" font-size="14.9" text-anchor="start" fill="#1f2937" font-weight="600">«infracció important»</text>
+<text x="683.6" y="134.8" font-size="14.9" text-anchor="start" fill="#1f2937" font-weight="600">[4, 3, 3]</text>
+<text x="664.4" y="78.6" font-size="14.9" text-anchor="start" fill="#1f2937" font-weight="600">distància: 3</text>
+<text x="856.4" y="232.1" font-size="17.4" text-anchor="end" fill="#1f2937" font-weight="600">3 dimensions</text>
+</svg>
