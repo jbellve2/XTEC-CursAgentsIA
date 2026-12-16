@@ -417,6 +417,8 @@ Amb la informació del RAG local, què es considera una falta greu?
 Amb la informació del RAG local, a partir de quants minuts es considera un retard a classe?
 ```
 
+**Comprova-ho:** l'agent crida `query_documents` per buscar i, si cal, `read_chunk_neighbors` per llegir els fragments veïns. Amb l'agent de sempre poden sortir dins d'una eina que es diu `execute`: obre-la i hi veuràs `local-rag`.
+
 Ara mira què rep l'agent. Al terminal, des de la carpeta `ia-07-rag`:
 
 ```bash
@@ -573,7 +575,7 @@ Escriu `/reload` i després:
 /rag-test
 ```
 
-La comanda enganxa les preguntes al prompt (amb `` !`ordre` ``, com a la [sessió 02](02%20-%20Harness%20Engineering.md#6-commands-agentscommands)), perquè l'agent `consulta` no pot llegir fitxers. Fa unes quantes cerques per pregunta: triga entre tres i set minuts, i acaba amb una taula i el total.
+La comanda enganxa les preguntes al prompt (amb `` !`ordre` ``, com a la [sessió 02](02%20-%20Harness%20Engineering.md#6-commands-agentscommands)), perquè l'agent `consulta` no pot llegir fitxers. Fa unes quantes cerques per pregunta: triga una estona, i acaba amb una taula i el total.
 
 **Comprova-ho:** surt una línia com «8 of 8 passed». Si alguna pregunta falla, mira quines pàgines ha citat: sovint la resposta també és en una altra pàgina, i el que cal corregir és `rag-tests.json`.
 
@@ -634,7 +636,7 @@ Obre una sessió nova amb `/new` i fes una pregunta sense esmentar el RAG:
 Què cal fer si un alumne es posa malalt dins del centre?
 ```
 
-**Comprova-ho:** crida `query_documents` sense que li ho hagis dit, i cita el fitxer, l'apartat i la pàgina.
+**Comprova-ho:** crida `query_documents` sense que li ho hagis dit (pot sortir dins d'una eina `execute`, com al pas 3), i cita el fitxer, l'apartat i la pàgina.
 
 > **És una instrucció, no un permís.** Amb `AGENTS.md`, l'agent de sempre sap quan ha de consultar el RAG, però continua podent editar fitxers. Si només vols consultar, fes servir `consulta`.
 
