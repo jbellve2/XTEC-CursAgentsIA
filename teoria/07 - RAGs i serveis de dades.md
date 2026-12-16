@@ -36,6 +36,27 @@ Aquest tema té una sessió sencera. El [tema 06](06%20-%20Serveis%20de%20Google
 
 **Regla pràctica:** si el que cal saber cap còmodament al context, posa-ho al context. Si són centenars de pàgines, o només n'importa un fragment, fes servir RAG.
 
+### En projectes de programació molt grans
+
+En un projecte petit la documentació és un README, i cap al context. En un de molt gran pot tenir milers de pàgines, i cada pregunta només en necessita uns paràgrafs:
+
+| Projecte | Documentació | Pregunta a l'agent |
+|---|---|---|
+| Sistema operatiu | Manuals del processador, arquitectura del nucli, normes de desenvolupament | «Quines normes ha de complir un driver nou?» |
+| Aplicació bancària | Normativa de pagaments, regles de negoci, normes de seguretat | «Quines dades d'una targeta podem desar?» |
+| Videojoc AAA | Document de disseny, guia del motor, requisits de les consoles | «Què fa el joc si es desconnecta el comandament?» |
+
+Documentació d'un projecte que sol anar bé en un RAG:
+
+- **Arquitectura:** els components, com es connecten i per què es va decidir així.
+- **Normes de desenvolupament:** estil, revisió, seguretat i proves.
+- **Normativa externa:** lleis, estàndards i requisits de certificació.
+- **Contractes d'API:** interfícies internes i de proveïdors.
+- **Operacions:** desplegaments, i incidents passats amb la solució.
+- **Domini:** glossari, regles de negoci o document de disseny.
+
+> **El codi font no cal indexar-lo.** L'agent ja té eines per buscar-hi i llegir els fitxers directament. A més, canvia tan sovint que l'índex quedaria antic. El RAG és per a la documentació.
+
 ## 2. Què és un RAG
 
 El model sap moltes coses, però no ha llegit els documents del teu centre. Si li preguntes «a partir de quants minuts es considera un retard a classe?», o diu que no ho sap o s'inventa una resposta versemblant.
