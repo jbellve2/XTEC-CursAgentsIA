@@ -129,6 +129,22 @@ Per buscar per proximitat calen números, no text. El model d'embeddings és qui
 
 > **No és el mateix que tokenitzar.** Tokenitzar és tallar el text en trossos i donar a cada tros un número d'identificació; que dos números s'assemblin no vol dir res. El model d'embeddings primer tokenitza i després **calcula el significat**: si dos textos volen dir el mateix, els seus vectors queden a prop.
 
+### Quantes dimensions calen?
+
+El nombre de dimensions **el decideix el model d'embeddings**, no és una opció que es pugui apujar. El nostre model en fa 384; n'hi ha de 1.024, 3.072…
+
+Als serveis al núvol es veuen números més grans, però cal distingir dues coses:
+
+| Què és | Dimensions |
+|---|---|
+| **El que produeix el model:** el nostre | 384 |
+| **El que produeix el model:** els dels grans proveïdors | Entre 256 i 3.072, segons el model. Alguns permeten triar-ne menys |
+| **El màxim que accepta la base de dades:** per exemple, [Azure AI Search](https://learn.microsoft.com/en-us/azure/search/search-limits-quotas-capacity) | 4.096 |
+
+**Més dimensions és millor?** Pot ajudar, però compta més que el model entengui la llengua dels documents: els dos models que comparem a [Quin model triem per al català](#quin-model-triem-per-al-català) tenen 384 dimensions, i un va molt millor que l'altre. A més, tenen un cost: un milió de fragments ocupa uns 1,5 GB amb 384 dimensions i uns 16 GB amb 4.096, sense comprimir.
+
+Aquí en fem servir un de petit perquè funciona en un portàtil, sense clau ni gràfica, i n'hi ha prou per a uns quants documents. En un projecte amb milers de documents val la pena comparar-ne uns quants amb un joc de proves, com el del [pas 6](#pas-6--un-joc-de-proves).
+
 ### Tot junt: indexar i consultar
 
 ![Pipeline RAG](assets/images/diagrames/pipeline-rag.svg)
