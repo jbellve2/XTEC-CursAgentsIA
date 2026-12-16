@@ -43,7 +43,7 @@
    Sincronitza el RAG local amb tots els documents de la carpeta documents/ i espera que acabi. Després digues quants documents i fragments s'han indexat.
    ```
 
-3. **Digues a l'agent quan ha de consultar el RAG.** En aquest projecte no hi ha agent dedicat: és l'agent de sempre qui consulta, i `AGENTS.md` li diu quan (veure el [pas 5 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-5--cites-amb-enllaç)).
+3. **Digues a l'agent quan ha de consultar el RAG.** En aquest projecte no hi ha agent dedicat: és l'agent de sempre qui consulta, i `AGENTS.md` li diu quan (veure el [pas 8 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-8--agentsmd-i-desa-la-feina)).
 
    ```text
    Afegeix a AGENTS.md (crea'l si no existeix) aquesta secció, exactament en anglès:
