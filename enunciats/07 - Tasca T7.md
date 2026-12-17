@@ -1,6 +1,6 @@
 # T7 · Projecte «Lliuraments»
 
-> Enunciat de la tasca de la sessió 07. La teoria i la pràctica són a [07 - RAGs i serveis de dades](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md): els enllaços «veure …» d'aquest enunciat porten a l'apartat corresponent d'aquests apunts.
+> Enunciat de la tasca de la sessió 07. La teoria i la pràctica són a [07 · RAG](../teoria/07%20-%20RAG.md): els enllaços «veure …» d'aquest enunciat porten a l'apartat corresponent d'aquests apunts.
 
 **Objectiu:** que l'agent del projecte consulti la normativa del centre i en citi la font, amb l'enllaç a la pàgina.
 
@@ -8,7 +8,14 @@
 
 > 📋 Els prompts de la T7 són a [`assets/prompts-07-rag.md`](../teoria/assets/prompts-07-rag.md), apartat T7.
 
-1. **Configura el RAG al projecte.** Crea `lliuraments/documents/` i copia-hi els dos PDF de la normativa (o els del teu centre). Amb OpenCode obert a l'arrel del projecte `lliuraments`, executa el prompt del [pas 1 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-1--configurar):
+1. **Configura el RAG al projecte.** Primer, **a mà i abans d'obrir OpenCode**, crea `lliuraments/documents/` i copia-hi aquests dos arxius (o els del teu centre):
+
+   | Arxiu | Què és | On el copies |
+   |---|---|---|
+   | [`DOC_ET_02_NOFC_V20.pdf`](../teoria/assets/DOC_ET_02_NOFC_V20.pdf) | Les NOFC | `lliuraments/documents/` |
+   | [`DOC_ET_01_PEC_V13.docx.pdf`](../teoria/assets/DOC_ET_01_PEC_V13.docx.pdf) | El PEC | `lliuraments/documents/` |
+
+   Després, amb OpenCode obert a l'arrel del projecte `lliuraments`, executa el prompt del [pas 1 de l'activitat guiada](../teoria/07%20-%20RAG.md#pas-1--configurar):
 
    ```text
    Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
@@ -36,7 +43,7 @@
    Sincronitza el RAG local amb tots els documents de la carpeta documents/ i espera que acabi. Després digues quants documents i fragments s'han indexat.
    ```
 
-3. **Digues a l'agent quan ha de consultar el RAG.** En aquest projecte no hi ha agent dedicat: és l'agent de sempre qui consulta, i `AGENTS.md` li diu quan (veure el [pas 5 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-5--cites-amb-enllaç)).
+3. **Digues a l'agent quan ha de consultar el RAG.** En aquest projecte no hi ha agent dedicat: és l'agent de sempre qui consulta, i `AGENTS.md` li diu quan (veure el [pas 8 de l'activitat guiada](../teoria/07%20-%20RAG.md#pas-8--agentsmd-i-desa-la-feina)).
 
    ```text
    Afegeix a AGENTS.md (crea'l si no existeix) aquesta secció, exactament en anglès:
@@ -79,15 +86,24 @@
 
 **Lliurable:** enllaç a l'etiqueta `t7` de `lliuraments`, amb `local-rag` a `opencode.json`, la secció *Local RAG* i la línia de `# MCPs` a `AGENTS.md`, i `docs/normativa.md` amb cada regla citada i enllaçada a la pàgina del document.
 
-**Ampliació (opcional) · L'agent `consulta` al projecte:** repeteix a `lliuraments` el prompt del [pas 4 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-4--un-agent-que-només-consulta) i fes-li una pregunta sobre la normativa.
+**Ampliació (opcional) · L'agent `consulta` al projecte:** repeteix a `lliuraments` el prompt del [pas 4 de l'activitat guiada](../teoria/07%20-%20RAG.md#pas-4--un-agent-que-només-consulta) i fes-li una pregunta sobre la normativa.
 
-**Ampliació (opcional) · Penalitzacions:** afegeix a `documents/` una normativa de lliuraments (la del teu centre o una de curta escrita per tu: termini, penalització per dies de retard i quan ja no s'accepta un lliurament), torna a sincronitzar el RAG i crea aquesta tasca amb el prompt següent, per executar-la amb `/next-task`:
+**Ampliació (opcional) · Penalitzacions:** afegeix a `documents/` una normativa de lliuraments (la del teu centre o una de curta escrita per tu: termini, penalització per dies de retard i quan ja no s'accepta un lliurament) i torna a sincronitzar el RAG. Primer, l'agent `build` busca la regla al RAG i la deixa escrita:
+
+```text
+Consulta el RAG local i afegeix al final de docs/normativa.md, sense tocar la resta, un apartat "## Lliuraments" amb el que diu la normativa sobre el termini dels lliuraments, la penalització per dies de retard i quan ja no s'accepta un lliurament. Cita literalment cada regla entre cometes «» i posa a continuació la font com un enllaç Markdown al document, amb el nom del fitxer, l'apartat i la pàgina (si en té), amb el mateix format que les altres cites. Si la normativa no en diu res, escriu-ho: no t'inventis cap regla.
+Després fes un commit de docs/normativa.md i dels documents nous de documents/, i fes push.
+```
+
+**Comprova-ho:** obre el document i busca-hi les regles citades. Són el contracte de la tasca: el `programmer` no pot consultar el RAG, i només llegirà `docs/normativa.md`.
+
+Després, crea aquesta tasca, per executar-la amb `/next-task`:
 
 ```text
 Escriu a tasks/ una tasca nova, amb la mateixa plantilla que les altres i el primer id lliure, i afegeix-la a la secció "## Tasks" de PLAN.md amb l'estat [ready] i el número de prioritat següent:
-Title: "Show the penalty of every late delivery according to the school rules in the local RAG."
+Title: "Show the penalty of every late delivery according to the school rules in docs/normativa.md."
 Acceptance criteria:
-- docs/normativa.md quotes the rule and names the source document
+- The penalty follows the rules quoted in docs/normativa.md, without changing that file
 - The penalty logic is a pure function in webs/lliuraments.js
 - npm test passes and includes tests for on-time, late and not-accepted deliveries
 - The web shows the penalty next to every late delivery

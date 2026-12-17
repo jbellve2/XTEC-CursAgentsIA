@@ -30,7 +30,7 @@ El número `0X` lliga les quatre peces d'un mateix tema.
 | 04 | 4a · dj. 10.12.26 | [Function calling i models locals](teoria/04%20-%20Function%20calling%20i%20models%20locals.md) | [T4](enunciats/04%20-%20Tasca%20T4.md) |
 | 05 | 5a · dl. 14.12.26 | [MCPs](teoria/05%20-%20MCPs.md) | [T5](enunciats/05%20-%20Tasca%20T5.md) |
 | 06 | 5a · dl. 14.12.26 | [Serveis de Google per a agents](teoria/06%20-%20Serveis%20de%20Google%20per%20a%20agents.md) | [T6](enunciats/06%20-%20Tasca%20T6.md) |
-| 07 | 6a · dj. 17.12.26 | [RAGs i serveis de dades](teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md) | [T7](enunciats/07%20-%20Tasca%20T7.md) |
+| 07 | 6a · dj. 17.12.26 | [RAG](teoria/07%20-%20RAG.md) | [T7](enunciats/07%20-%20Tasca%20T7.md) |
 | 08 | 7a · dl. 21.12.26 | [Servidors d'inferència](teoria/08%20-%20Servidors%20d'inferència.md) | [T8](enunciats/08%20-%20Tasca%20T8.md) |
 
 Són vuit temes en set sessions de 3 h (de 9 a 12 h): els temes 05 i 06 es fan el mateix dia. El detall de cada sessió és a [teoria/README.md](teoria/README.md).
