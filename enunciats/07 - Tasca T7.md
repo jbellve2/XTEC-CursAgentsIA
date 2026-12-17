@@ -1,6 +1,6 @@
 # T7 · Projecte «Lliuraments»
 
-> Enunciat de la tasca de la sessió 07. La teoria i la pràctica són a [07 - RAGs i serveis de dades](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md): els enllaços «veure …» d'aquest enunciat porten a l'apartat corresponent d'aquests apunts.
+> Enunciat de la tasca de la sessió 07. La teoria i la pràctica són a [07 · RAG](../teoria/07%20-%20RAG.md): els enllaços «veure …» d'aquest enunciat porten a l'apartat corresponent d'aquests apunts.
 
 **Objectiu:** que l'agent del projecte consulti la normativa del centre i en citi la font, amb l'enllaç a la pàgina.
 
@@ -15,7 +15,7 @@
    | [`DOC_ET_02_NOFC_V20.pdf`](../teoria/assets/DOC_ET_02_NOFC_V20.pdf) | Les NOFC | `lliuraments/documents/` |
    | [`DOC_ET_01_PEC_V13.docx.pdf`](../teoria/assets/DOC_ET_01_PEC_V13.docx.pdf) | El PEC | `lliuraments/documents/` |
 
-   Després, amb OpenCode obert a l'arrel del projecte `lliuraments`, executa el prompt del [pas 1 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-1--configurar):
+   Després, amb OpenCode obert a l'arrel del projecte `lliuraments`, executa el prompt del [pas 1 de l'activitat guiada](../teoria/07%20-%20RAG.md#pas-1--configurar):
 
    ```text
    Configura en aquest projecte un RAG local basat en mcp-local-rag i LanceDB.
@@ -43,7 +43,7 @@
    Sincronitza el RAG local amb tots els documents de la carpeta documents/ i espera que acabi. Després digues quants documents i fragments s'han indexat.
    ```
 
-3. **Digues a l'agent quan ha de consultar el RAG.** En aquest projecte no hi ha agent dedicat: és l'agent de sempre qui consulta, i `AGENTS.md` li diu quan (veure el [pas 8 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-8--agentsmd-i-desa-la-feina)).
+3. **Digues a l'agent quan ha de consultar el RAG.** En aquest projecte no hi ha agent dedicat: és l'agent de sempre qui consulta, i `AGENTS.md` li diu quan (veure el [pas 8 de l'activitat guiada](../teoria/07%20-%20RAG.md#pas-8--agentsmd-i-desa-la-feina)).
 
    ```text
    Afegeix a AGENTS.md (crea'l si no existeix) aquesta secció, exactament en anglès:
@@ -86,7 +86,7 @@
 
 **Lliurable:** enllaç a l'etiqueta `t7` de `lliuraments`, amb `local-rag` a `opencode.json`, la secció *Local RAG* i la línia de `# MCPs` a `AGENTS.md`, i `docs/normativa.md` amb cada regla citada i enllaçada a la pàgina del document.
 
-**Ampliació (opcional) · L'agent `consulta` al projecte:** repeteix a `lliuraments` el prompt del [pas 4 de l'activitat guiada](../teoria/07%20-%20RAGs%20i%20serveis%20de%20dades.md#pas-4--un-agent-que-només-consulta) i fes-li una pregunta sobre la normativa.
+**Ampliació (opcional) · L'agent `consulta` al projecte:** repeteix a `lliuraments` el prompt del [pas 4 de l'activitat guiada](../teoria/07%20-%20RAG.md#pas-4--un-agent-que-només-consulta) i fes-li una pregunta sobre la normativa.
 
 **Ampliació (opcional) · Penalitzacions:** afegeix a `documents/` una normativa de lliuraments (la del teu centre o una de curta escrita per tu: termini, penalització per dies de retard i quan ja no s'accepta un lliurament) i torna a sincronitzar el RAG. Primer, l'agent `build` busca la regla al RAG i la deixa escrita:
 

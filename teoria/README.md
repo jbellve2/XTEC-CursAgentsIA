@@ -41,7 +41,7 @@ Els apunts i les tasques no anomenen cap model concret, perquè canvien d'una ed
 | [04 · Function calling i models locals](04%20-%20Function%20calling%20i%20models%20locals.md) | Crides a funcions pas a pas (CLI d'una pregunta) · Ollama | T4 | 01 |
 | [05 · MCPs](05%20-%20MCPs.md) | MCP de GitHub, Playwright i `computer-use` · MCP propi `deliveries` | T5 | 02, 03 |
 | [06 · Serveis de Google per a agents](06%20-%20Serveis%20de%20Google%20per%20a%20agents.md) | OAuth i els MCP oficials de Google (Drive, Sheets, Docs, Slides i Gmail), a la configuració global · abast i regles de `permissions` · MCP o navegador integrat (demostració) | T6 | 05 |
-| [07 · RAGs i serveis de dades](07%20-%20RAGs%20i%20serveis%20de%20dades.md) | Embeddings, fragments, LanceDB, `mcp-local-rag`; un RAG de documentació amb cites, agent de només consulta i joc de proves | T7 | 06 |
+| [07 · RAG](07%20-%20RAG.md) | Embeddings, fragments, LanceDB, `mcp-local-rag`; un RAG de documentació amb cites, agent de només consulta i joc de proves | T7 | 06 |
 | [08 · Servidors d'inferència](08%20-%20Servidors%20d'inferència.md) | Part 1: VRAM, KV cache, mida de models, quantització, servidors, velocitat en equips petits (TensorFold, Strata) · Part 2: vLLM, llama.cpp, Docker, `docker compose`, proxy | T8 | 02, 03, 04 |
 | [Projecte final](Projecte%20final.md) | Recull de les tasques T1–T8 en un PDF, amb una valoració inicial del curs. És el que s'avalua | — | 01–08 |
 

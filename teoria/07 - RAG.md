@@ -1,4 +1,4 @@
-# 07 · RAGs i serveis de dades
+# 07 · RAG (*Retrieval Augmented Generation*)
 
 > **Objectius de la sessió**
 > - Entendre què és un RAG i com funcionen els *embeddings*.
@@ -61,13 +61,13 @@ Documentació d'un projecte que sol anar bé en un RAG:
 
 El model sap moltes coses, però no ha llegit els documents del teu centre. Si li preguntes «a partir de quants minuts es considera un retard a classe?», o diu que no ho sap o s'inventa una resposta versemblant.
 
-Un **RAG** (*Retrieval Augmented Generation*) ho resol en tres passos:
+Un **RAG** (*Retrieval Augmented Generation*, generació augmentada amb recuperació) és una tècnica perquè el model respongui consultant els teus documents. Ho fa en tres passos:
 
 1. **Buscar** (*retrieval*): es troben els fragments dels documents que parlen del que es pregunta.
 2. **Afegir** (*augmented*): aquests fragments es posen al context, amb la pregunta.
 3. **Respondre** (*generation*): el model respon amb els fragments al davant.
 
-És com un examen amb el llibre obert: el model no s'ha après els documents, els consulta. Per això un RAG dona al model una base de coneixement privada **sense entrenar-lo**.
+El model no s'ha après els documents, els consulta. Per això un RAG dona al model una base de coneixement privada **sense entrenar-lo**.
 
 Els dos apartats següents expliquen com es troba el fragment que toca: els documents es tallen en [fragments](#3-fragments-chunks) i es busquen amb [embeddings](#4-embeddings-i-dimensions).
 

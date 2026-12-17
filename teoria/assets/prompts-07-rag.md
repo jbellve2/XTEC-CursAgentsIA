@@ -1,6 +1,6 @@
-# Prompts · Sessió 07 · RAGs i serveis de dades
+# Prompts · Sessió 07 · RAG (*Retrieval Augmented Generation*)
 
-Prompts de [07 - RAGs i serveis de dades](../07%20-%20RAGs%20i%20serveis%20de%20dades.md), en ordre i preparats per copiar i enganxar.
+Prompts de [07 · RAG](../07%20-%20RAG.md), en ordre i preparats per copiar i enganxar.
 
 **Com fer-los servir**
 
@@ -238,7 +238,7 @@ Amb els documents del teu centre, el joc de proves és el primer que has de canv
 
 ### Pas 7 (opcional) · Comparar amb el model per defecte
 
-Per veure què hi guanyes amb el model multilingüe, compara'l amb el que `mcp-local-rag` porta per defecte, entrenat sobretot amb anglès (veure [Quin model triem per al català](../07%20-%20RAGs%20i%20serveis%20de%20dades.md#quin-model-triem-per-al-català)). Cal **un altre índex**: els vectors de dos models no es poden barrejar. Tot es fa al terminal, des de la carpeta `ia-07-rag`, i la configuració d'OpenCode no canvia.
+Per veure què hi guanyes amb el model multilingüe, compara'l amb el que `mcp-local-rag` porta per defecte, entrenat sobretot amb anglès (veure [Quin model triem per al català](../07%20-%20RAG.md#quin-model-triem-per-al-català)). Cal **un altre índex**: els vectors de dos models no es poden barrejar. Tot es fa al terminal, des de la carpeta `ia-07-rag`, i la configuració d'OpenCode no canvia.
 
 Obre un terminal nou i crea l'índex amb el model per defecte (triga un minut o dos):
 
