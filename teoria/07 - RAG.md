@@ -34,6 +34,22 @@ Aquest tema té una sessió sencera. El [tema 06](06%20-%20Serveis%20de%20Google
 | Molts documents de text | Normatives, manuals, actes | **RAG** |
 | Història del projecte | Decisions, errors, què es va fer ahir | Arxius com `DECISIONS.md` o `HANDOFF.md` (sessió 03) |
 
+Aquesta sessió tracta del tercer cas: molts documents de text, amb un RAG.
+
+## 2. Què és un RAG
+
+El model sap moltes coses, però no ha llegit els documents del teu centre. Si li preguntes «a partir de quants minuts es considera un retard a classe?», o diu que no ho sap o s'inventa una resposta versemblant.
+
+Un **RAG** (*Retrieval Augmented Generation*, generació augmentada amb recuperació) és una tècnica perquè el model respongui consultant els teus documents. Ho fa en tres passos:
+
+1. **Buscar** (*retrieval*): es troben els fragments dels documents que parlen del que es pregunta.
+2. **Afegir** (*augmented*): aquests fragments es posen al context, amb la pregunta.
+3. **Respondre** (*generation*): el model respon amb els fragments al davant.
+
+El model no s'ha après els documents, els consulta. Per això un RAG dona al model una base de coneixement privada **sense entrenar-lo**.
+
+### Quan cal un RAG
+
 **Regla pràctica:** si el que cal saber cap còmodament al context, posa-ho al context. Si són centenars de pàgines, o només n'importa un fragment, fes servir RAG.
 
 ### En projectes de programació molt grans
@@ -56,18 +72,6 @@ Documentació d'un projecte que sol anar bé en un RAG:
 - **Domini:** glossari, regles de negoci o document de disseny.
 
 > **El codi font no cal indexar-lo.** L'agent ja té eines per buscar-hi i llegir els fitxers directament. A més, canvia tan sovint que l'índex quedaria antic. El RAG és per a la documentació.
-
-## 2. Què és un RAG
-
-El model sap moltes coses, però no ha llegit els documents del teu centre. Si li preguntes «a partir de quants minuts es considera un retard a classe?», o diu que no ho sap o s'inventa una resposta versemblant.
-
-Un **RAG** (*Retrieval Augmented Generation*, generació augmentada amb recuperació) és una tècnica perquè el model respongui consultant els teus documents. Ho fa en tres passos:
-
-1. **Buscar** (*retrieval*): es troben els fragments dels documents que parlen del que es pregunta.
-2. **Afegir** (*augmented*): aquests fragments es posen al context, amb la pregunta.
-3. **Respondre** (*generation*): el model respon amb els fragments al davant.
-
-El model no s'ha après els documents, els consulta. Per això un RAG dona al model una base de coneixement privada **sense entrenar-lo**.
 
 Els dos apartats següents expliquen com es troba el fragment que toca: els documents es tallen en [fragments](#3-fragments-chunks) i es busquen amb [embeddings](#4-embeddings-i-dimensions).
 
@@ -117,6 +121,8 @@ Al dibuix, cada fletxa és un vector i la línia vermella discontínua és la di
 
 En realitat no són ni 2 ni 3 dimensions: al model que fem servir són **384**. El càlcul és el mateix, amb més sumands, però ja no es pot dibuixar.
 
+**Per què en calen tantes?** Cada dimensió és un matís més per distingir textos. Amb dues, textos que no tenen res a veure quedarien barrejats; amb centenars, se separen. Ningú no decideix què vol dir cada una: el model les aprèn sol, entrenant-se amb molts textos. I més no sempre és millor (veure [Quantes dimensions calen?](#quantes-dimensions-calen)).
+
 - Els embeddings es calculen amb un **model d'embeddings**, diferent del model de xat i molt més petit. Pot funcionar en local.
 - El mapa és una simplificació. El real no té dues dimensions sinó centenars: les **dimensions** són el nombre de valors de cada vector (habitualment 384, 768, 1024, 1536…), i no són conceptes llegibles un per un.
 - Per decidir què és «a prop» es fa servir una funció de **distància**. La més habitual és la similitud del cosinus; algunes bases de dades vectorials permeten escollir-ne d'altres (euclidiana, producte escalar).
@@ -143,7 +149,7 @@ Als serveis al núvol es veuen números més grans, però cal distingir dues cos
 | **El que produeix el model:** els dels grans proveïdors | Entre 256 i 3.072, segons el model. Alguns permeten triar-ne menys |
 | **El màxim que accepta la base de dades:** per exemple, [Azure AI Search](https://learn.microsoft.com/en-us/azure/search/search-limits-quotas-capacity) | 4.096 |
 
-**Més dimensions és millor?** Pot ajudar, però compta més que el model entengui la llengua dels documents: els dos models que comparem a [Quin model triem per al català](#quin-model-triem-per-al-català) tenen 384 dimensions, i un va molt millor que l'altre. A més, tenen un cost: un milió de fragments ocupa uns 1,5 GB amb 384 dimensions i uns 16 GB amb 4.096, sense comprimir.
+**Més dimensions és millor?** Pot ajudar a distingir matisos, però tenir més dimensions no implica que el model entengui més idiomes. Això depèn dels textos amb què s'ha entrenat: els dos models que comparem a [Quin model triem per al català](#quin-model-triem-per-al-català) tenen 384 dimensions, i un va molt millor que l'altre. A més, tenen un cost: un milió de fragments ocupa uns 1,5 GB amb 384 dimensions i uns 16 GB amb 4.096, sense comprimir.
 
 Aquí en fem servir un de petit perquè funciona en un portàtil, sense clau ni gràfica, i n'hi ha prou per a uns quants documents. En un projecte amb milers de documents val la pena comparar-ne uns quants amb un joc de proves, com el del [pas 6](#pas-6--un-joc-de-proves).
 
@@ -208,7 +214,7 @@ Quan la pregunta i el document comparteixen paraules, la cerca híbrida salva el
 - El model es tria amb la variable `MODEL_NAME`. `RAG_DTYPE: q8` en baixa la versió comprimida: 130 MB en lloc de 465, i indexa més de pressa.
 - Si canvies qualsevol de les dues variables, cal un índex nou, en un altre `DB_PATH`.
 
-> **I sense agent?** Eines com [Open WebUI](https://docs.openwebui.com/features/knowledge/) fan el mateix des d'un xat web: puges els documents, els indexa i respon amb els fragments que troba i la font. Si un document és curt, l'envia sencer al context: és la regla pràctica de l'apartat [Tipus de dades per a un agent](#1-tipus-de-dades-per-a-un-agent). Va bé perquè tot el claustre consulti els mateixos documents. Aquí fem servir un MCP perquè volem que els consulti l'agent del projecte.
+> **I sense agent?** Eines com [Open WebUI](https://docs.openwebui.com/features/knowledge/) fan el mateix des d'un xat web: puges els documents, els indexa i respon amb els fragments que troba i la font. Si un document és curt, l'envia sencer al context: és la regla pràctica de l'apartat [Quan cal un RAG](#quan-cal-un-rag). Va bé perquè tot el claustre consulti els mateixos documents. Aquí fem servir un MCP perquè volem que els consulti l'agent del projecte.
 
 ## 6. Puc esborrar els documents originals després d'indexar?
 
