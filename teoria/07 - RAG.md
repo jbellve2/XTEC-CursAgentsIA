@@ -123,7 +123,7 @@ En realitat no són ni 2 ni 3 dimensions: al model que fem servir són **384**. 
 
 **Per què en calen tantes?** Cada dimensió és un matís més per distingir textos. Amb dues, textos que no tenen res a veure quedarien barrejats; amb centenars, se separen. Ningú no decideix què vol dir cada una: el model les aprèn sol, entrenant-se amb molts textos. I més no sempre és millor (veure [Quantes dimensions calen?](#quantes-dimensions-calen)).
 
-- Els embeddings es calculen amb un **model d'embeddings**, diferent del model de xat i molt més petit. Pot funcionar en local.
+- Els embeddings es calculen amb un **model d'embeddings**, diferent del model de xat (l'LLM amb què treballem tot el curs) i molt més petit. Pot funcionar en local.
 - El mapa és una simplificació. El real no té dues dimensions sinó centenars: les **dimensions** són el nombre de valors de cada vector (habitualment 384, 768, 1024, 1536…), i no són conceptes llegibles un per un.
 - Per decidir què és «a prop» es fa servir una funció de **distància**. La més habitual és la similitud del cosinus; algunes bases de dades vectorials permeten escollir-ne d'altres (euclidiana, producte escalar).
 
@@ -159,8 +159,8 @@ Aquí en fem servir un de petit perquè funciona en un portàtil, sense clau ni 
 
 Un RAG té dues fases:
 
-1. **Indexar** (un cop, i cada vegada que canvien els documents): els documents es tallen en fragments, cada fragment es converteix en un vector i es guarda en una base de dades vectorial, l'índex.
-2. **Consultar** (a cada pregunta): la pregunta també es converteix en vector, es busquen a l'índex els fragments més propers i s'envien al model juntament amb la pregunta.
+1. **Indexar** (un cop, i cada vegada que canvien els documents): `mcp-local-rag` talla els documents en fragments, el model d'embeddings converteix cada fragment en un vector, i LanceDB, la base de dades vectorial, els desa: és l'índex.
+2. **Consultar** (a cada pregunta): el model d'embeddings també converteix la pregunta en un vector, LanceDB busca els fragments més propers, i el model de xat redacta la resposta amb la pregunta i els fragments. La pregunta no es talla: ja és curta, i es converteix sencera en un sol vector.
 
 **Es tornen a llegir els documents per respondre?** No. L'índex guarda dues coses de cada fragment: el **vector**, per trobar-lo, i el **text**, amb el fitxer, l'apartat i la pàgina, per respondre i citar. El model de xat llegeix aquest text i no veu mai els vectors. Tot i així, els originals s'han de conservar (veure [Puc esborrar els documents originals després d'indexar?](#6-puc-esborrar-els-documents-originals-després-dindexar)).
 
