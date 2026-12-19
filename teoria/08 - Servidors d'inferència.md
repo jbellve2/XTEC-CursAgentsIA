@@ -4,7 +4,7 @@
 > - **Memòria i context:** entendre què ocupa memòria en un servidor (pesos, KV cache, context) i on es pot posar cada peça.
 > - **Triar el model:** comparar models, llegir-ne la fitxa i saber si una quantització hi cap.
 > - **Servidors i equipaments:** conèixer les tres tècniques que fan anar ràpid un servidor i què es pot esperar d'un PC petit, d'un PC gaming i d'un equip de memòria unificada.
-> - **Desplegament:** posar en marxa vLLM o llama.cpp amb Docker i GPU NVIDIA, connectar-hi OpenCode i protegir-ho amb un proxy.
+> - **Desplegar conversant:** desplegar un model a la teva màquina o en un servidor conversant amb l'agent, amb Docker (al Mac, directament al sistema), i connectar-hi OpenCode.
 >
 > Cal haver fet la [sessió 02](02%20-%20Harness%20Engineering.md) (`AGENTS.md` i `/next-task`) i la [sessió 04](04%20-%20Function%20calling%20i%20models%20locals.md) (format OpenAI i Ollama). La tasca T8 fa servir `/next-task` (T2).
 
@@ -18,12 +18,12 @@ Aquesta sessió amplia la part de models locals de la sessió 04. És l'única d
 | Explicació · triar el model (veure de [De triar el model a servir-lo](#9-de-triar-el-model-a-servir-lo) a [Llegir el nom d'una quantització](#16-llegir-el-nom-duna-quantització)) | 12 min |
 | Explicació · servidors d'inferència (veure d'[Especulació](#17-especulació-esborrany-de-tokens) a [Quin servidor d'inferència escollir](#21-quin-servidor-dinferència-escollir)) | 10 min |
 | Explicació · equipaments (veure d'[Equipament sense gràfica](#22-equipament-sense-gràfica) a [Per què la memòria unificada?](#27-per-què-la-memòria-unificada)) | 8 min |
-| Explicació · demostració: connectar OpenCode al servidor i proxy (veure de [Connectar OpenCode al servidor](#33-connectar-opencode-al-servidor) a [Arquitectura recomanada: proxy](#34-arquitectura-recomanada-proxy)) | 12 min |
-| Explicació · on són els flags de vLLM, llama.cpp, Docker i `compose` (veure de [vLLM](#28-vllm) a [Patrons dels `compose-*.yml`](#32-patrons-dels-compose-yml)) | 5 min |
-| Activitat · tasca T8, passos 1–4 | 1 h 30 min |
+| Explicació · desplegar conversant (veure de [Recordatori: serveis remots](#recordatori-serveis-remots) a [Per què contenidors](#per-què-contenidors)) | 5 min |
+| Activitat guiada · desplegar un model, passos 0–6 (veure [Activitat guiada](#activitat-guiada--desplegar-un-model)) | 1 h |
+| Activitat · tasca T8 | 42 min |
 | Activitat · presentació del projecte final | 20 min |
-| **Total a classe** | **2 h 50 min** (1 h d'explicació i 1 h 50 min d'activitat) |
-| Fora de classe | Redactar el projecte final (PDF). Opcional: passos 5 i 6 de la T8 |
+| **Total a classe** | **2 h 50 min** (48 min d'explicació i 2 h 2 min d'activitat) |
+| Fora de classe | Redactar el projecte final (PDF). Opcional: l'ampliació «El laboratori de models» |
 
 > Les proves d'aquesta sessió marcades com a **mesures pròpies** les hem fet a l'IETI el desembre de 2026. La resta són proves publicades per altres persones, amb equips i versions diferents: serveixen per fer-se'n una idea, no per comparar decimals.
 
@@ -428,6 +428,9 @@ El mapa diu on destaca cada motor, no l'únic lloc on funciona.
 | Mac, o DGX Spark per a un grup | TensorFold | Velocitat |
 | Més usuaris, més GPU o contextos molt llargs | vLLM + proxy | Concurrència |
 
+- **Basalt** només funciona amb RTX 50, DGX Spark i RTX Spark.
+- **Lemonade** està optimitzat per a AMD.
+
 > Per a un servei que no pot fallar, un motor consolidat. Per treure més rendiment d'una màquina petita, val la pena provar-ne un d'emergent, **fixant-ne la versió**.
 
 ---
@@ -438,12 +441,14 @@ Quatre equips, de menys a més, amb el que hi cap i a quina velocitat va.
 
 ## 22. Equipament sense gràfica
 
+Amb eines, però sense programació.
+
 **Un portàtil amb 8 GB de RAM, sense gràfica.** Aquí canviem de mida de model: **LFM3-1.7B** en 4 bits, de Liquid AI, que ocupa 1,1 GB i funciona només amb la CPU. Context de 32k.
 
 | | |
 |---|---|
 | VRAM | No en cal: tot el model corre a la CPU |
-| RAM (8 GB) | 2,6 GB de model i servidor, uns 5 GB de sistema i escriptori: hi va just |
+| RAM (8 GB) | 2,6 GB de model i servidor, 5 GB de sistema i escriptori, 0,4 GB lliures: hi va just |
 | SSD | 1,1 GB, el fitxer del model |
 
 - **Mesurat amb quatre nuclis del DGX Spark,** sense fer servir la seva gràfica: uns 53 tok/s. En un portàtil la velocitat serà una altra.
@@ -452,7 +457,7 @@ Quatre equips, de menys a més, amb el que hi cap i a quina velocitat va.
 - **Crida bé les eines:** 20 de 20, i 15 de 16 en seguir un format.
 - **No programa:** 91 encerts de 116, i 6 de 24 als problemes difícils. Amb OpenCode va fer un Snake sense cap crida fallada, i la pàgina no funciona.
 - **El mateix fabricant no el recomana per programar amb agents.**
-- **Poques eines:** Liquid AI recomana donar-li'n de 3 a 8, ben descrites. Per això la tasca T8 fa servir un agent amb les eines retallades.
+- **Poques eines:** Liquid AI recomana donar-li'n de 3 a 8, ben descrites.
 
 Aquestes proves són amb el raonament desactivat, com la resta de models.
 
@@ -569,9 +574,9 @@ Només la primera barra és mesurada; les altres dues són orientatives.
 
 ---
 
-# Part 5 · Desplegament
+# Part 5 · Desplegar conversant
 
-> A classe, aquesta part es fa com a demostració del professor sobre el servidor del curs. Les taules de paràmetres dels apartats [vLLM](#28-vllm) a [Patrons dels `compose-*.yml`](#32-patrons-dels-compose-yml) són material de consulta: no cal memoritzar-les. Els flags corresponen a vLLM 0.32 i llama.cpp b12321 (novembre de 2026); canvien sovint, comprova'ls amb `--help`.
+En lloc d'aprendre els paràmetres de cada motor, que canvien cada pocs dies, demanem a l'agent que inspeccioni la màquina, proposi una configuració i la desplegui. Nosaltres decidim què necessitem i revisem el que fa.
 
 ## Recordatori: serveis remots
 
@@ -636,315 +641,58 @@ Es fa a classe amb el docent, en un repositori nou, `ia-08-inferencia`. Els prom
 - **`MACHINE.md`** diu on s'executa el model, què té la màquina i què s'hi ha desplegat. Els prompts següents parlen sempre de «la màquina de `MACHINE.md`».
 - **La proposta** surt dels criteris de la part «Equipament», que van resumits dins del prompt del pas 3. Ha de cabre a la memòria lliure, no a la total. Si no et convenç, demana a l'agent que la canviï abans de desplegar.
 - **Les condicions de Docker** queden a `AGENTS.md`: versió de la imatge fixada, port només a `127.0.0.1`, pesos en un volum, cap clau als fitxers, i demanar permís abans d'aturar, baixar o esborrar.
-- **La configuració s'ensenya abans d'engegar-la.** L'agent l'escriu, l'explica i espera el sí abans de baixar o engegar res.
-- **El proveïdor** va a la configuració global d'OpenCode (`~/.config/opencode/`), no a l'`opencode.json` del projecte: així el model es pot triar des de qualsevol projecte. El nom diu en quina màquina funciona, per exemple `portatil-16gb` o `servidor-spark-128gb`. Amb un servidor remot cal deixar obert un túnel SSH.
-- **Per comparar configuracions** (una altra quantització, un altre model o un altre motor) cal mesurar-les sempre igual. La guia de prompts té una ampliació, «El laboratori de models», que no es fa a classe: una carpeta per configuració, una prova ràpida que mesura els tokens per segon d'entrada (prefill) i de sortida (generació) i fa deu preguntes amb resposta comprovable, i un historial amb una fila per prova.
+- **La configuració s'ensenya abans d'engegar-la.** L'agent l'escriu, l'explica i espera el sí abans de baixar o engegar res. Després fa una petició de prova i anota els tokens per segon a `MACHINE.md`.
+- **Si el port és ocupat o hi ha un altre servidor de models, l'agent no l'atura:** t'ho diu i espera.
+- **El proveïdor** va a la configuració global d'OpenCode (`~/.config/opencode/`), no a l'`opencode.json` del projecte: així el model es pot triar des de qualsevol projecte. El nom diu en quina màquina funciona, per exemple `portatil-16gb` o `servidor-spark-128gb`. Després s'escriu `/reload` i es tria a `/models`. Amb un servidor remot cal deixar obert un túnel SSH.
 
 > **Mac: sense contenidors.** Al Mac, Docker no pot fer servir la GPU. El motor s'hi instal·la directament al sistema, i el pas 4 se salta.
 
-## 28. vLLM
+## Ampliació · El laboratori de models
 
-API compatible amb OpenAI, funciona molt bé amb Docker Compose.
+No es fa a classe. Serveix per comparar configuracions (una altra quantització, un altre model o un altre motor) mesurant-les sempre igual. Es fa al mateix repositori, `ia-08-inferencia`, i els prompts són a l'apartat «Ampliació» de [`assets/prompts-08-inferencia.md`](assets/prompts-08-inferencia.md).
 
-| Paràmetre | Significat |
-|---|---|
-| `--model` (o argument de `vllm serve`) | Ruta local o identificador de Hugging Face |
-| `--served-model-name` | Nom amb què el veuen els clients |
-| `--host 0.0.0.0` | Accepta peticions de qualsevol IP |
-| `--port 8000` | Port (models diferents en ports diferents) |
-| `--max-model-len` | Context màxim: entrada + sortida |
-| `--gpu-memory-utilization` | Fracció de la memòria de la GPU que es reserva vLLM (pesos + KV cache). Per defecte 0,92 a la 0.32 i automàtic a la 0.33. Si la GPU només és per a vLLM, no cal tocar-lo; posa'l si la comparteixes o amb memòria unificada (DGX Spark), on el sistema també la necessita: 0,8 per a un model, 0,4–0,5 si n'hi ha dos |
-| `--dtype auto` | Tipus de dades dels pesos (`auto` = el del model, o `float16`/`bfloat16`) |
-| `--quantization` | Mètode de quantització. Normalment no cal: vLLM el llegeix del checkpoint |
-| `--kv-cache-dtype` | Format de la KV cache (`fp8` per estalviar memòria) |
-| `--max-num-seqs` | Peticions concurrents màximes |
-| `--max-num-batched-tokens` | Tokens que es processen junts en un pas (el pressupost de cada lot) |
-| `--enable-auto-tool-choice` | El model decideix si fa servir una eina |
-| `--tool-call-parser` | Com s'interpreten les crides a eines del model (format OpenAI) |
-| `--reasoning-parser` | Com se separa el raonament de la resposta (depèn del model) |
-| `--limit-mm-per-prompt` | Límits multimodals, p. ex. `'{"image":4,"video":0}'` |
-| `--speculative-config` | Descodificació especulativa (veure [Especulació](#17-especulació-esborrany-de-tokens)), p. ex. amb els caps MTP del model: `'{"method":"mtp","num_speculative_tokens":3}'` |
-
-La cache de prefix i el *chunked prefill* estan activats per defecte: ja no cal posar `--enable-prefix-caching` ni `--enable-chunked-prefill`.
-
-### NVFP4 a GPUs Blackwell
-
-Per a `Qwen3.6 35B A3B NVFP4` a DGX Spark o RTX sèrie 50 (arquitectura SM12x), la recepta oficial de vLLM fa servir el *backend* **Marlin** per als experts:
+**A1 · L'estructura del laboratori**
 
 ```text
---moe-backend marlin
+ia-08-inferencia/
+  models/       # un fitxer per configuració
+  tests/        # la prova ràpida: un sol script
+  results/      # una carpeta per prova, amb la data
+  HISTORY.md    # una fila per prova: què, quan i veredicte
 ```
 
-No cal `--quantization`: vLLM detecta NVFP4 al checkpoint (si el poses, és `modelopt_fp4`). També hi ha *backends* FP4 natius per a SM12x (`--moe-backend flashinfer_b12x --linear-backend flashinfer_cutlass`): segons la versió de vLLM i el model, un o altre va més ràpid. Prova'ls amb el mateix prompt i compara els tok/s.
+- **Una configuració és un fitxer; una prova, una fila.**
+- Tot al git: es pot tornar a qualsevol configuració anterior.
+- Ni els pesos ni les claus: van en un volum i a `tokens.env`, fora del git.
 
-> Checkpoint NVFP4 ≠ càlcul FP4 natiu. Mira els logs de vLLM per saber quin *backend* s'ha triat.
+**A2 · La prova ràpida**
 
-## 29. llama.cpp
-
-La solució per a màquines modestes i alt rendiment amb poca concurrència. També ofereix API compatible amb OpenAI (`llama-server`) i permet repartir el model entre GPU i CPU (*offloading*). Les versions recents ho ajusten gairebé tot soles: sovint n'hi ha prou amb el model i el nom.
-
-| Paràmetre | Significat |
+| Mesura | Què és |
 |---|---|
-| `-m`, `--model` | Ruta local al model GGUF |
-| `-hf usuari/model[:quant]` | Descarrega el model de Hugging Face, p. ex. `-hf usuari/model-GGUF:Q4_K_M` |
-| `-a`, `--alias` | Nom amb què el veuen els clients (se'n poden posar diversos separats per comes) |
-| `--host`, `--port` | Igual que vLLM (per defecte, port 8080) |
-| `-c`, `--ctx-size` | Context **total**. Per defecte 0: el del model |
-| `-np`, `--parallel` | Peticions concurrents (*slots*). Per defecte `auto` (4) amb la **KV cache unificada**: tots els *slots* comparteixen un sol bloc de `ctx-size` tokens, i una petició pot fer servir tot el context si les altres no l'ocupen. Amb `--no-kv-unified`, cada *slot* té fix `ctx-size / parallel` (amb `-c 65536 -np 4`, 16k per petició) |
-| `-ngl`, `--n-gpu-layers` | Capes que es carreguen a la **GPU** (la resta, a la CPU). Per defecte `auto`; també `all` o un número |
-| `--fit` | Per defecte `on`: redueix capes a la GPU i context perquè el model hi càpiga |
-| `-cmoe`, `--n-cpu-moe N` | Deixa a la CPU els experts MoE de totes les capes (o de les N primeres): l'atenció va a la GPU i el model pot ser més gran que la VRAM |
-| `--threads` | Fils de CPU per al càlcul |
-| `--batch-size`, `--ubatch-size` | Mida dels lots i sublots del *prefill* |
-| `--jinja`, `--chat-template` | Plantilla de conversa del model (Jinja, activada per defecte; necessària per a les eines) |
-| `--flash-attn` | *Flash attention* (`on`, `off` o `auto`, per defecte `auto`): optimitza la memòria amb contexts llargs |
+| Prefill | Tokens per segon d'entrada, amb un prompt de 3.000 tokens |
+| Generació | Tokens per segon de sortida |
+| Intel·ligència | 10 preguntes amb resposta comprovable: càlcul, dades, format i eines |
 
-```bash
-llama-server -hf usuari/model-GGUF:Q4_K_M -a active-model \
-  --host 0.0.0.0 --port 8080 -c 65536 --n-cpu-moe 20
+- Sempre el mateix script, `tests/quick-test.mjs`: així les configuracions es poden comparar.
+- Cada prova deixa una carpeta a `results/` i una fila a `HISTORY.md`.
+- Mira quines preguntes falla: diu més que la nota.
+
+**A3 · Una segona configuració**
+
+```mermaid
+flowchart LR
+  A["Demanar<br/>dius què necessites"] --> B["Desplegar<br/>l'agent escriu el compose"]
+  B --> C["Provar<br/>el mateix script"]
+  C --> D["Anotar<br/>una fila a l'historial"]
+  D --> E["Decidir<br/>adoptada o descartada"]
 ```
 
-Per a OpenCode, `limit.context` és el context que pot tenir **una** petició: amb la KV unificada, `ctx-size` si l'agent treballa sol; si hi ha diversos agents alhora, fes servir `--no-kv-unified` i posa `ctx-size / parallel`.
+> La conversa canvia; la prova i l'historial, no.
 
-## 30. Docker
+- Els paràmetres els busca l'agent a la documentació del dia.
+- Tu decideixes què necessites, què és acceptable i què et quedes.
 
-Avantatges: mateixa configuració a tots els servidors, instal·lació reproduïble, ports controlats, volums per als models, variables d'entorn, fàcil d'aturar i reiniciar.
-
-Per gestionar Docker sense `sudo`:
-
-```bash
-sudo groupadd docker 2>/dev/null || true   # crea el grup si no existeix
-sudo usermod -aG docker "$USER"            # afegeix l'usuari
-newgrp docker                              # aplica el canvi sense reiniciar
-docker ps                                  # comprova
-```
-
-### Docker i NVIDIA
-
-Instal·la el NVIDIA Container Toolkit (cal el driver de NVIDIA ja instal·lat):
-
-```bash
-sudo apt-get update && sudo apt-get install -y --no-install-recommends ca-certificates curl gnupg2
-curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
-  | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
-curl -fsSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list \
-  | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' \
-  | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
-sudo apt-get update
-sudo apt-get install -y nvidia-container-toolkit
-sudo nvidia-ctk runtime configure --runtime=docker
-sudo systemctl restart docker
-```
-
-`/etc/docker/daemon.json` ha de quedar semblant a:
-
-```json
-{
-  "runtimes": {
-    "nvidia": { "args": [], "path": "nvidia-container-runtime" }
-  }
-}
-```
-
-```bash
-docker info | grep -i runtimes     # ha de mostrar: nvidia runc …
-```
-
-Perquè Docker esperi la GPU en arrencar la màquina (*drop-in* de systemd). La unitat `nvidia-gpu-reset.target` és pròpia de DGX OS: comprova que existeix amb `systemctl list-units | grep nvidia` abans de fer-la servir.
-
-```bash
-sudo mkdir -p /etc/systemd/system/docker.service.d
-sudo tee /etc/systemd/system/docker.service.d/docker-override.conf >/dev/null <<'EOF'
-[Unit]
-After=nvidia-gpu-reset.target
-Wants=nvidia-gpu-reset.target
-EOF
-sudo systemctl daemon-reload
-sudo systemctl restart docker
-systemctl cat docker     # comprova que hi apareix l'override
-```
-
-## 31. Un `compose` per model
-
-Cada model té el seu arxiu `compose-*.yml` amb la configuració real (imatge, flags de vLLM o llama.cpp, volums). Per canviar de model, atura l'actual i arrenca l'altre:
-
-```bash
-docker compose -f compose-qwen36.yml down
-docker compose -f compose-gemma4.yml up -d
-docker compose -f compose-gemma4.yml logs -f
-```
-
-| Arxiu | Funció |
-|---|---|
-| `compose-*.yml` | Configuració de cada model |
-| `tokens.env` | Token de Hugging Face (opcional; recomanat per evitar *rate limits* i accedir a models *gated*). Al `.gitignore` |
-
-Errors típics sense token: `401 Unauthorized`, `403 Forbidden`, `Repository not found`, `Cannot access gated repo`, `rate limit`.
-
-### Exemple mínim
-
-Un `compose-qwen36.yml` per a vLLM. `tokens.env` conté una línia `HF_TOKEN=…`, i els flags de `command` són els dels apartats [vLLM](#28-vllm) i [Connectar OpenCode al servidor](#33-connectar-opencode-al-servidor):
-
-```yaml
-services:
-  vllm:
-    image: vllm/vllm-openai:latest
-    container_name: qwen36
-    restart: unless-stopped
-    ipc: host
-    ports:
-      - "8000:8000"
-    env_file: tokens.env
-    volumes:
-      - qwen36-hf-cache:/root/.cache/huggingface
-      - qwen36-vllm-cache:/root/.cache/vllm
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-    command: >
-      --model nvidia/Qwen3.6-35B-A3B-NVFP4
-      --served-model-name active-model
-      --host 0.0.0.0 --port 8000
-      --max-model-len 65536
-      --gpu-memory-utilization 0.80
-      --enable-auto-tool-choice --tool-call-parser qwen3_coder
-      --reasoning-parser qwen3
-
-volumes:
-  qwen36-hf-cache:
-  qwen36-vllm-cache:
-```
-
-Fixa la versió de la imatge (en lloc de `latest`) quan el servidor ja funcioni, perquè una actualització no canviï els flags.
-
-### Caches
-
-Dona a cada model els seus volums Docker persistents, perquè no torni a descarregar els pesos ni a recompilar cada cop que arrenca:
-
-```text
-qwen36-hf-cache    → /root/.cache/huggingface
-qwen36-vllm-cache  → /root/.cache/vllm
-```
-
-```bash
-docker volume ls                   # llista els volums
-docker system df -v                # espai de cada volum
-docker volume rm qwen36-vllm-cache # esborra un volum (el model s'haurà de tornar a preparar)
-```
-
-### Comandes útils
-
-```bash
-nvidia-smi                         # estat de la GPU
-watch -n 1 nvidia-smi              # monitor en temps real
-nvidia-smi dmon                    # útil si la memòria surt com N/A
-nvidia-smi pmon                    # processos que fan servir la GPU
-curl http://127.0.0.1:8000/v1/models   # models actius (normalment 'active-model')
-docker ps
-docker logs -f <contenidor>        # logs d'un model
-```
-
-## 32. Patrons dels `compose-*.yml`
-
-| Paràmetre | Valor habitual |
-|---|---|
-| `--served-model-name active-model` | Nom genèric (llama.cpp: `--alias`): els clients no canvien encara que canviï el model |
-| `--host 0.0.0.0 --port 8000` | Accessible des de la xarxa al port 8000 |
-| `--gpu-memory-utilization 0.80` | 80% de la memòria: el servidor del curs és un DGX Spark (memòria unificada) |
-| `--max-model-len 65536` | 64k tokens en total (entrada + sortida) |
-| `--max-num-seqs 32` | 32 peticions concurrents |
-| `--max-num-batched-tokens 65536` | Igual que `max-model-len` |
-
-### Configuració per model: Gemma 4
-
-Gemma 4 (E2B, E4B, 12B, 26B-A4B, 31B) necessita vLLM 0.25 o posterior i els seus propis *parsers* i plantilla (la plantilla és a la carpeta `examples/` del repositori de vLLM):
-
-```text
---enable-auto-tool-choice
---tool-call-parser gemma4
---reasoning-parser gemma4
---chat-template examples/tool_chat_template_gemma4.jinja
---override-generation-config '{"temperature": 0, "top_p": 0.95, "top_k": 64}'
---default-chat-template-kwargs '{"enable_thinking": false}'
-```
-
-- Es recomana `temperature` 1, però produeix respostes desestructurades i errors a OpenCode; per això 0.
-- Es recomana desactivar el *thinking* per evitar pensaments infinits, a canvi de perdre qualitat en programació.
-
-## 33. Connectar OpenCode al servidor
-
-Els paràmetres de `opencode.json` (sessió 01) han de coincidir amb els del servidor. OpenCode 2 ha canviat el nom d'alguns camps del proveïdor; encara llegeix els arxius en el format d'OpenCode 1, però **ignora** `"reasoning": true` (només en deixa un avís al registre). Si fas servir OpenCode 2, fes servir el format nou, com a la sessió 01, i no barregis els dos formats dins d'un mateix proveïdor.
-
-| vLLM | OpenCode 1 (`provider`) | OpenCode 2 (`providers`) |
-|---|---|---|
-| `--served-model-name active-model` | clau del model: `"active-model"` | clau del model: `"active-model"` |
-| `--host` / `--port` | `options.baseURL`: `http://IP:8000/v1` | `settings.baseURL`: `http://IP:8000/v1` |
-| `--max-model-len 65536` | `limit.context`: `65536` | `limit.context`: `65536` |
-| (límit de sortida desitjat) | `limit.output`: `8192` | `limit.output`: `8192` |
-| `--limit-mm-per-prompt '{"image":4,…}'` | `modalities.input`: `["text", "image"]` | `capabilities.input`: `["text", "image"]` |
-| `--enable-auto-tool-choice --tool-call-parser …` | `"tool_call": true` | `capabilities.tools`: `true` |
-| `--reasoning-parser …` | `"reasoning": true` (OpenCode 2 l'ignora) | `capabilities.reasoning`: `{ "supported": true, "effort": ["low", "medium", "high"] }` |
-| (paquet del proveïdor) | `npm`: `"@ai-sdk/openai-compatible"` | `package`: `"@opencode/ai/providers/openai-compatible"` |
-
-El proveïdor amb el format d'OpenCode 2, igual que a la sessió 01 però apuntant al servidor:
-
-```json
-{
-  "providers": {
-    "curs": {
-      "name": "Servidor del curs",
-      "package": "@opencode/ai/providers/openai-compatible",
-      "settings": {
-        "baseURL": "http://IP:8000/v1",
-        "apiKey": "{file:.secrets/agent_key}"
-      },
-      "models": {
-        "active-model": {
-          "name": "Active Model",
-          "limit": { "context": 65536, "output": 8192 },
-          "capabilities": {
-            "input": ["text", "image"],
-            "output": ["text"],
-            "tools": true,
-            "reasoning": { "supported": true, "effort": ["low", "medium", "high"] }
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-La comanda de vLLM corresponent:
-
-```bash
-vllm serve nvidia/Qwen3.6-35B-A3B-NVFP4 \
-  --served-model-name active-model \
-  --host 0.0.0.0 --port 8000 \
-  --moe-backend marlin \
-  --kv-cache-dtype fp8 \
-  --gpu-memory-utilization 0.80 \
-  --max-model-len 65536 \
-  --max-num-seqs 32 \
-  --max-num-batched-tokens 65536 \
-  --limit-mm-per-prompt '{"image":4,"video":0}' \
-  --enable-auto-tool-choice \
-  --tool-call-parser qwen3_coder \
-  --reasoning-parser qwen3
-```
-
-(`qwen3_xml`, que surt en receptes antigues, és un altre nom de `qwen3_coder`.) Per activar la descodificació especulativa amb els caps MTP del model, afegeix `--speculative-config '{"method":"mtp","num_speculative_tokens":3}'` i compara els tok/s amb i sense.
-
-**`limit.output` vs `max_tokens`**
-
-- `max_tokens` s'envia al servidor amb cada petició: «no em retornis més de X tokens».
-- `limit.output` informa OpenCode que el model no pot generar més de X tokens; OpenCode ho fa servir per calcular el pressupost de context, quan compactar i altres límits interns.
-
-## 34. Arquitectura recomanada: proxy
+## 28. Arquitectura recomanada: proxy
 
 ![Arquitectura amb proxy](assets/images/diagrames/arquitectura-proxy.svg)
 
@@ -988,8 +736,6 @@ L'enunciat de la T8 és a [enunciats/08 - Tasca T8.md](../enunciats/08%20-%20Tas
 
 - **Memòria:** pesos + una KV cache per usuari + el servidor. El context i la concurrència la fan créixer.
 - **Model:** Artificial Analysis per comparar, Hugging Face per trobar-lo i la mida dels fitxers per saber si hi cap.
-- **Velocitat:** el límit és llegir els pesos. L'especulació, el *batching* i la repartició aprofiten millor cada lectura.
 - **Servidor:** vLLM per a molta gent; TensorFold en un Mac o un DGX Spark; Strata per a models grans en un PC gaming.
-- **Equipament:** per a una persona, un PC gaming surt més a compte; la memòria unificada dona espai per servir un grup.
-- Els paràmetres de `opencode.json` han de coincidir amb els del servidor; amb OpenCode 2, les capacitats van a `capabilities`.
-- Davant dels servidors, sempre un proxy HTTPS.
+- **Docker:** un fitxer per configuració, una prova fixa i un historial.
+- **`opencode.json`** apunta al servidor; davant dels servidors, sempre un proxy HTTPS.

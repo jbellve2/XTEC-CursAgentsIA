@@ -83,14 +83,26 @@ Inspecciona la màquina de MACHINE.md, amb les ordres del seu sistema operatiu (
 2. Proposa un motor, un model, la quantització i el context, amb aquests criteris:
 - Memòria necessària = pesos del model + KV cache (creix amb el context i amb els usuaris alhora) + marge. Ha de cabre a la memòria lliure ara, no a la total.
 - Sense GPU: llama.cpp amb un model petit, d'1 a 4 mil milions de paràmetres. Serveix per fer servir eines i extreure dades, no per programar.
-- Amb GPU NVIDIA: el model més gran que càpiga sencer a la VRAM amb el seu context. llama.cpp per a un usuari o pocs; vLLM si n'han de ser molts alhora.
-- Amb GPU AMD (Radeon): el mateix criteri de VRAM. llama.cpp amb Vulkan, o amb ROCm si la documentació actual del motor el dona per bo per a aquesta gràfica.
 - Amb memòria unificada (Mac amb Apple Silicon, DGX Spark): el model pot ocupar bona part de la memòria, deixant-ne per al sistema.
-- Mac: sense contenidors, perquè allà Docker no pot fer servir la GPU. El motor s'instal·la directament al sistema: llama.cpp o Ollama. A la resta de màquines, amb Docker.
-- Quantització Q4_K_M per defecte. Q8 només si sobra memòria.
+- Mac: sense contenidors, perquè allà Docker no pot fer servir la GPU. El motor s'instal·la directament al sistema. A la resta de màquines, amb Docker.
 - Context de 32k si hi cap; menys només si no hi cap.
 - Si ja hi ha un servidor de models engegat, no el toquis: la memòria que ocupa no està disponible, i el seu port tampoc.
-Consulta a la web la mida real dels pesos del model que proposis.
+
+Models preferits, els de la teoria. Compte amb la RAM: una màquina «de 16 GB» en mostra uns 15 GiB; compta-la com de 16. Si la màquina s'assembla a un d'aquests casos, proposa aquest model; si queda entremig, el del cas de sobre; si no s'assembla a cap, tria tu i digues per què:
+- Sense GPU, 8 GB de RAM o més: LFM3-1.7B (Liquid AI), 4 bits, context 32k, amb llama.cpp.
+- GPU de 8 GB o més i menys de 16 GB de RAM: Qwen3.5-4B, 4 bits, sencer a la VRAM, amb llama.cpp. Amb 12 GB de RAM, Qwen3.5-9B.
+- GPU de 8 GB o més i 16 GB de RAM o més: Qwen4-35B-A3B repartit entre VRAM i RAM. Amb menys de 24 GB de VRAM, 3 bits; amb 24 GB o més, 4 bits.
+- Memòria unificada de 64 GB o més: Qwen4-35B-A3B, 4 bits, sencer a la memòria.
+- Mac amb menys memòria: compta la memòria unificada com si fos la VRAM i tria entre els dos primers casos.
+
+El motor, segons la màquina, com a la teoria:
+- PC amb GPU dedicada, NVIDIA o AMD: Strata per al model repartit entre VRAM i RAM (imatge ghcr.io/niko1221/strata, que es configura amb variables d'entorn). Comprova a la seva documentació que té imatge per a aquesta gràfica; amb algunes AMD el suport és experimental, i llavors llama.cpp amb ROCm o Vulkan.
+- PC amb un model petit que cap sencer a la VRAM, o sense GPU: llama.cpp.
+- DGX Spark: TensorFold.
+- Strix Halo: Halogen.
+- Mac amb Apple Silicon i 64 GB de memòria o més: TensorFold.
+- Mac amb menys memòria: llama.cpp o Ollama.
+Aquests models i els motors Strata, TensorFold i Halogen són recents i potser no els coneixes: busca'ls a la web (Hugging Face i la documentació actual del motor) abans de proposar res, i comprova la mida real dels pesos.
 
 3. Afegeix a MACHINE.md, en anglès, un apartat "## Inventory" amb el que has trobat i un apartat "## Proposal" amb: engine and version, model, quantization, context, users at once, port, with Docker or directly on the system, i el compte de memòria.
 
@@ -153,6 +165,7 @@ Llegeix el fitxer que t'ensenya. Quan l'entenguis i hi estiguis d'acord:
 ```text
 Sí, endavant. Baixa el que calgui, engega el servidor i espera que respongui. Si el port ja està ocupat o hi ha un altre servidor de models engegat, no l'aturis: digue-m'ho i espera.
 Quan respongui, fes-li una petició de prova a /v1/chat/completions (amb curl o amb node, el que hi hagi en aquest sistema) amb el missatge "Write three sentences about the sea." i ensenya'm la resposta i els tokens per segon.
+Si la màquina té GPU, comprova que el model hi és de debò: mira la VRAM ocupada i el registre del servidor. Si corre a la CPU, no ho donis per bo: digue'm per què (per exemple, un driver massa antic per a la imatge) i què proposes.
 Després afegeix a MACHINE.md, en anglès, un apartat "## Deployed" amb la data, el motor i la versió, el nom exacte del model que retorna /v1/models, el port i els tokens per segon de la prova.
 Fes un commit amb el missatge "feat: model deployed" i fes push.
 ```
