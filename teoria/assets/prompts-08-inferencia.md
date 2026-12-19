@@ -51,7 +51,7 @@ En aquest projecte els models s'executaran en aquest mateix ordinador. Crea MACH
 - Connection: none, the commands run here
 ```
 
-**Un servidor remot.** Canvia `usuari@IP -p 2225` per la teva connexió, a tot arreu on surt. La clau pública ja ha de ser al servidor (diapositiva «Recordatori serveis remots»).
+**Un servidor remot.** Canvia `usuari@IP -p 2225` per la teva connexió, a tot arreu on surt. La clau pública ja ha de ser al servidor (diapositiva «Recordatori serveis remots»): `ssh-copy-id -i ~/.ssh/id_ed25519.pub -p 2225 usuari@IP`.
 
 ```text
 En aquest projecte els models s'executaran en un servidor remot. Aquest ordinador només hi envia ordres. La connexió és: ssh usuari@IP -p 2225
@@ -84,6 +84,7 @@ Inspecciona la màquina de MACHINE.md, amb les ordres del seu sistema operatiu (
 - Memòria necessària = pesos del model + KV cache (creix amb el context i amb els usuaris alhora) + marge. Ha de cabre a la memòria lliure ara, no a la total.
 - Sense GPU: llama.cpp amb un model petit, d'1 a 4 mil milions de paràmetres. Serveix per fer servir eines i extreure dades, no per programar.
 - Amb GPU NVIDIA: el model més gran que càpiga sencer a la VRAM amb el seu context. llama.cpp per a un usuari o pocs; vLLM si n'han de ser molts alhora.
+- Amb GPU AMD (Radeon): el mateix criteri de VRAM. llama.cpp amb Vulkan, o amb ROCm si la documentació actual del motor el dona per bo per a aquesta gràfica.
 - Amb memòria unificada (Mac amb Apple Silicon, DGX Spark): el model pot ocupar bona part de la memòria, deixant-ne per al sistema.
 - Mac: sense contenidors, perquè allà Docker no pot fer servir la GPU. El motor s'instal·la directament al sistema: llama.cpp o Ollama. A la resta de màquines, amb Docker.
 - Quantització Q4_K_M per defecte. Q8 només si sobra memòria.
@@ -105,7 +106,7 @@ Explica'm la proposta en català i espera: no instal·lis res.
 Li diem a l'agent que desplegarem amb Docker i en quines condicions. Les desa a `AGENTS.md`, perquè valguin també en una conversa nova.
 
 ```text
-En aquest projecte desplegarem el model amb Docker. Primer comprova, a la màquina de MACHINE.md, que funcionen docker i docker compose i, si hi ha GPU NVIDIA, que Docker la pot donar als contenidors, sense baixar cap imatge: a Linux, que docker info mostri el runtime nvidia; a Windows, que Docker Desktop faci servir el motor WSL 2. Si falta alguna cosa, digue'm què falta i atura't: no instal·lis res.
+En aquest projecte desplegarem el model amb Docker. Primer comprova, a la màquina de MACHINE.md, que funcionen docker i docker compose i, si hi ha GPU, que Docker la pot donar als contenidors, sense baixar cap imatge. Amb NVIDIA: a Linux, que docker info mostri el runtime nvidia; a Windows, que Docker Desktop faci servir el motor WSL 2. Amb AMD a Linux: que existeixi /dev/dri/renderD128 i que l'usuari sigui dels grups video i render. Si falta alguna cosa, digue'm què falta i atura't: no instal·lis res.
 
 Si tot hi és, crea AGENTS.md amb exactament aquest contingut:
 
@@ -120,8 +121,8 @@ The model runs with Docker on the machine described in `MACHINE.md`. If it is re
 - Use the official image of the engine, with the version pinned. Never `latest`.
 - Publish the port only on 127.0.0.1: `"127.0.0.1:<port>:<port>"`.
 - Model weights go in a named Docker volume, so they are downloaded only once. Never in the repository.
-- Tokens come from `tokens.env` with `env_file`. Never write them in the compose file.
-- Give the container the GPU only if `MACHINE.md` says that the machine has one.
+- `tokens.env` is only for a token that a model download needs, passed with `env_file`. Never write tokens in the compose file. The server itself has no API key: it only listens on 127.0.0.1.
+- Give the container the GPU only if `MACHINE.md` says that the machine has one. NVIDIA: `gpus: all`. AMD: pass `/dev/dri` with `devices` and add the ids of the host groups `video` and `render` with `group_add`.
 - `restart: "no"`: the model must not come back after a reboot.
 - Show the compose file and wait for the user to say yes before starting it.
 - Ask before stopping a container, downloading an image or a model, or deleting a volume.
@@ -142,7 +143,7 @@ Primer, la configuració, sense engegar res:
 ```text
 Prepara la configuració de la proposta de MACHINE.md.
 1. Consulta a la web la documentació actual del motor.
-2. Escriu el fitxer de configuració a l'arrel del projecte: compose.yml si va amb Docker, o un script d'arrencada si el motor s'instal·la directament al sistema (start.sh a macOS i Linux, start.ps1 a Windows). Versió del motor fixada, mai latest. El servidor ha d'escoltar només a 127.0.0.1.
+2. Escriu el fitxer de configuració a l'arrel del projecte: compose.yml si va amb Docker, o un script d'arrencada si el motor s'instal·la directament al sistema (start.sh a macOS i Linux, start.ps1 a Windows). Versió del motor fixada, mai latest. El servidor ha d'escoltar només a 127.0.0.1 i no ha de demanar clau d'API.
 3. Ensenya-me'l i explica-me'l en català, una frase per cada línia del fitxer.
 No baixis ni engeguis res: espera que et digui que sí.
 ```

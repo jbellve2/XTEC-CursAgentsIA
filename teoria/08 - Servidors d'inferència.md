@@ -526,7 +526,7 @@ Dues famílies d'equips: els de **memòria unificada** (DGX Spark, Strix Halo), 
 | Ample de banda | 273 GB/s | 256 GB/s | 640 GB/s | 448 GB/s | 384 GB/s | 360 GB/s |
 | Qwen4-35B, 4 bits | ≈ 106 tok/s | ≈ 100 tok/s | ≈ 113 tok/s | ≈ 108 tok/s | sense dades | ≈ 40 tok/s |
 | Qwen4-35B, 3 bits | no li cal | no li cal | ≈ 122 tok/s | ≈ 107 tok/s | ≈ 99 tok/s | ≈ 104 tok/s |
-| Usuaris alhora | 16 | 16 | 2, per torns | 2, per torns | 1 | 1 |
+| Usuaris alhora | 16 | 14 | 2, per torns | 2, per torns | 1 | 1 |
 | Context per usuari | 75k | 75k | 75k | 75k | no consta | no consta |
 | Preu (Espanya) | ≈ 9.000 € | ≈ 3.450 € | ≈ 1.100 € | ≈ 880 € | ≈ 645 € | ≈ 460 € |
 
@@ -537,12 +537,12 @@ Com llegir-la:
 - **Per a una persona, tots van igual de ràpid.** Un PC amb una gràfica de 16 GB escriu tan de pressa com un Spark.
 - **Amb 12 GB, la quantització decideix.** En 4 bits van més experts a la RAM i la RTX 3060 es queda en 40 tok/s; en 3 bits hi caben més experts i puja a 104.
 - **3 bits o 4?** Amb aquest model la diferència de qualitat sembla petita: 77 de 80 en programació amb 3 bits i 75 de 80 amb 4, a les nostres proves. No ho hem provat en sessions llargues.
-- **La diferència gran és la fila d'usuaris.** Amb el model repartit, el servidor fa torns: les peticions s'esperen. Amb memòria unificada, n'atén setze de debò alhora.
+- **La diferència gran és la fila d'usuaris.** Amb el model repartit, el servidor fa torns: les peticions s'esperen. Amb memòria unificada, n'atén catorze o setze de debò alhora.
 
 Avisos sobre les columnes:
 
 - **RTX 5060 Ti:** la velocitat en 3 bits, els usuaris i el context els hem mesurat amb una **RTX 4060 Ti de 16 GB**, la generació anterior, que a Espanya està esgotada. Amb dos agents d'OpenCode alhora, tots dos acaben la feina i cadascun triga aproximadament el doble.
-- **Strix Halo:** els 100 tok/s són una estimació nostra amb el mateix model que el Spark. La prova publicada en dona uns 120, amb un model més comprimit. I la prova de 16 usuaris es va fer amb 16k de context per cap, no amb 75k.
+- **Strix Halo:** els 100 tok/s i els 14 usuaris són estimacions nostres, una mica per sota del Spark, amb el mateix model. La prova publicada en dona uns 120 tok/s, però amb un model més comprimit, i n'atén setze alhora, però amb 16k de context per cap, no amb 75k.
 - **RX 6700 XT:** el suport a Strata és experimental i depèn molt de la versió.
 - **Usuaris de les gràfiques de 12 GB:** hi posem un sol usuari perquè no ho hem provat.
 - **La RAM del PC** no surt a la taula perquè no l'hem mesurada amb Strata. Com a referència, 32 GB.
@@ -582,22 +582,24 @@ Per desplegar conversant, l'agent treballa al servidor per SSH. Amb un parell de
 | El teu ordinador, a `~/.ssh/` | La **clau privada** (`id_ed25519`), que no surt mai d'aquí, i la **clau pública** (`id_ed25519.pub`), que es pot copiar |
 | El servidor, a `~/.ssh/authorized_keys` | La llista de claus públiques que poden entrar com aquest usuari |
 
-Canvia `usuari@servidor` pel teu usuari i el nom o la IP del servidor:
+Canvia `usuari@IP` pel teu usuari i el nom o la IP del servidor, i `2225` pel port (si és el 22, no cal posar `-p`):
 
 ```bash
 ssh-keygen -t ed25519
-ssh-copy-id usuari@servidor
-ssh usuari@servidor
+ssh-copy-id -i ~/.ssh/id_ed25519.pub -p 2225 usuari@IP
+ssh usuari@IP -p 2225
 ```
 
-- `ssh-keygen` crea les dues claus. Es fa una sola vegada: si ja tens `~/.ssh/id_ed25519`, salta aquest pas.
+- `ssh-keygen` crea les dues claus. Si acceptes el nom que proposa (tecla Retorn), sempre es diuen `id_ed25519` i `id_ed25519.pub`. Es fa una sola vegada: si ja tens `~/.ssh/id_ed25519`, salta aquest pas.
 - `ssh-copy-id` afegeix la clau pública a `authorized_keys` del servidor. Demana la contrasenya per última vegada.
+- **`-i` diu quina clau es copia.** Si tens més d'una clau i no ho indiques, en pot copiar una altra que `ssh` després no ofereix, i continuarà demanant la contrasenya.
+- **El port va abans de l'adreça** a `ssh-copy-id`. Si el poses al final, com a `ssh`, dona l'error «Too many arguments».
 - L'últim `ssh` ja ha d'entrar sense demanar res.
 
 A Windows no hi ha `ssh-copy-id`. Des del PowerShell:
 
 ```powershell
-type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh usuari@servidor "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh usuari@IP -p 2225 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
 ```
 
 > La clau privada no es posa mai en un repositori ni s'enganxa en un prompt. I `authorized_keys` dona accés: revisa de tant en tant quines claus hi ha.
