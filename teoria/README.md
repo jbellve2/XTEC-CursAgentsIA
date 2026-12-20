@@ -61,7 +61,7 @@ Cada tema acaba amb una **tasca** petita (T1–T8) sobre un mateix projecte, amb
 | [T5](../enunciats/05%20-%20Tasca%20T5.md) | Una issue de principi a fi (creada, implementada i tancada), una captura amb Playwright i l'MCP propi `deliveries` (és la pràctica) | Més issues, el `reviewer` amb Playwright i una eina més a `deliveries` |
 | [T6](../enunciats/06%20-%20Tasca%20T6.md) | Resum per alumne a Google Sheets, amb els MCP configurats a l'activitat guiada | Regles del full a `AGENTS.md` i comanda `/gmail-important` |
 | [T7](../enunciats/07%20-%20Tasca%20T7.md) | El RAG al projecte i `docs/normativa.md` amb cada regla citada i enllaçada a la pàgina | L'agent `consulta` al projecte; penalitzacions amb `/next-task` |
-| [T8](../enunciats/08%20-%20Tasca%20T8.md) | Comparativa de dos models a `docs/models.md` | KV cache, TensorFold o Strata |
+| [T8](../enunciats/08%20-%20Tasca%20T8.md) | Banc de proves de models i comparativa a `docs/models.md` | Afegir-hi el model local de l'activitat guiada |
 
 El [projecte final](Projecte%20final.md) és un PDF que recull les tasques i la valoració de l'alumne; l'avaluació es fa a partir d'aquest document.
 

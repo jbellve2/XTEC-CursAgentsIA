@@ -6,7 +6,7 @@
 > - **Servidors i equipaments:** conèixer les tres tècniques que fan anar ràpid un servidor i què es pot esperar d'un PC petit, d'un PC gaming i d'un equip de memòria unificada.
 > - **Desplegar conversant:** desplegar un model a la teva màquina o en un servidor conversant amb l'agent, amb Docker (al Mac, directament al sistema), i connectar-hi OpenCode.
 >
-> Cal haver fet la [sessió 02](02%20-%20Harness%20Engineering.md) (`AGENTS.md` i `/next-task`) i la [sessió 04](04%20-%20Function%20calling%20i%20models%20locals.md) (format OpenAI i Ollama). La tasca T8 fa servir `/next-task` (T2).
+> Cal haver fet la [sessió 02](02%20-%20Harness%20Engineering.md) (`AGENTS.md` i `/next-task`) i la [sessió 04](04%20-%20Function%20calling%20i%20models%20locals.md) (format OpenAI i Ollama). La tasca T8 fa servir l'eina `cli/` de la T4.
 
 > 📋 Tots els prompts d'aquesta sessió, en ordre, són a [`assets/prompts-08-inferencia.md`](assets/prompts-08-inferencia.md).
 
@@ -775,7 +775,13 @@ Es pot entrar com a usuari (amb correu electrònic) o com a `admin`. La contrase
 
 ## Tasca de la sessió · Projecte «Lliuraments» (T8)
 
-L'enunciat de la T8 és a [enunciats/08 - Tasca T8.md](../enunciats/08%20-%20Tasca%20T8.md). La tasca fa servir el model desplegat a l'[activitat guiada](#activitat-guiada--desplegar-un-model): cal haver-ne acabat el pas 6.
+L'enunciat de la T8 és a [enunciats/08 - Tasca T8.md](../enunciats/08%20-%20Tasca%20T8.md).
+
+L'agent escriu un banc de proves petit, amb Node.js: un programa que fa les mateixes peticions a cada model i n'apunta els tokens per segon i els encerts en tres preguntes. Es passa als dos models del servidor del curs, `active-model` i `deepseek-flash`. El lliurable és `docs/models.md`, amb la taula i una conclusió teva.
+
+- **No cal cap ordinador potent:** la prova només necessita Node.js i el servidor del curs.
+- **El model local és opcional.** Qui tingui en marxa el de l'[activitat guiada](#activitat-guiada--desplegar-un-model) l'afegeix com a tercera fila.
+- **Tres preguntes són poques.** Diuen si un model respon bé coses senzilles, no si sap programar: per a això, recorda el que hem vist a [Equipament sense gràfica](#22-equipament-sense-gràfica).
 
 ## Resum
 

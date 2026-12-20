@@ -12,7 +12,7 @@ Prompts de [08 - Servidors d'inferència](../08%20-%20Servidors%20d'inferència.
 
 ## Activitat guiada · Repositori `ia-08-inferencia`
 
-Es fa amb el docent: ell ho projecta i cada alumne ho fa alhora al seu ordinador. En acabar, tindràs un model desplegat a la teva màquina o en un servidor, el que correspon al que la màquina pot moure, i OpenCode connectat amb ell. La tasca T8 fa servir aquest model.
+Es fa amb el docent: ell ho projecta i cada alumne ho fa alhora al seu ordinador. En acabar, tindràs un model desplegat a la teva màquina o en un servidor, el que correspon al que la màquina pot moure, i OpenCode connectat amb ell. A la tasca T8 el podràs comparar, si vols, amb els models del curs.
 
 Els prompts valen per a macOS, Linux i Windows: l'agent tria les ordres del teu sistema. On alguna cosa canvia segons el sistema, el prompt ho diu.
 
@@ -377,19 +377,66 @@ Sí, endavant. Atura la configuració actual, engega la nova i passa-li la prova
 
 ## Tasca T8 · Projecte «Lliuraments»
 
-Al repositori `lliuraments`. L'enunciat és a [enunciats/08 - Tasca T8.md](../../enunciats/08%20-%20Tasca%20T8.md).
+Al repositori `lliuraments`, amb el model del curs. L'enunciat és a [enunciats/08 - Tasca T8.md](../../enunciats/08%20-%20Tasca%20T8.md).
 
-### T8.1 · El model local, a punt
+### T8.1 · El banc de proves
 
-La tasca fa servir el model que has desplegat a l'activitat guiada. El proveïdor ja és a la configuració global d'OpenCode (pas 6), i es diu `local-machine` si el model és al teu ordinador o `ssh-remote` si és en un servidor: a `lliuraments` no cal afegir res a l'`opencode.json`.
-
-Obre `/models`, tria el model d'aquest proveïdor i enganxa:
+L'agent escriu un programa que fa les mateixes peticions a cada model i n'apunta la velocitat i els encerts. La clau la llegeix de `cli/settings.env`, on la vas posar a la T4.
 
 ```text
-Digues en una frase quin model ets.
+Crea un banc de proves de models a la carpeta bench/ d'aquest repositori.
+- Node.js, mòduls ES, sense dependències. Un sol fitxer de codi: bench/bench.mjs.
+- És un programa a part: no toquis webs/, cli/, tests/, .agents/ ni cap package.json, i no creïs tests.
+- Escriu en anglès el codi, els comentaris i els missatges.
+
+Què fa bench/bench.mjs, quan s'executa amb "node bench/bench.mjs" des de l'arrel:
+1. Llegeix cli/settings.env (calcula la ruta a partir de import.meta.url, no del directori actual) i en treu OPENAI_BASE_URL i OPENAI_API_KEY, traient-ne les cometes. Si la clau és buida, acaba amb aquest missatge: "Missing key: write your IETI key in cli/settings.env (OPENAI_API_KEY)".
+2. Prepara la llista de models:
+   - "active-model" i "deepseek-flash", tots dos a OPENAI_BASE_URL amb OPENAI_API_KEY, i where "course server".
+   - Si existeix bench/local.env, hi afegeix un tercer model amb LOCAL_BASE_URL, LOCAL_MODEL, LOCAL_API_KEY (pot ser buida) i LOCAL_WHERE d'aquell fitxer.
+3. A cada model li fa les mateixes peticions, una darrere l'altra i mai en paral·lel: POST a la URL, que ja és completa (acaba en /chat/completions), en format OpenAI chat completions, sense streaming, amb temperature 0 i max_tokens 1500. Capçalera Authorization: Bearer <clau> només si la clau no és buida. Temps màxim per petició: 180 segons.
+   - Velocitat: tres vegades el missatge "Write a story of about 200 words about a lighthouse keeper." Els tokens per segon d'una petició són usage.completion_tokens dividit pels segons que ha trigat tota la petició. El resultat del model és la mediana de les tres.
+   - Encerts: aquestes tres preguntes, una petició cadascuna. Abans de comprovar la resposta, treu-ne els blocs <think>...</think>.
+     a. "What is 17 times 23? Answer with the number only." És correcta si conté 391.
+     b. "A class has 28 students. Three quarters of them handed in the assignment, and 5 of those were late. How many handed it in on time? Answer with the number only." És correcta si conté 16.
+     c. "If March 14 is a Friday, what day of the week is March 31 of the same year? Answer with the day only." És correcta si, sense distingir majúscules, conté monday.
+4. Si un model falla (no respon, error HTTP, temps esgotat), no s'atura: apunta l'error en una frase curta a la seva fila i continua amb el següent. Si la connexió és rebutjada, la frase és "server not reachable".
+5. Mentre treballa, escriu una línia per petició, perquè es vegi que avança. En acabar, mostra una taula amb aquestes columnes: model, where, tokens per second (un decimal), correct (per exemple 3/3) i error.
+6. Desa el mateix a bench/results.json: la data i, per a cada model, model, where, tokensPerSecond, runs (els tres valors), correct, total i error. Els tokens per segon, sempre arrodonits a un decimal. Cap clau ni cap URL en aquest fitxer.
+
+No l'executis: l'executaré jo. Explica'm en quatre línies què fa.
 ```
 
-Si no respon, el servidor està aturat: no torna a engegar-se sol després de reiniciar l'ordinador. Obre OpenCode a la carpeta `ia-08-inferencia`, amb el model del curs, i enganxa-hi:
+**Comprova-ho:** hi ha el fitxer `bench/bench.mjs`, i no ha canviat res més del projecte.
+
+### T8.2 · Passa la prova (terminal)
+
+```bash
+node bench/bench.mjs
+```
+
+Triga menys d'un minut. Escriu una línia per petició i acaba amb una taula: una fila per a `active-model` i una per a `deepseek-flash`, amb els tokens per segon i els encerts.
+
+**Comprova-ho:** la taula té les dues files i cap error. Si en surt algun, mira la taula «Si alguna cosa falla» de l'enunciat.
+
+### T8.3 · Opcional · El teu model local
+
+Només si tens en marxa el model de l'activitat guiada. L'agent llegeix l'adreça del proveïdor `local-machine` o `ssh-remote`, que el pas 6 va deixar a la configuració global d'OpenCode, i la desa en un fitxer que el git ignora.
+
+```text
+Afegeix al banc de proves el model local que vaig desplegar a l'activitat guiada.
+1. Llegeix la meva configuració global d'OpenCode (opencode.json o opencode.jsonc, a la carpeta .config/opencode de la meva carpeta d'usuari) i busca-hi el proveïdor local-machine o ssh-remote. No modifiquis aquest arxiu. Si no hi ha cap dels dos, digue-m'ho i atura't.
+2. Crea bench/local.env amb aquestes quatre línies, amb els valors d'aquest proveïdor:
+LOCAL_BASE_URL="el baseURL del proveïdor, acabat en /chat/completions"
+LOCAL_MODEL="el nom del model d'aquest proveïdor"
+LOCAL_API_KEY="la clau del proveïdor, o buida si no en té"
+LOCAL_WHERE="my computer" si el proveïdor és local-machine, o "remote server" si és ssh-remote
+Si el proveïdor té clau, copia-la al fitxer sense ensenyar-me-la ni escriure-la enlloc més.
+3. Comprova que git ignora bench/local.env (per la regla *.env) i digue-m'ho.
+4. Fes una petició curta al model per veure si respon. Si no respon, no engeguis res: digue'm si el servidor està aturat o si falta el túnel SSH.
+```
+
+Si diu que no respon, el servidor està aturat: no torna a engegar-se sol després de reiniciar l'ordinador. Obre OpenCode a la carpeta `ia-08-inferencia`, amb el model del curs, i enganxa-hi:
 
 ```text
 Engega el servidor de l'apartat Deployed de MACHINE.md, amb la configuració que ja hi ha al projecte, i espera que respongui. No canviïs cap fitxer.
@@ -397,83 +444,27 @@ Engega el servidor de l'apartat Deployed de MACHINE.md, amb la configuració que
 
 Si el model és en un servidor remot, deixa obert el túnel SSH del pas 6 en un altre terminal.
 
-Després torna al model del curs (`ieti-agents/active-model`) per als prompts següents.
+Després torna a `lliuraments` i passa la prova una altra vegada (T8.2).
 
-**Comprova-ho:** el model del teu proveïdor respon des de `lliuraments`.
+**Comprova-ho:** la taula té ara tres files, i `git check-ignore -v bench/local.env` mostra la regla `*.env`.
 
-### T8.2 · El material
-
-Amb el model del curs i l'agent `build`:
+### T8.4 · `docs/models.md`
 
 ```text
-Porta a aquest projecte el material de la tasca T8, que és al repositori públic https://github.com/optimisme/XTEC-CursAgentsIA, a la carpeta teoria/assets/butlletinsPdf.
-1. Clona aquest repositori en una carpeta temporal fora del projecte, amb --depth 1.
-2. Copia la carpeta teoria/assets/butlletinsPdf a l'arrel d'aquest projecte amb el nom butlletins.
-3. Mou butlletins/agent/butlletins.md a .agents/agents/butlletins.md i esborra la carpeta butlletins/agent, que queda buida.
-4. Esborra la carpeta temporal.
-No modifiquis el contingut de cap fitxer copiat. Al final, ensenya'm la llista de fitxers de butlletins/ i confirma que .agents/agents/butlletins.md existeix.
+Crea docs/models.md a partir de bench/results.json. No tornis a executar el banc de proves ni canviïs cap número.
+- Un títol, la data de la prova i una frase que digui què es mesura: els tokens per segon inclouen l'espera, i els encerts són sobre tres preguntes.
+- Una taula amb una fila per model i aquestes columnes: Model, On s'executa, Tokens per segon, Encerts. Si un model té error, posa l'error a la columna de tokens per segon.
+- A la columna On s'executa, escriu "servidor del curs" per "course server", "el meu ordinador" per "my computer" i "servidor remot" per "remote server".
+- Una secció "## Conclusió" amb tres línies en blanc perquè les escrigui jo. No l'escriguis tu.
+Escriu el document en català.
 ```
 
-Escriu `/reload`.
+Escriu tu la conclusió, en tres línies: per a quina feina triaries cada model, i per què.
 
-**Comprova-ho:** a `butlletins/` hi ha 12 PDF, `alumnes.txt` i la carpeta `tools/` amb `pdf-text.mjs` i `check.mjs`; i amb MAJ + TAB surt l'agent `butlletins`.
+**Comprova-ho:** els números de `docs/models.md` són els que has vist al terminal, i `npm test` continua en verd.
 
-### T8.3 · Què veurà el model (terminal)
-
-```bash
-node butlletins/tools/pdf-text.mjs butlletins
-```
-
-Llegeix un parell de butlletins: aquest text és tot el que el model sabrà de cada PDF. Fixa't que no tots escriuen el nom igual, que n'hi ha amb el correu del tutor i que n'hi ha un sense correu.
-
-Obre també `.agents/agents/butlletins.md` i mira la capçalera: quines accions pot fer aquest agent?
-
-### T8.4 · La taula, amb el model local
-
-1. Obre una sessió nova amb `/new`.
-2. Tria amb `/models` el model del teu proveïdor: `local-machine` o `ssh-remote`.
-3. Tria l'agent `butlletins` amb MAJ + TAB (a l'OpenCode de terminal).
-4. Mira l'hora i enganxa:
+### T8.5 · Commit, etiqueta i push
 
 ```text
-Fes la taula dels butlletins.
-```
-
-Quan acabi, apunta quant ha trigat. Si s'atura sense haver escrit `docs/butlletins.md`, apunta-ho també: és un resultat.
-
-### T8.5 · Comprova la taula (terminal)
-
-```bash
-node butlletins/tools/check.mjs docs/butlletins.md
-```
-
-Si tot és correcte, escriu `OK: 15 students, 12 PDF files, 3 students without PDF.` Si no, llista els problemes. **Copia el que ha dit** i no corregeixis la taula a mà.
-
-Després repeteix **T8.4 i T8.5 amb el model del curs**: sessió nova (`/new`), model `ieti-agents/active-model`, el mateix agent `butlletins` i el mateix prompt. La taula nova substitueix l'anterior. Al final:
-
-```bash
-opencode stats --days 1 --models
-```
-
-### T8.6 · `docs/models.md`
-
-Torna a l'agent `build` amb MAJ + TAB (o obre una sessió nova amb `/new`) i tria el model del curs. Canvia les dades entre `< >` per les que has apuntat. `<PROVEIDOR_LOCAL>` és el teu proveïdor, `local-machine` o `ssh-remote`, i `<MOTOR>`, el motor de l'apartat `## Deployed` del `MACHINE.md` de l'activitat guiada.
-
-```text
-Crea docs/models.md amb una taula comparativa dels dos models que he provat a la tasca dels butlletins, amb aquestes columnes: model, servidor, context configurat, temps aproximat, tokens consumits i resultat del comprovador.
-Treu el nom i el context (limit.context) de cada model de la meva configuració global d'OpenCode (opencode.json o opencode.jsonc, a la carpeta .config/opencode de la meva carpeta d'usuari): el proveïdor ieti-agents i el proveïdor <PROVEIDOR_LOCAL>. No modifiquis aquest arxiu, i no ensenyis ni copiïs enlloc cap clau que hi trobis. Les altres dades són aquestes:
-- Model local: servidor <MOTOR>; temps <TEMPS_LOCAL>; comprovador: <SORTIDA_DE_CHECK_LOCAL>
-- Model del curs: servidor, el proxy del curs; temps <TEMPS_CURS>; comprovador: <SORTIDA_DE_CHECK_CURS>
-- Tokens, de la sortida d'opencode stats: <SORTIDA_DE_STATS>
-Acaba amb una secció ## Conclusió amb tres línies en blanc perquè les escrigui jo. No l'escriguis tu.
-```
-
-Escriu tu la conclusió: per a quina mena de feina n'hi ha prou amb el model local, per a quina cal el del curs, i per què.
-
-**Comprova-ho:** les xifres coincideixen amb el que has vist, `node butlletins/tools/check.mjs docs/butlletins.md` acaba amb `OK` i `npm test` continua en verd.
-
-### T8.7 · Commit, etiqueta i push
-
-```text
-Fes un commit amb butlletins/, .agents/agents/butlletins.md, docs/butlletins.md i docs/models.md (sense .rag/ ni .secrets/) amb el missatge "feat: report cards table with a local model", crea l'etiqueta t8 i fes push de la branca main i de les etiquetes.
+Fes un commit amb bench/bench.mjs, bench/results.json i docs/models.md (sense cap fitxer .env, ni .rag/ ni .secrets/) amb el missatge "feat: model benchmark", crea l'etiqueta t8 i fes push de la branca main i de les etiquetes.
 ```

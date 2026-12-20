@@ -2,15 +2,20 @@
 
 > Enunciat de la tasca de la sessió 08. La teoria és a [08 - Servidors d'inferència](../teoria/08%20-%20Servidors%20d%27infer%C3%A8ncia.md): els enllaços «veure …» d'aquest enunciat porten a l'apartat corresponent d'aquests apunts.
 
-**Objectiu:** fer amb el model local que has desplegat a l'activitat guiada una feina que no ha de sortir del centre, i decidir amb dades si n'hi ha prou o cal el model del curs.
+**Objectiu:** mesurar amb la mateixa prova els models que tens a l'abast, i decidir amb dades quin convé per a cada feina.
 
-**La feina.** Tens una carpeta amb butlletins de notes en PDF i la llista d'alumnes del grup. Cal una taula que digui de qui és cada PDF i quin és el correu de l'alumne, que és dins del PDF. A la llista hi ha més alumnes que butlletins: l'agent se n'ha d'adonar i dir quins falten.
+**Temps:** 30 min a classe. El pas 4, amb el model local, és opcional: uns 10 min més.
 
-| nom | correu | nom_arxiu_pdf |
-|---|---|---|
-| Cognoms, Nom | el correu que surt al PDF, o `-` | `butlleti-NN.pdf`, o `-` |
+**La feina.** L'agent escriu un banc de proves petit: un programa que fa les mateixes peticions a cada model i n'apunta dues coses.
 
-> **Repositori:** `lliuraments`. Obre-hi OpenCode (`cd lliuraments` i `opencode`).
+| Mesura | Què vol dir |
+|---|---|
+| **Tokens per segon** | La velocitat: quants tokens escriu el model cada segon, comptant l'espera abans de començar (veure [Prefill i decode](../teoria/08%20-%20Servidors%20d'infer%C3%A8ncia.md#5-prefill-i-decode-llegir-i-escriure)) |
+| **Encerts** | Tres preguntes amb una sola resposta bona: un càlcul, un problema i una data |
+
+Els models són els dos del servidor del curs, `active-model` i `deepseek-flash`. Qui tingui en marxa el model local de l'activitat guiada, l'hi afegeix com a tercer.
+
+> **Repositori:** `lliuraments`. Obre-hi OpenCode (`cd lliuraments` i `opencode`), amb el model del curs.
 
 > 📋 Els prompts de la T8 són a [`assets/prompts-08-inferencia.md`](../teoria/assets/prompts-08-inferencia.md), apartat T8.
 
@@ -18,39 +23,51 @@
 
 | Has de tenir | D'on surt |
 |---|---|
-| El projecte `lliuraments` amb l'arnès a `.agents/` i `npm test` en verd | T2 |
-| El model desplegat i el seu proveïdor a la configuració global d'OpenCode (`local-machine` o `ssh-remote`) | Activitat guiada d'aquesta sessió, passos 0 a 6 (veure [Activitat guiada](../teoria/08%20-%20Servidors%20d'infer%C3%A8ncia.md#activitat-guiada--desplegar-un-model)) |
+| L'eina `cli/` amb la teva clau a `cli/settings.env` | T4, pas 6 |
 | Node.js 24.22 o superior | Abans del primer dia |
+| Només per al pas 4, que és opcional: el model local en marxa i el seu proveïdor a la configuració global d'OpenCode (`local-machine` o `ssh-remote`) | Activitat guiada d'aquesta sessió, passos 0 a 6 (veure [Activitat guiada](../teoria/08%20-%20Servidors%20d'infer%C3%A8ncia.md#activitat-guiada--desplegar-un-model)) |
 
-Les dades dels butlletins són inventades. Amb dades reals, aquesta feina s'hauria de fer en local: és el motiu de l'activitat.
+No cal saber programar ni llegir el codi: cada pas és un prompt o una ordre, i després hi ha què has de veure.
 
-## Per què un arnès a mida
+## Què es crea
 
-Un model local sol ser petit: crida bé les eines, però es perd si en té moltes i si la feina té molts passos (veure [Equipament sense gràfica](../teoria/08%20-%20Servidors%20d'infer%C3%A8ncia.md#22-equipament-sense-gràfica)). Per això la tasca porta el seu arnès:
-
-| Peça | Què fa | Per què |
-|---|---|---|
-| `butlletins/tools/pdf-text.mjs` | Treu el text de tots els PDF d'un cop | El model local no llegeix PDF: només text |
-| `.agents/agents/butlletins.md` | Un agent que només pot llegir, executar aquest script i escriure `docs/butlletins.md` | Menys eines i menys passos: un màxim de vuit |
-| `butlletins/tools/check.mjs` | Comprova la taula contra el text de cada PDF | Que l'agent digui que ha acabat no vol dir que estigui bé |
+| Peça | Què és |
+|---|---|
+| `bench/bench.mjs` | El banc de proves. Llegeix la clau de `cli/settings.env`: no se'n copia cap enlloc més |
+| `bench/results.json` | Els resultats de l'última prova |
+| `bench/local.env` | Només al pas 4: l'adreça del teu model local. El git l'ignora |
+| `docs/models.md` | La taula i la teva conclusió. És el lliurable |
 
 ## Passos
 
-1. **Comprova que el model local respon** (prompt T8.1). És el de l'activitat guiada: el seu proveïdor ja és a la configuració global d'OpenCode, i a l'`opencode.json` del projecte no cal afegir-hi res. Si el servidor està aturat, el mateix prompt diu com tornar-lo a engegar.
-2. **Porta el material al projecte** (prompt T8.2): la carpeta `butlletins/` amb els PDF, `alumnes.txt` i `tools/`, i l'agent a `.agents/agents/butlletins.md`. Escriu `/reload`.
-3. **Mira què veurà el model** (prompt T8.3): executa l'script i llegeix el text d'un parell de butlletins. Obre també `.agents/agents/butlletins.md` i mira'n els permisos.
-4. **Fes la taula amb el model local** (prompt T8.4): sessió nova, el model del teu proveïdor, agent `butlletins` (MAJ + TAB, a l'OpenCode de terminal). Apunta el temps.
-5. **Comprova-la** (prompt T8.5). El comprovador ha de dir `OK: 15 students, 12 PDF files, 3 students without PDF.` Si troba problemes, els llista: apunta'ls i **no els corregeixis a mà**.
-6. **Repeteix els passos 4 i 5 amb el model del curs** (`ieti-agents/active-model`), en una sessió nova i amb el mateix agent. La taula nova substitueix l'anterior.
-7. **Torna a l'agent `build`** amb MAJ + TAB (o obre una sessió nova amb `/new`): l'agent `butlletins` no pot editar cap altre arxiu ni fer `git`. Escriu `docs/models.md` (prompt T8.6) amb la comparació i una conclusió de tres línies: per a quina mena de feina n'hi ha prou amb el model local, per a quina cal el del curs, i per què.
-8. **Commit, etiqueta `t8` i push** (prompt T8.7).
+1. **L'agent escriu el banc de proves** (prompt T8.1). És un programa a part, com l'eina de la T4: no toca la web ni els tests.
+2. **Passa la prova** (ordre T8.2). Triga menys d'un minut. Veuràs una línia per petició i, al final, una taula amb els dos models.
+3. **Mira els números abans de continuar.** Quin model és més ràpid? Han encertat les tres preguntes tots dos?
+4. **Opcional · Afegeix-hi el teu model local** (prompt T8.3) i torna a passar la prova (ordre T8.2). Ara la taula té tres files.
+5. **L'agent escriu `docs/models.md`** (prompt T8.4) amb la taula. **La conclusió l'escrius tu**, en tres línies: per a quina feina triaries cada model, i per què.
+6. **Commit, etiqueta `t8` i push** (prompt T8.5).
+
+## Com llegir els resultats
+
+- **Els números canvien d'una prova a l'altra.** El servidor del curs el fa servir tota la classe alhora: si hi ha molta gent, cadascú va més a poc a poc (veure [Batching](../teoria/08%20-%20Servidors%20d'infer%C3%A8ncia.md#18-batching-compartir-lectures-de-pesos)). Per això cada model es mesura tres vegades i es pren el valor del mig.
+- **Un model que raona sembla més lent del que és.** Abans de respondre pensa, i aquest temps també compta.
+- **El model local pot sortir tan ràpid com el del curs.** És petit i només et serveix a tu; el del curs serveix tota la classe alhora.
+- **Tres preguntes són poques.** Diuen si un model respon bé coses senzilles, no si sap programar. Un model petit les pot encertar totes i, tot i això, no ser capaç de fer una pàgina que funcioni (veure [Equipament sense gràfica](../teoria/08%20-%20Servidors%20d'infer%C3%A8ncia.md#22-equipament-sense-gràfica)). Tingues-ho present a la conclusió.
+
+## Si alguna cosa falla
+
+| Què veus | Què vol dir | Què fer |
+|---|---|---|
+| `Missing key` | `cli/settings.env` no té la clau | Posa-la-hi tu, a l'editor, com al pas 6 de la T4 |
+| `HTTP 401` a la fila d'un model | La clau no és vàlida | Torna-la a copiar de `~/.config/ieti-agents/agents_server_key` |
+| `server not reachable` a la fila del model local | El servidor local està aturat, o falta el túnel SSH | Engega'l des de `ia-08-inferencia` (prompt T8.3) o obre el túnel del pas 6 |
+| Un model té error i els altres no | La prova continua amb els altres | Torna a passar-la; si es repeteix, apunta l'error a la conclusió |
 
 ## Comprova-ho
 
-- `node butlletins/tools/check.mjs docs/butlletins.md` acaba amb `OK`.
-- `docs/butlletins.md` té 15 files i la línia `Sense PDF (3): …` amb tres noms.
-- El butlletí que no té correu surt amb `-`, i en cap fila hi ha el correu del tutor.
+- `node bench/bench.mjs` acaba amb una taula de dues files, o de tres si has fet el pas 4.
+- `docs/models.md` té la mateixa taula que has vist al terminal, i la conclusió és teva.
+- `git check-ignore -v cli/settings.env` mostra la regla `*.env`. Si has fet el pas 4, `git check-ignore -v bench/local.env` també.
 - `npm test` continua en verd: aquesta tasca no toca el codi del projecte.
-- `docs/models.md` té una fila per model, amb el que ha dit el comprovador a cada prova, i la conclusió és teva.
 
-**Lliurable:** enllaç a l'etiqueta `t8` de `lliuraments` (commit, etiqueta i push, veure [Git sense comandes](../teoria/01%20-%20Agents%20IA%20i%20OpenCode.md#17-git-sense-comandes)), amb `butlletins/`, `.agents/agents/butlletins.md`, `docs/butlletins.md` i `docs/models.md`.
+**Lliurable:** enllaç a l'etiqueta `t8` de `lliuraments` (commit, etiqueta i push, veure [Git sense comandes](../teoria/01%20-%20Agents%20IA%20i%20OpenCode.md#17-git-sense-comandes)), amb `bench/bench.mjs`, `bench/results.json` i `docs/models.md`.

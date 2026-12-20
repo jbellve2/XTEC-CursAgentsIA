@@ -8,7 +8,7 @@
 
 **Temps:** 1 h 55 min a classe, en dos blocs. Primer bloc (passos 1–7, uns 80 min): l'arnès, amb la validació i la documentació. Segon bloc (passos 8–10, uns 35 min): les tasques, una execució i el lliurament.
 
-Aquest arnès és el del projecte del curs: **les tasques següents el faran créixer** (la T3, la T5 i la T8 el fan servir), de manera que ha de quedar complet.
+Aquest arnès és el del projecte del curs: **les tasques següents el faran créixer** (la T3 i la T5 el fan servir), de manera que ha de quedar complet.
 
 > **L'aplicació queda a mitges, i és expressament.** En aquesta tasca es munta l'arnès i es comprova que funciona fent **una sola tasca**, la T01. En acabar, l'aplicació s'engega i mostra la taula d'alumnes i pràctiques, però encara no es pot editar: la T02 i la T03, que surten del teu pla, queden pendents a `PLAN.md`. No és feina que t'hagis deixat: a la sessió 03 veurem els **bucles agèntics**, i a la T3 serà l'agent qui acabi l'aplicació tot sol, tasca a tasca, mentre tu el supervises.
 
