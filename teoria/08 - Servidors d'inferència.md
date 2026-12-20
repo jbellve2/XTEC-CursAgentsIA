@@ -295,6 +295,18 @@ Exemple amb Qwen4-35B-A3B:
 |---|---|---|---|---|
 | Mida dels fitxers | 113 GB | 60 GB | 35 GB | 23 GB |
 
+### Qui quantitza bé?
+
+Dos noms que surten sovint quan es busca un model quantitzat a Hugging Face:
+
+| Qui | Què és | Què publica |
+|---|---|---|
+| [ISTA-DASLab](https://huggingface.co/ISTA-DASLab) | Laboratori de l'IST Austria | Quantitzacions GSQ + RCO, en GGUF |
+| [Unsloth](https://huggingface.co/unsloth) | Empresa | Quantitzacions dinàmiques (`UD`), sobretot en GGUF |
+
+- **Models molt populars**, perquè quantitzen amb qualitat. Tots dos publiquen versions quantitzades de models d'altres autors.
+- **Unsloth, a més, ofereix eines per fer fine-tuning**, és a dir, per acabar d'entrenar un model amb dades pròpies.
+
 ## 15. Formats de fitxer
 
 La quantització diu amb quants bits es guarden els pesos. El **format** diu com és el fitxer i, per tant, quin servidor el pot obrir. Són dues coses diferents.
@@ -324,6 +336,27 @@ La quantització diu amb quants bits es guarden els pesos. El **format** diu com
 | `K` | Família del mètode de llama.cpp; una altra és IQ, per a pocs bits |
 | `M` | Mida dins de la família: S, M, L o XL |
 | `gguf` | Format: llama.cpp, Ollama, LM Studio i Strata |
+
+### Bucles: repetir capes
+
+Una altra etiqueta que surt als noms: `Looped` o `Loop`.
+
+Un model és una pila de capes, i el text les travessa una darrere l'altra. Un model **amb bucle** fa passar el text dues vegades per unes quantes capes del mig.
+
+```text
+capes 0–7 (un cop)  →  capes 8–11 (dues vegades)  →  capes 12–23 (un cop)
+```
+
+Exemple: el LFM3-1.7B té 24 capes; la variant `LFM3-1.7B-Looped` repeteix les capes 8 a 11 i fa 28 passos.
+
+- **Per què es fa:** dona al model més passos de càlcul sense entrenar un model més gran. No cal entrenament ni dades.
+- **En què millora, segons els autors:** preguntes de raonament tipus test (entre 4 i 8 punts més en preguntes de ciència).
+- **Què costa:** va un 10 % més lent i el fitxer creix un 14 %, perquè les capes repetides s'hi guarden dues vegades.
+- **No és segur que millori:** a les nostres proves de programació, cap variant amb bucle ha superat el model original.
+
+És el contrari de quantitzar: quantitzar treu bits per guanyar memòria; el bucle afegeix passos per guanyar qualitat, i ho paga en velocitat.
+
+> Són experiments de la comunitat, no versions del fabricant. Una etiqueta nova al nom no garanteix res: cal provar el model amb la feina que ha de fer.
 
 ---
 
@@ -451,7 +484,7 @@ Amb eines, però sense programació.
 | RAM (8 GB) | 2,6 GB de model i servidor, 5 GB de sistema i escriptori, 0,4 GB lliures: hi va just |
 | SSD | 1,1 GB, el fitxer del model |
 
-- **Mesurat amb quatre nuclis del DGX Spark,** sense fer servir la seva gràfica: uns 53 tok/s. En un portàtil la velocitat serà una altra.
+- **Velocitat mesurada:** uns 40 tok/s amb la CPU d'un PC de sobretaula (i5-12400F), dins de Docker, i uns 63 en un Mac amb M2, que fa servir la gràfica integrada. Amb quatre nuclis del DGX Spark, 53. En un portàtil antic serà menys.
 - **El context no és el problema:** el model accepta 262k tokens. La part fixa d'OpenCode són uns 4.700.
 - **Hi ha marge de memòria:** passar de 8k a 32k de context només hi afegeix 0,3 GB, i el sistema pot ocupar menys de 5 GB amb poques aplicacions obertes. El que limita el context és el temps que triga la CPU a llegir-lo.
 - **Crida bé les eines:** 20 de 20, i 15 de 16 en seguir un format.
@@ -576,7 +609,7 @@ Només la primera barra és mesurada; les altres dues són orientatives.
 
 # Part 5 · Desplegar conversant
 
-En lloc d'aprendre els paràmetres de cada motor, que canvien cada pocs dies, demanem a l'agent que inspeccioni la màquina, proposi una configuració i la desplegui. Nosaltres decidim què necessitem i revisem el que fa.
+En lloc d'aprendre els paràmetres de cada motor, que canvien cada pocs dies, demanem a l'agent que inspeccioni la màquina, comprovi que la configuració que volem hi cap i la desplegui. Nosaltres decidim què necessitem i revisem el que fa.
 
 ## Recordatori: serveis remots
 
@@ -633,19 +666,31 @@ Es fa a classe amb el docent, en un repositori nou, `ia-08-inferencia`. Els prom
 | 0 | Repositori nou a GitHub, clonat, amb OpenCode obert | El repositori buit |
 | 1 | El `.gitignore` | `.gitignore` i el primer commit |
 | 2 | Dir a l'agent en quina màquina treballarem: el teu ordinador o un servidor per SSH | `MACHINE.md` |
-| 3 | L'agent inspecciona la màquina i proposa motor, model, quantització i context | L'inventari i la proposta a `MACHINE.md`, amb el compte de memòria |
-| 4 | Docker i les condicions (al Mac se salta) | `AGENTS.md` amb les regles de Docker |
+| 3 | L'agent inspecciona la màquina. Després li dius què hi vols desplegar, amb el prompt del teu cas, i ell comprova que hi cap | L'inventari i la proposta a `MACHINE.md`, amb el compte de memòria |
+| 4 | Docker i les condicions (al Mac, les condicions sense Docker) | `AGENTS.md` amb les regles, i la memòria que veuen els contenidors |
 | 5 | L'agent prepara la configuració i, amb el teu sí, l'engega i fa una petició de prova | `compose.yml` (o un script d'arrencada, al Mac), el servidor en marxa i els tokens per segon a `MACHINE.md` |
-| 6 | Connectar OpenCode amb el servidor | Un proveïdor a la configuració global, amb el nom de la màquina |
+| 6 | Connectar OpenCode amb el servidor | Un proveïdor a la configuració global: `local-machine` o `ssh-remote` |
 
 - **`MACHINE.md`** diu on s'executa el model, què té la màquina i què s'hi ha desplegat. Els prompts següents parlen sempre de «la màquina de `MACHINE.md`».
-- **La proposta** surt dels criteris de la part «Equipament», que van resumits dins del prompt del pas 3. Ha de cabre a la memòria lliure, no a la total. Si no et convenç, demana a l'agent que la canviï abans de desplegar.
+- **La proposta** no la tria l'agent: la tries tu, segons la màquina, amb un dels tres prompts del pas 3. L'agent en busca les mides reals i fa el compte de memòria. Ha de cabre a la memòria disponible, no a la total; si no hi cap, ho diu i s'atura.
+- **Memòria disponible, no memòria lliure.** El sistema fa servir la memòria que sobra per guardar fitxers llegits fa poc, i la torna quan un programa la demana. Per això la «lliure» sempre és poca, sobretot al Mac, i enganya. La que compta és la disponible: la que el sistema pot donar ara a un programa nou.
+
+| La teva màquina | Què s'hi desplega |
+|---|---|
+| Sense gràfica, o amb menys de 16 GB de VRAM | LFM3-1.7B en 4 bits, amb llama.cpp, només amb la CPU (al Mac, amb la gràfica integrada) |
+| Una gràfica de 16 GB de VRAM o més | Qwen4-35B, repartit entre la gràfica i la RAM, amb Strata |
+| Memòria unificada de 64 GB o més | Qwen4-35B en 4 bits, sencer a la memòria |
+
+- **Per què un model petit per a gairebé tothom.** Sense una gràfica gran, cap model que programi bé va prou ràpid. El LFM3 ocupa 1,1 GB, funciona a qualsevol ordinador i serveix per aprendre a desplegar i per a feines acotades, com classificar o extreure dades. Els resums de textos curts li surten, però cal revisar-los.
+- **Per què el límit és a 16 GB de VRAM.** Strata també fa anar el Qwen4-35B amb gràfiques de 8 o 12 GB, com hem vist als equipaments, però amb poc marge, i en aquesta activitat no ho hem provat. A classe fem el camí segur. Amb una gràfica de 12 GB pots provar el prompt B després; si l'agent diu que no hi cap, torna a l'A.
 - **Les condicions de Docker** queden a `AGENTS.md`: versió de la imatge fixada, port només a `127.0.0.1`, pesos en un volum, cap clau als fitxers, i demanar permís abans d'aturar, baixar o esborrar.
+- **Docker pot veure menys memòria que la màquina.** Amb Docker Desktop, com a Windows, els contenidors corren dins d'una màquina virtual que només té una part de la RAM. L'agent ho mira amb `docker info`; si la proposta no hi cap, o li dones més memòria a Docker o tornes al pas 3 amb el prompt del model petit.
 - **La configuració s'ensenya abans d'engegar-la.** L'agent l'escriu, l'explica i espera el sí abans de baixar o engegar res. Després fa una petició de prova i anota els tokens per segon a `MACHINE.md`.
 - **Si el port és ocupat o hi ha un altre servidor de models, l'agent no l'atura:** t'ho diu i espera.
-- **El proveïdor** va a la configuració global d'OpenCode (`~/.config/opencode/`), no a l'`opencode.json` del projecte: així el model es pot triar des de qualsevol projecte. El nom diu en quina màquina funciona, per exemple `portatil-16gb` o `servidor-spark-128gb`. Després s'escriu `/reload` i es tria a `/models`. Amb un servidor remot cal deixar obert un túnel SSH.
+- **La clau d'API del servidor.** Com que només escolta a `127.0.0.1`, el servidor no en demana si el motor ho permet. Hi ha motors que n'exigeixen una, com Strata: llavors la genera el motor mateix, l'agent no l'escriu mai al repositori ni la mostra, i al pas 6 la posa només a la configuració global d'OpenCode.
+- **El proveïdor** va a la configuració global d'OpenCode (`~/.config/opencode/`), no a l'`opencode.json` del projecte: així el model es pot triar des de qualsevol projecte. Es diu sempre igual, perquè sigui fàcil de trobar: `local-machine` si el model és al teu ordinador i `ssh-remote` si és en un servidor. El model hi surt amb el seu nom real. Si repeteixes el procés, el proveïdor se substitueix. Després s'escriu `/reload` i es tria a `/models`. El servidor escolta sempre al port 8000, a tots els desplegaments. Amb un servidor remot cal deixar obert un túnel SSH cap a aquest port (`ssh -N -L 8000:127.0.0.1:8000 usuari@IP -p 2225`). L'agent mira si ja n'hi ha un d'obert i el fa servir; si no, tria el port 8000 del teu ordinador, o un altre si està ocupat, i et dona l'ordre; si OpenCode diu `ECONNREFUSED`, és que falta el túnel o el servidor està aturat. La tasca T8 fa servir aquest proveïdor.
 
-> **Mac: sense contenidors.** Al Mac, Docker no pot fer servir la GPU. El motor s'hi instal·la directament al sistema, i el pas 4 se salta.
+> **Mac: sense contenidors.** Al Mac, Docker no pot fer servir la GPU. El motor s'hi instal·la directament al sistema, encara que hi hagi Docker. El pas 4 hi té un prompt propi: les mateixes condicions, amb un script `start.sh` que engega el servidor i un `stop.sh` que l'atura, en lloc del `compose.yml`.
 
 ## Ampliació · El laboratori de models
 
@@ -730,12 +775,12 @@ Es pot entrar com a usuari (amb correu electrònic) o com a `admin`. La contrase
 
 ## Tasca de la sessió · Projecte «Lliuraments» (T8)
 
-L'enunciat de la T8 és a [enunciats/08 - Tasca T8.md](../enunciats/08%20-%20Tasca%20T8.md).
+L'enunciat de la T8 és a [enunciats/08 - Tasca T8.md](../enunciats/08%20-%20Tasca%20T8.md). La tasca fa servir el model desplegat a l'[activitat guiada](#activitat-guiada--desplegar-un-model): cal haver-ne acabat el pas 6.
 
 ## Resum
 
 - **Memòria:** pesos + una KV cache per usuari + el servidor. El context i la concurrència la fan créixer.
 - **Model:** Artificial Analysis per comparar, Hugging Face per trobar-lo i la mida dels fitxers per saber si hi cap.
 - **Servidor:** vLLM per a molta gent; TensorFold en un Mac o un DGX Spark; Strata per a models grans en un PC gaming.
-- **Docker:** un fitxer per configuració, una prova fixa i un historial.
-- **`opencode.json`** apunta al servidor; davant dels servidors, sempre un proxy HTTPS.
+- **Desplegar:** conversant amb l'agent, i llegint la configuració abans d'engegar-la. Per comparar configuracions, una prova fixa i un historial.
+- **OpenCode:** un proveïdor per servidor; quan el servidor és per a un grup, sempre un proxy HTTPS davant.

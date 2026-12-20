@@ -12,7 +12,7 @@ Prompts de [08 - Servidors d'inferència](../08%20-%20Servidors%20d'inferència.
 
 ## Activitat guiada · Repositori `ia-08-inferencia`
 
-Es fa amb el docent: ell ho projecta i cada alumne ho fa alhora al seu ordinador. En acabar, tindràs un model desplegat a la teva màquina o en un servidor, triat segons el que la màquina pot moure, i OpenCode connectat amb ell.
+Es fa amb el docent: ell ho projecta i cada alumne ho fa alhora al seu ordinador. En acabar, tindràs un model desplegat a la teva màquina o en un servidor, el que correspon al que la màquina pot moure, i OpenCode connectat amb ell. La tasca T8 fa servir aquest model.
 
 Els prompts valen per a macOS, Linux i Windows: l'agent tria les ordres del teu sistema. On alguna cosa canvia segons el sistema, el prompt ho diu.
 
@@ -69,56 +69,103 @@ Si no funciona, digue'm l'error i atura't. Si funciona, crea MACHINE.md amb exac
 
 **Comprova-ho:** `MACHINE.md` diu on s'executarà el model i, si és un servidor, l'ordre de connexió sense cap contrasenya.
 
-### Pas 3 · Què pot moure la màquina
+### Pas 3 · L'inventari i la proposta
 
-L'agent mira què té la màquina i proposa motor, model, quantització i context. Els criteris són els de la part «Equipament», resumits dins del prompt.
+Primer l'agent mira què té la màquina. Després li dius què hi vols desplegar, amb el prompt del teu cas, i ell comprova que hi cap.
 
-> **Mac: sense contenidors.** Al Mac, Docker no pot fer servir la GPU. El motor s'hi instal·la directament al sistema, i el pas 4 se salta.
+> **Mac: sense contenidors.** Al Mac, Docker no pot fer servir la GPU. El motor s'hi instal·la directament al sistema, i el pas 4 té un prompt propi.
+
+**L'inventari**, igual per a tothom:
 
 ```text
-Inspecciona la màquina de MACHINE.md, amb les ordres del seu sistema operatiu (macOS, Linux o Windows). Només ordres de lectura: no instal·lis, no baixis ni engeguis res. Compte: algunes ordres engeguen el servei que consulten (per exemple, ollama list engega Ollama). Mira primer amb la llista de processos si el servei ja corre; si no corre, no les facis servir.
+Inspecciona la màquina de MACHINE.md, amb les ordres del seu sistema operatiu (macOS, Linux o Windows). Només ordres de lectura: no instal·lis, no baixis ni engeguis res. Compte: hi ha ordres de consulta que engeguen el servei que consulten, i llavors ocupa memòria. Abans de preguntar res a un motor que ja és instal·lat, mira a la llista de processos si corre; si no corre, no li preguntis res.
 
-1. Esbrina: sistema operatiu i arquitectura; CPU i nuclis; RAM total i lliure ara; GPU, VRAM i driver, o si és memòria unificada; espai lliure al disc; si hi ha Docker i Docker Compose; i quins motors d'inferència hi ha ja instal·lats o engegats, i en quins ports.
+Esbrina: sistema operatiu i arquitectura; CPU i nuclis; RAM total i disponible ara, que és la que el sistema pot donar a un programa nou (a Linux, la columna available de free; a macOS, el percentatge lliure que dona l'ordre memory_pressure, aplicat a la RAM total; a Windows, la memòria disponible); GPU, VRAM i driver, o si és memòria unificada; espai lliure al disc; si hi ha Docker i Docker Compose; i quins motors d'inferència hi ha ja instal·lats o engegats, i en quins ports.
 
-2. Proposa un motor, un model, la quantització i el context, amb aquests criteris:
-- Memòria necessària = pesos del model + KV cache (creix amb el context i amb els usuaris alhora) + marge. Ha de cabre a la memòria lliure ara, no a la total.
-- Sense GPU: llama.cpp amb un model petit, d'1 a 4 mil milions de paràmetres. Serveix per fer servir eines i extreure dades, no per programar.
-- Amb memòria unificada (Mac amb Apple Silicon, DGX Spark): el model pot ocupar bona part de la memòria, deixant-ne per al sistema.
-- Mac: sense contenidors, perquè allà Docker no pot fer servir la GPU. El motor s'instal·la directament al sistema. A la resta de màquines, amb Docker.
-- Context de 32k si hi cap; menys només si no hi cap.
-- Si ja hi ha un servidor de models engegat, no el toquis: la memòria que ocupa no està disponible, i el seu port tampoc.
+Afegeix a MACHINE.md, en anglès, un apartat "## Inventory" amb el que has trobat. Després digue'm en tres línies, en català: quanta RAM hi ha disponible, quina gràfica hi ha i amb quanta VRAM, i quant espai lliure queda al disc. No proposis res encara.
+```
 
-Models preferits, els de la teoria. Compte amb la RAM: una màquina «de 16 GB» en mostra uns 15 GiB; compta-la com de 16. Si la màquina s'assembla a un d'aquests casos, proposa aquest model; si queda entremig, el del cas de sobre; si no s'assembla a cap, tria tu i digues per què:
-- Sense GPU, 8 GB de RAM o més: LFM3-1.7B (Liquid AI), 4 bits, context 32k, amb llama.cpp.
-- GPU de 8 GB o més i menys de 16 GB de RAM: Qwen3.5-4B, 4 bits, sencer a la VRAM, amb llama.cpp. Amb 12 GB de RAM, Qwen3.5-9B.
-- GPU de 8 GB o més i 16 GB de RAM o més: Qwen4-35B-A3B repartit entre VRAM i RAM. Amb menys de 24 GB de VRAM, 3 bits; amb 24 GB o més, 4 bits.
-- Memòria unificada de 64 GB o més: Qwen4-35B-A3B, 4 bits, sencer a la memòria.
-- Mac amb menys memòria: compta la memòria unificada com si fos la VRAM i tria entre els dos primers casos.
+**Comprova-ho:** `MACHINE.md` té l'apartat `## Inventory` i no s'ha instal·lat ni engegat res.
 
-El motor, segons la màquina, com a la teoria:
-- PC amb GPU dedicada, NVIDIA o AMD: Strata per al model repartit entre VRAM i RAM (imatge ghcr.io/niko1221/strata, que es configura amb variables d'entorn). Comprova a la seva documentació que té imatge per a aquesta gràfica; amb algunes AMD el suport és experimental, i llavors llama.cpp amb ROCm o Vulkan.
-- PC amb un model petit que cap sencer a la VRAM, o sense GPU: llama.cpp.
-- DGX Spark: TensorFold.
-- Strix Halo: Halogen.
-- Mac amb Apple Silicon i 64 GB de memòria o més: TensorFold.
-- Mac amb menys memòria: llama.cpp o Ollama.
-Aquests models i els motors Strata, TensorFold i Halogen són recents i potser no els coneixes: busca'ls a la web (Hugging Face i la documentació actual del motor) abans de proposar res, i comprova la mida real dels pesos.
+**La proposta.** Amb el que t'ha dit l'agent, tria **un** dels tres prompts:
 
-3. Afegeix a MACHINE.md, en anglès, un apartat "## Inventory" amb el que has trobat i un apartat "## Proposal" amb: engine and version, model, quantization, context, users at once, port, with Docker or directly on the system, i el compte de memòria.
+| La teva màquina | Prompt |
+|---|---|
+| Sense gràfica, o amb una gràfica de menys de 16 GB de VRAM | A |
+| Una gràfica de 16 GB de VRAM o més | B |
+| Memòria unificada de 64 GB o més (DGX Spark, Strix Halo, Mac) | C |
+
+Un Mac amb menys de 64 GB de memòria fa servir el prompt A.
+
+**A · Sense gràfica, o amb menys de 16 GB de VRAM.** Un model petit, que funciona a tots els ordinadors. Crida eines, extreu dades i resumeix; no serveix per programar.
+
+```text
+Vull desplegar a la màquina de MACHINE.md aquesta configuració:
+- Model: LFM3-1.7B, de Liquid AI, en format GGUF (repositori LiquidAI/LFM3-1.7B-GGUF de Hugging Face), quantització Q4_K_M.
+- Motor: llama.cpp. A Linux i Windows, amb la seva imatge oficial de Docker per a CPU, i només amb la CPU encara que hi hagi una gràfica. Al Mac, llama.cpp instal·lat directament al sistema i no amb Docker, encara que n'hi hagi; allà fa servir la GPU integrada (Metal), que és com funciona per defecte.
+- Context de 32k, un sol usuari, raonament desactivat de debò: el model no ha de pensar abans de respondre, no n'hi ha prou amb amagar el raonament.
+- Port: 8000, el mateix a la màquina i dins del contenidor. Si ja està ocupat, no aturis res: digue-m'ho i atura't.
+- Paràmetres de generació, els que recomana el fabricant: temperature 0.1, top_k 50, repeat penalty 1.1.
+
+Abans de proposar res, busca a la web (Hugging Face i la documentació actual del motor) la mida real dels fitxers i la versió actual del motor: són recents i potser no els coneixes. No baixis res.
+
+Fes el compte de memòria: pesos del model + KV cache (creix amb el context) + marge. Ha de cabre a la memòria disponible ara de l'apartat Inventory, no a la total. Si ja hi ha un servidor de models engegat, no el toquis: la memòria que ocupa no està disponible, i el seu port tampoc.
+
+Si hi cap, afegeix a MACHINE.md, en anglès, un apartat "## Proposal" amb: engine and version, model, quantization, context, users at once (1), port, with Docker or directly on the system, sampling parameters i el compte de memòria. Si no hi cap, o no hi ha prou espai al disc, no escriguis la proposta: digue'm què falta i atura't.
 
 Explica'm la proposta en català i espera: no instal·lis res.
 ```
 
-**Comprova-ho:** el compte de memòria de `## Proposal` cap a la memòria lliure de `## Inventory`, i no s'ha instal·lat ni engegat res. Si la proposta no et convenç, digues-ho a l'agent i que la canviï abans de continuar.
+**B · Una gràfica de 16 GB de VRAM o més.** Un model gran, repartit entre la gràfica i la RAM. Amb aquest sí que es pot programar.
+
+```text
+Vull desplegar a la màquina de MACHINE.md aquesta configuració:
+- Model: Qwen4-35B-A3B, repartit entre la VRAM i la RAM. En 4 bits si el compte de memòria hi cap; si no, en 3 bits.
+- Motor: Strata (imatge ghcr.io/niko1221/strata, que es configura amb variables d'entorn), amb Docker. Comprova a la seva documentació que té imatge per a aquesta gràfica; amb algunes AMD el suport és experimental, i llavors llama.cpp amb ROCm o Vulkan.
+- Context de 75k si hi cap; si no, de 32k. Un sol usuari.
+- Port: 8000, el mateix a la màquina i dins del contenidor. Si ja està ocupat, no aturis res: digue-m'ho i atura't.
+- Paràmetres de generació, els que recomani la fitxa del model.
+
+Abans de proposar res, busca a la web (Hugging Face i la documentació actual del motor) la mida real dels fitxers i la versió actual del motor: són recents i potser no els coneixes. No baixis res.
+
+Fes el compte de memòria: pesos del model + KV cache (creix amb el context) + marge. Ha de cabre a la memòria disponible ara de l'apartat Inventory, no a la total. Si ja hi ha un servidor de models engegat, no el toquis: la memòria que ocupa no està disponible, i el seu port tampoc.
+
+Si hi cap, afegeix a MACHINE.md, en anglès, un apartat "## Proposal" amb: engine and version, model, quantization, context, users at once (1), port, with Docker or directly on the system, sampling parameters i el compte de memòria. Si no hi cap, o no hi ha prou espai al disc, no escriguis la proposta: digue'm què falta i atura't.
+
+Explica'm la proposta en català i espera: no instal·lis res.
+```
+
+**C · Memòria unificada de 64 GB o més.** El mateix model gran, sencer a la memòria.
+
+```text
+Vull desplegar a la màquina de MACHINE.md aquesta configuració:
+- Model: Qwen4-35B-A3B, en 4 bits, sencer a la memòria unificada, deixant-ne per al sistema.
+- Motor, segons la màquina: TensorFold versió 1.4.3 al DGX Spark, Halogen al Strix Halo, TensorFold al Mac amb Apple Silicon. Al Mac, sense Docker: el motor s'instal·la directament al sistema. A la resta, amb Docker.
+- Context de 75k si hi cap; si no, de 32k. Un sol usuari.
+- Port: 8000, el mateix a la màquina i dins del contenidor. Si ja està ocupat, no aturis res: digue-m'ho i atura't.
+- Paràmetres de generació, els que recomani la fitxa del model.
+
+Abans de proposar res, busca a la web (Hugging Face i la documentació actual del motor) la mida real dels fitxers i la versió actual del motor: són recents i potser no els coneixes. No baixis res.
+
+Fes el compte de memòria: pesos del model + KV cache (creix amb el context) + marge. Ha de cabre a la memòria disponible ara de l'apartat Inventory, no a la total. Si ja hi ha un servidor de models engegat, no el toquis: la memòria que ocupa no està disponible, i el seu port tampoc.
+
+Si hi cap, afegeix a MACHINE.md, en anglès, un apartat "## Proposal" amb: engine and version, model, quantization, context, users at once (1), port, with Docker or directly on the system, sampling parameters i el compte de memòria. Si no hi cap, o no hi ha prou espai al disc, no escriguis la proposta: digue'm què falta i atura't.
+
+Explica'm la proposta en català i espera: no instal·lis res.
+```
+
+**Comprova-ho:** `MACHINE.md` té l'apartat `## Proposal`, el seu compte de memòria cap a la memòria disponible de `## Inventory`, i no s'ha instal·lat ni engegat res. Si l'agent diu que no hi cap, fes servir el prompt A.
 
 ### Pas 4 · Docker i les condicions
 
-> **Mac: salta aquest pas.** El teu motor no va en contenidors.
+Li diem a l'agent com desplegarem i en quines condicions. Les desa a `AGENTS.md`, perquè valguin també en una conversa nova. Hi ha dos prompts: el primer per a Linux i Windows, amb Docker; el segon per al Mac, sense.
 
-Li diem a l'agent que desplegarem amb Docker i en quines condicions. Les desa a `AGENTS.md`, perquè valguin també en una conversa nova.
+**Linux i Windows, amb Docker:**
 
 ```text
-En aquest projecte desplegarem el model amb Docker. Primer comprova, a la màquina de MACHINE.md, que funcionen docker i docker compose i, si hi ha GPU, que Docker la pot donar als contenidors, sense baixar cap imatge. Amb NVIDIA: a Linux, que docker info mostri el runtime nvidia; a Windows, que Docker Desktop faci servir el motor WSL 2. Amb AMD a Linux: que existeixi /dev/dri/renderD128 i que l'usuari sigui dels grups video i render. Si falta alguna cosa, digue'm què falta i atura't: no instal·lis res.
+En aquest projecte desplegarem el model amb Docker. Primer comprova, a la màquina de MACHINE.md, que funcionen docker i docker compose i, si la proposta de MACHINE.md fa servir la GPU, que Docker la pot donar als contenidors, sense baixar cap imatge. Amb NVIDIA: a Linux, que docker info mostri el runtime nvidia; a Windows, que Docker Desktop faci servir el motor WSL 2. Amb AMD a Linux: que existeixi /dev/dri/renderD128 i que l'usuari sigui dels grups video i render. Si falta alguna cosa, digue'm què falta i atura't: no instal·lis res.
+
+Mira també quanta memòria veuen els contenidors, amb docker info. Amb Docker Desktop, com a Windows, Docker treballa dins d'una màquina virtual i en pot veure menys que la RAM de la màquina. Si en veu menys, digue'm quanta, si el compte de memòria de la proposta de MACHINE.md encara hi cap i com es canvia. No ho canviïs tu.
 
 Si tot hi és, crea AGENTS.md amb exactament aquest contingut:
 
@@ -133,8 +180,9 @@ The model runs with Docker on the machine described in `MACHINE.md`. If it is re
 - Use the official image of the engine, with the version pinned. Never `latest`.
 - Publish the port only on 127.0.0.1: `"127.0.0.1:<port>:<port>"`.
 - Model weights go in a named Docker volume, so they are downloaded only once. Never in the repository.
-- `tokens.env` is only for a token that a model download needs, passed with `env_file`. Never write tokens in the compose file. The server itself has no API key: it only listens on 127.0.0.1.
-- Give the container the GPU only if `MACHINE.md` says that the machine has one. NVIDIA: `gpus: all`. AMD: pass `/dev/dri` with `devices` and add the ids of the host groups `video` and `render` with `group_add`.
+- The model must fit in the memory that Docker gives to containers (`docker info`). With Docker Desktop it can be less than the RAM of the machine.
+- `tokens.env` is only for a token that a model download needs, passed with `env_file`. Never write tokens in the compose file. The server has no API key if the engine allows it: it only listens on 127.0.0.1. If the engine requires one, let the engine generate it and keep it inside its volume: never write it in the repository or in `MACHINE.md`, and never show it in the chat.
+- Give the container the GPU only if the proposal in `MACHINE.md` uses it. NVIDIA: `gpus: all`. AMD: pass `/dev/dri` with `devices` and add the ids of the host groups `video` and `render` with `group_add`.
 - `restart: "no"`: the model must not come back after a reboot.
 - Show the compose file and wait for the user to say yes before starting it.
 - Ask before stopping a container, downloading an image or a model, or deleting a volume.
@@ -144,9 +192,38 @@ The model runs with Docker on the machine described in `MACHINE.md`. If it is re
 Fes un commit amb AGENTS.md i MACHINE.md amb el missatge "chore: machine and docker rules" i fes push.
 ```
 
+**Mac, sense Docker:**
+
+```text
+En aquest projecte el motor s'instal·la directament al sistema, sense Docker. Comprova només, sense instal·lar res, si el motor de la proposta de MACHINE.md ja és instal·lat i en quina versió, i digue-m'ho.
+
+Després crea AGENTS.md amb exactament aquest contingut:
+
+# Model deployment
+
+The model runs directly on the machine described in `MACHINE.md`, without Docker.
+
+## Server
+
+- Before writing or changing the start script, read the current documentation of the engine on the web. Do not rely on memory: engines change every week.
+- One start script, `start.sh`, in the root of the repository. It starts the server in the background, writes its output to `server.log` and its process id to `server.pid`. A second script, `stop.sh`, stops that process.
+- Add `server.log` and `server.pid` to `.gitignore`.
+- If the engine is already installed, use it and write its version in `MACHINE.md`. Do not update or reinstall it without asking.
+- The server listens only on 127.0.0.1.
+- Model weights go in the cache folder of the engine. Never in the repository.
+- The server has no API key if the engine allows it. If the engine requires one, let the engine generate it: never write it in the repository or in `MACHINE.md`, and never show it in the chat.
+- The server must not start by itself after a reboot.
+- Show the start script and wait for the user to say yes before running it.
+- Ask before installing anything, downloading a model or stopping a process.
+- Never stop a process that this project did not start.
+- Explanations to the user in Catalan. File contents in English.
+
+Fes un commit amb AGENTS.md i MACHINE.md amb el missatge "chore: machine and server rules" i fes push.
+```
+
 Escriu `/reload` perquè OpenCode carregui les regles.
 
-**Comprova-ho:** `AGENTS.md` té l'apartat `## Docker`, amb dotze regles.
+**Comprova-ho:** `AGENTS.md` té l'apartat `## Docker`, amb tretze regles (al Mac, l'apartat `## Server`, amb dotze). Si l'agent t'ha dit que Docker veu menys memòria que la màquina, decideix ara: o li'n dones més, o tornes al pas 3 amb el prompt A.
 
 ### Pas 5 · Desplegar la proposta
 
@@ -155,7 +232,7 @@ Primer, la configuració, sense engegar res:
 ```text
 Prepara la configuració de la proposta de MACHINE.md.
 1. Consulta a la web la documentació actual del motor.
-2. Escriu el fitxer de configuració a l'arrel del projecte: compose.yml si va amb Docker, o un script d'arrencada si el motor s'instal·la directament al sistema (start.sh a macOS i Linux, start.ps1 a Windows). Versió del motor fixada, mai latest. El servidor ha d'escoltar només a 127.0.0.1 i no ha de demanar clau d'API.
+2. Escriu el fitxer de configuració a l'arrel del projecte: compose.yml si va amb Docker, o un script d'arrencada si el motor s'instal·la directament al sistema (start.sh a macOS i Linux, start.ps1 a Windows). Versió del motor fixada, mai latest. El servidor ha d'escoltar només a 127.0.0.1 i, si el motor ho permet, no ha de demanar clau d'API. Si el motor n'exigeix una, deixa que la generi ell: no n'escriguis cap al fitxer, i digue-m'ho.
 3. Ensenya-me'l i explica-me'l en català, una frase per cada línia del fitxer.
 No baixis ni engeguis res: espera que et digui que sí.
 ```
@@ -164,9 +241,9 @@ Llegeix el fitxer que t'ensenya. Quan l'entenguis i hi estiguis d'acord:
 
 ```text
 Sí, endavant. Baixa el que calgui, engega el servidor i espera que respongui. Si el port ja està ocupat o hi ha un altre servidor de models engegat, no l'aturis: digue-m'ho i espera.
-Quan respongui, fes-li una petició de prova a /v1/chat/completions (amb curl o amb node, el que hi hagi en aquest sistema) amb el missatge "Write three sentences about the sea." i ensenya'm la resposta i els tokens per segon.
-Si la màquina té GPU, comprova que el model hi és de debò: mira la VRAM ocupada i el registre del servidor. Si corre a la CPU, no ho donis per bo: digue'm per què (per exemple, un driver massa antic per a la imatge) i què proposes.
-Després afegeix a MACHINE.md, en anglès, un apartat "## Deployed" amb la data, el motor i la versió, el nom exacte del model que retorna /v1/models, el port i els tokens per segon de la prova.
+Quan respongui, fes-li una petició de prova a /v1/chat/completions (amb curl o amb node, el que hi hagi en aquest sistema) amb el missatge "Write three sentences about the sea." i ensenya'm la resposta i els tokens per segon. Si la proposta demana el raonament desactivat i la resposta en porta (un bloc <think> o un camp reasoning_content), corregeix la configuració, ensenya'm el canvi i torna a provar. Si el servidor demana clau d'API, llegeix-la d'on la desa el servidor i fes-la servir a la petició sense ensenyar-me-la ni escriure-la en cap fitxer.
+Si la proposta fa servir la GPU, comprova que el model hi és de debò amb una sola mirada a la VRAM ocupada i al registre del servidor, sense fer més peticions. En una màquina de memòria unificada, com un Mac, no hi ha VRAM per mirar: allà no ho comprovis, n'hi ha prou amb els tokens per segon. Si corre a la CPU, no ho donis per bo: digue'm per què (per exemple, un driver massa antic per a la imatge) i què proposes.
+Després afegeix a MACHINE.md, en anglès, un apartat "## Deployed" amb la data, el motor i la versió, el nom exacte del model que retorna /v1/models, el port, si el servidor demana clau d'API (yes o no, mai la clau) i els tokens per segon de la prova.
 Fes un commit amb el missatge "feat: model deployed" i fes push.
 ```
 
@@ -174,20 +251,29 @@ Fes un commit amb el missatge "feat: model deployed" i fes push.
 
 ### Pas 6 · Connectar OpenCode
 
-El proveïdor va a la configuració **global** d'OpenCode, no a l'`opencode.json` del projecte: així el model es pot fer servir des de qualsevol projecte. El nom del proveïdor diu en quina màquina funciona el model.
+El proveïdor va a la configuració **global** d'OpenCode, no a l'`opencode.json` del projecte: així el model es pot fer servir des de qualsevol projecte. El proveïdor es diu sempre igual: `local-machine` si el model és al teu ordinador, `ssh-remote` si és en un servidor. El model conserva el nom real, el que has desplegat.
 
 ```text
 Connecta OpenCode amb el servidor que acabem de desplegar (apartat Deployed de MACHINE.md). Ha de ser a la configuració GLOBAL d'OpenCode, no a l'opencode.json d'aquest projecte.
 
 - L'arxiu global és a la carpeta .config/opencode de la meva carpeta d'usuari (~/.config/opencode/ a macOS i Linux; $HOME\.config\opencode\ a Windows) i es diu opencode.json o opencode.jsonc. Edita el que ja existeix; no en creïs cap altre. Abans, fes-ne una còpia al costat amb el sufix .bak-lab.
 - Afegeix-hi un proveïdor compatible amb OpenAI, amb el mateix format que el proveïdor ieti-agents que ja hi ha. Posa les capacitats a capabilities (tools, input i output).
-- El nom del proveïdor ha de dir en quina màquina funciona el model: el tipus de màquina i la memòria, segons MACHINE.md, en minúscules i amb guions. Per exemple portatil-16gb, sobretaula-rtx4060-16gb o servidor-spark-128gb.
-- baseURL: http://127.0.0.1:<port>/v1, amb el port de MACHINE.md. El model, amb el nom exacte que retorna el servidor a /v1/models. limit.context i limit.output, segons la configuració desplegada. Només text d'entrada i de sortida, amb tools. No necessita clau.
-- Si la màquina és remota, el servidor només escolta al 127.0.0.1 d'allà: dona'm l'ordre del túnel SSH que he de deixar oberta en un altre terminal, i fes servir el port local del túnel al baseURL.
+- L'identificador del proveïdor és fix: local-machine si MACHINE.md diu que el model corre en aquest ordinador, ssh-remote si és un servidor remot. El nom visible (name) és "Local Machine" o "SSH Remote". Si ja hi ha un proveïdor amb aquest identificador, substitueix-lo sencer: n'hi ha d'haver un de sol.
+- baseURL: http://127.0.0.1:<port>/v1, amb el port de MACHINE.md. El model, amb el nom exacte que retorna el servidor a /v1/models. limit.context i limit.output, segons la configuració desplegada. Només text d'entrada i de sortida, amb tools.
+- La clau: si l'apartat Deployed diu que el servidor no en demana, no n'hi posis. Si en demana, llegeix-la d'on la desa el servidor i posa-la només en aquest arxiu global, de la mateixa manera que la del proveïdor ieti-agents. No me l'ensenyis ni l'escriguis enlloc més.
+- Si la màquina és remota, el servidor només escolta al 127.0.0.1 d'allà i cal un túnel SSH des d'aquest ordinador. Tria el port local així: primer mira si aquí ja hi ha un túnel obert cap al port del servidor (un procés ssh amb -L que apunti a aquella màquina i a aquell port); si hi és, fes servir el seu port local. Si no n'hi ha cap, fes servir el port local 8000 si està lliure; si està ocupat, busca'n un altre de lliure. Posa aquest port local al baseURL i dona'm, en una línia a part al final, l'ordre exacta del túnel que he de deixar oberta en un altre terminal, o digue'm que ja està obert.
 - No modifiquis res més de l'arxiu: ni el proveïdor ieti-agents, ni els MCP, ni el model per defecte. No ensenyis ni copiïs enlloc cap clau que hi trobis.
 
-Al final, digue'm quin nom de proveïdor has posat.
+Al final, digue'm quin proveïdor i quin model has posat.
 ```
+
+Si el model és en un servidor remot, obre ara en un altre terminal el túnel que t'ha donat l'agent, i deixa'l obert. Si el port 8000 del teu ordinador era lliure, és aquest, amb la teva connexió en lloc de `usuari@IP -p 2225`:
+
+```bash
+ssh -N -L 8000:127.0.0.1:8000 usuari@IP -p 2225
+```
+
+Si l'agent ha trobat el 8000 ocupat, el primer número de l'ordre serà un altre: fes servir la que t'ha donat ell.
 
 Escriu `/reload`, obre `/models` i tria el model del proveïdor nou. Prova'l:
 
@@ -195,7 +281,7 @@ Escriu `/reload`, obre `/models` i tria el model del proveïdor nou. Prova'l:
 Digues en una frase quin model ets i en quina màquina creus que funciones.
 ```
 
-**Comprova-ho:** a `/models` surt el proveïdor amb el nom de la màquina, el model respon i al projecte no hi ha cap `opencode.json` amb proveïdors.
+**Comprova-ho:** a `/models` surt el proveïdor `local-machine` o `ssh-remote` amb el teu model, el model respon i al projecte no hi ha cap `opencode.json` amb proveïdors. Si surt `ECONNREFUSED`, OpenCode no arriba al servidor: o està aturat, o falta el túnel SSH.
 
 ---
 
@@ -247,7 +333,7 @@ Mesura tres coses: la velocitat d'entrada (prefill), la de sortida (generació) 
 Crea una prova ràpida a tests/quick-test.mjs. Ha de ser sempre la mateixa per a totes les configuracions: és el que permet comparar-les. Node.js sense cap dependència.
 
 Ús: node tests/quick-test.mjs <baseURL> <model> <configuration>
-Exemple: node tests/quick-test.mjs http://127.0.0.1:8001/v1 model-name llamacpp-model-q4
+Exemple: node tests/quick-test.mjs http://127.0.0.1:8000/v1 model-name llamacpp-model-q4
 
 Ha de mesurar tres coses, sempre amb /chat/completions en streaming, amb stream_options {"include_usage": true} i temperature 0:
 
@@ -293,32 +379,31 @@ Sí, endavant. Atura la configuració actual, engega la nova i passa-li la prova
 
 Al repositori `lliuraments`. L'enunciat és a [enunciats/08 - Tasca T8.md](../../enunciats/08%20-%20Tasca%20T8.md).
 
-### T8.1 · El model local amb 32k de context (terminal)
+### T8.1 · El model local, a punt
 
-Atura abans el servei d'Ollama si ja està en marxa. Canvia `<MODEL_LOCAL>` pel nom del model local d'aquesta edició (és al [README](../README.md), apartat «Models d'aquesta edició»).
+La tasca fa servir el model que has desplegat a l'activitat guiada. El proveïdor ja és a la configuració global d'OpenCode (pas 6), i es diu `local-machine` si el model és al teu ordinador o `ssh-remote` si és en un servidor: a `lliuraments` no cal afegir res a l'`opencode.json`.
 
-```bash
-ollama pull <MODEL_LOCAL>
-OLLAMA_CONTEXT_LENGTH=32768 ollama serve
-```
-
-Deixa aquest terminal obert i fes servir-ne un altre per a la resta.
-
-### T8.2 · El proveïdor local a `opencode.json`
-
-Amb el model del curs (`ieti-agents/active-model`) i l'agent `build`. Canvia `<MODEL_LOCAL>` pel mateix nom d'abans.
+Obre `/models`, tria el model d'aquest proveïdor i enganxa:
 
 ```text
-Afegeix a l'opencode.json d'aquest projecte un proveïdor compatible amb OpenAI que es digui local, amb el mateix format que el proveïdor ieti-agents de la meva configuració global d'OpenCode (~/.config/opencode/opencode.json). Posa les capacitats a capabilities (tools, input i output), no amb les claus antigues.
-- local: Ollama a http://127.0.0.1:11434/v1, model <MODEL_LOCAL>, limit.context 32768 i limit.output 8192, només text d'entrada i de sortida, amb tools. No necessita clau.
-No afegeixis ni modifiquis el proveïdor ieti-agents: ja és a la configuració global. Conserva la resta de configuració d'opencode.json.
+Digues en una frase quin model ets.
 ```
 
-Escriu `/reload` i comprova que a `/models` surten el model del proxy (`ieti-agents`) i el `local`.
+Si no respon, el servidor està aturat: no torna a engegar-se sol després de reiniciar l'ordinador. Obre OpenCode a la carpeta `ia-08-inferencia`, amb el model del curs, i enganxa-hi:
 
-### T8.3 · El material
+```text
+Engega el servidor de l'apartat Deployed de MACHINE.md, amb la configuració que ja hi ha al projecte, i espera que respongui. No canviïs cap fitxer.
+```
 
-Encara amb el model del curs i l'agent `build`:
+Si el model és en un servidor remot, deixa obert el túnel SSH del pas 6 en un altre terminal.
+
+Després torna al model del curs (`ieti-agents/active-model`) per als prompts següents.
+
+**Comprova-ho:** el model del teu proveïdor respon des de `lliuraments`.
+
+### T8.2 · El material
+
+Amb el model del curs i l'agent `build`:
 
 ```text
 Porta a aquest projecte el material de la tasca T8, que és al repositori públic https://github.com/optimisme/XTEC-CursAgentsIA, a la carpeta teoria/assets/butlletinsPdf.
@@ -333,7 +418,7 @@ Escriu `/reload`.
 
 **Comprova-ho:** a `butlletins/` hi ha 12 PDF, `alumnes.txt` i la carpeta `tools/` amb `pdf-text.mjs` i `check.mjs`; i amb MAJ + TAB surt l'agent `butlletins`.
 
-### T8.4 · Què veurà el model (terminal)
+### T8.3 · Què veurà el model (terminal)
 
 ```bash
 node butlletins/tools/pdf-text.mjs butlletins
@@ -343,10 +428,10 @@ Llegeix un parell de butlletins: aquest text és tot el que el model sabrà de c
 
 Obre també `.agents/agents/butlletins.md` i mira la capçalera: quines accions pot fer aquest agent?
 
-### T8.5 · La taula, amb el model local
+### T8.4 · La taula, amb el model local
 
 1. Obre una sessió nova amb `/new`.
-2. Tria el model `local` amb `/models`.
+2. Tria amb `/models` el model del teu proveïdor: `local-machine` o `ssh-remote`.
 3. Tria l'agent `butlletins` amb MAJ + TAB (a l'OpenCode de terminal).
 4. Mira l'hora i enganxa:
 
@@ -356,7 +441,7 @@ Fes la taula dels butlletins.
 
 Quan acabi, apunta quant ha trigat. Si s'atura sense haver escrit `docs/butlletins.md`, apunta-ho també: és un resultat.
 
-### T8.6 · Comprova la taula (terminal)
+### T8.5 · Comprova la taula (terminal)
 
 ```bash
 node butlletins/tools/check.mjs docs/butlletins.md
@@ -364,31 +449,31 @@ node butlletins/tools/check.mjs docs/butlletins.md
 
 Si tot és correcte, escriu `OK: 15 students, 12 PDF files, 3 students without PDF.` Si no, llista els problemes. **Copia el que ha dit** i no corregeixis la taula a mà.
 
-Després repeteix **T8.5 i T8.6 amb el model del curs**: sessió nova (`/new`), model `ieti-agents/active-model`, el mateix agent `butlletins` i el mateix prompt. La taula nova substitueix l'anterior. Al final:
+Després repeteix **T8.4 i T8.5 amb el model del curs**: sessió nova (`/new`), model `ieti-agents/active-model`, el mateix agent `butlletins` i el mateix prompt. La taula nova substitueix l'anterior. Al final:
 
 ```bash
 opencode stats --days 1 --models
 ```
 
-### T8.7 · `docs/models.md`
+### T8.6 · `docs/models.md`
 
-Torna a l'agent `build` amb MAJ + TAB (o obre una sessió nova amb `/new`) i tria el model del curs. Canvia les dades entre `< >` per les que has apuntat.
+Torna a l'agent `build` amb MAJ + TAB (o obre una sessió nova amb `/new`) i tria el model del curs. Canvia les dades entre `< >` per les que has apuntat. `<PROVEIDOR_LOCAL>` és el teu proveïdor, `local-machine` o `ssh-remote`, i `<MOTOR>`, el motor de l'apartat `## Deployed` del `MACHINE.md` de l'activitat guiada.
 
 ```text
 Crea docs/models.md amb una taula comparativa dels dos models que he provat a la tasca dels butlletins, amb aquestes columnes: model, servidor, context configurat, temps aproximat, tokens consumits i resultat del comprovador.
-Treu el context d'opencode.json. Les altres dades són aquestes:
-- Model local: temps <TEMPS_LOCAL>; comprovador: <SORTIDA_DE_CHECK_LOCAL>
-- Model del curs: temps <TEMPS_CURS>; comprovador: <SORTIDA_DE_CHECK_CURS>
+Treu el nom i el context (limit.context) de cada model de la meva configuració global d'OpenCode (opencode.json o opencode.jsonc, a la carpeta .config/opencode de la meva carpeta d'usuari): el proveïdor ieti-agents i el proveïdor <PROVEIDOR_LOCAL>. No modifiquis aquest arxiu, i no ensenyis ni copiïs enlloc cap clau que hi trobis. Les altres dades són aquestes:
+- Model local: servidor <MOTOR>; temps <TEMPS_LOCAL>; comprovador: <SORTIDA_DE_CHECK_LOCAL>
+- Model del curs: servidor, el proxy del curs; temps <TEMPS_CURS>; comprovador: <SORTIDA_DE_CHECK_CURS>
 - Tokens, de la sortida d'opencode stats: <SORTIDA_DE_STATS>
 Acaba amb una secció ## Conclusió amb tres línies en blanc perquè les escrigui jo. No l'escriguis tu.
 ```
 
-Escriu tu la conclusió: per a quina mena de feina n'hi ha prou amb el model petit, per a quina cal el gran, i per què.
+Escriu tu la conclusió: per a quina mena de feina n'hi ha prou amb el model local, per a quina cal el del curs, i per què.
 
 **Comprova-ho:** les xifres coincideixen amb el que has vist, `node butlletins/tools/check.mjs docs/butlletins.md` acaba amb `OK` i `npm test` continua en verd.
 
-### T8.8 · Commit, etiqueta i push
+### T8.7 · Commit, etiqueta i push
 
 ```text
-Fes un commit amb butlletins/, .agents/agents/butlletins.md, docs/butlletins.md, docs/models.md i opencode.json (sense .rag/ ni .secrets/) amb el missatge "feat: report cards table with a local model", crea l'etiqueta t8 i fes push de la branca main i de les etiquetes.
+Fes un commit amb butlletins/, .agents/agents/butlletins.md, docs/butlletins.md i docs/models.md (sense .rag/ ni .secrets/) amb el missatge "feat: report cards table with a local model", crea l'etiqueta t8 i fes push de la branca main i de les etiquetes.
 ```

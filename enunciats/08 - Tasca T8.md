@@ -1,19 +1,56 @@
 # T8 · Projecte «Lliuraments»
 
-> Enunciat de la tasca de la sessió 08. La teoria i la pràctica són a [08 - Servidors d'inferència](../teoria/08%20-%20Servidors%20d%27infer%C3%A8ncia.md): els enllaços «veure …» d'aquest enunciat porten a l'apartat corresponent d'aquests apunts.
+> Enunciat de la tasca de la sessió 08. La teoria és a [08 - Servidors d'inferència](../teoria/08%20-%20Servidors%20d%27infer%C3%A8ncia.md): els enllaços «veure …» d'aquest enunciat porten a l'apartat corresponent d'aquests apunts.
 
-**Objectiu:** saber quin model i quin servidor convenen al projecte, amb dades.
+**Objectiu:** fer amb el model local que has desplegat a l'activitat guiada una feina que no ha de sortir del centre, i decidir amb dades si n'hi ha prou o cal el model del curs.
+
+**La feina.** Tens una carpeta amb butlletins de notes en PDF i la llista d'alumnes del grup. Cal una taula que digui de qui és cada PDF i quin és el correu de l'alumne, que és dins del PDF. A la llista hi ha més alumnes que butlletins: l'agent se n'ha d'adonar i dir quins falten.
+
+| nom | correu | nom_arxiu_pdf |
+|---|---|---|
+| Cognoms, Nom | el correu que surt al PDF, o `-` | `butlleti-NN.pdf`, o `-` |
 
 > **Repositori:** `lliuraments`. Obre-hi OpenCode (`cd lliuraments` i `opencode`).
 
 > 📋 Els prompts de la T8 són a [`assets/prompts-08-inferencia.md`](../teoria/assets/prompts-08-inferencia.md), apartat T8.
 
-1. Necessites dos proveïdors. El del proxy (`ieti-agents/active-model`) ja és a la configuració global des de la sessió 01: no el tornis a definir al projecte. Afegeix a l'`opencode.json` del projecte només el local (Ollama a `http://127.0.0.1:11434/v1`, o llama.cpp si tens GPU). Els `limit.context` i `limit.output` han de coincidir amb la configuració real de cada servidor; Ollama fa servir per defecte un context petit, que s'amplia arrencant-lo amb `OLLAMA_CONTEXT_LENGTH=32768`. Fes servir el mateix format de proveïdor que a la sessió 01 i, si tens OpenCode 2, `capabilities` (veure [Connectar OpenCode al servidor](../teoria/08%20-%20Servidors%20d'infer%C3%A8ncia.md#17-connectar-opencode-al-servidor)). **Sense accés al proxy**, compara dos models locals de mida diferent (per exemple, 4B i 30B A3B).
-2. Crea la tasca de prova: una tasca petita a `tasks/` (per exemple: «Afegir el total de lliuraments tard a la capçalera»), amb el primer `id` lliure, i afegeix-la a la secció `## Tasks` de `PLAN.md` com a `[ready]`. Des de la T3 no hi queda cap tasca per fer, de manera que `/next-task` farà aquesta. Executa-la amb `/next-task` **amb cada model**, partint del mateix commit (fes servir una branca per a cada prova). Si fas servir `git worktree`, recorda que la carpeta nova no té els arxius ignorats (`.secrets/`, `.rag/`, `node_modules/`): copia'ls o enllaça'ls i executa `npm install` abans de provar.
-   Després de cada `/next-task`, **torna a l'agent `build`** amb MAJ + TAB (o obre una sessió nova amb `/new`): la comanda deixa la conversa amb l'agent `orchestrator`, que no pot fer `git` ni editar la resta d'arxius.
-3. Anota a `docs/models.md`, per a cada model: servidor, paràmetres i quantització, context configurat, tokens consumits (`opencode stats --models`), temps aproximat, si els tests han passat a la primera i quants intents ha necessitat.
-4. Conclusió en tres línies: quin model faries servir per a tasques complexes i quin per a tasques petites i repetitives, i per què.
-5. Si tens accés al servidor del curs: mira als logs d'arrencada de vLLM quanta memòria ocupen els pesos (*Model loading took … GiB*) i quanta queda per a la KV cache (*Available KV cache memory*). Amb la fórmula de l'apartat [KV cache](../teoria/08%20-%20Servidors%20d'infer%C3%A8ncia.md#5-kv-cache), calcula quants tokens de context hi caben. `nvidia-smi` no serveix per a això: vLLM reserva d'entrada tota la fracció de `--gpu-memory-utilization`, i a DGX Spark sovint mostra N/A.
-6. **Opcional · velocitat en equips petits.** Si tens un Mac amb Apple Silicon o un DGX Spark, prova **TensorFold**; si tens una gràfica de 12 GB o més i 64 GB de RAM (i uns 80 GB de disc lliure), prova **Strata**. Mesura els tok/s amb la seva eina (`tensorfold benchmark` o `strata bench run`), connecta-hi OpenCode i repeteix la tasca del pas 2. Amb Strata, `strata connect opencode` només mostra la configuració: no hi afegeixis `--write`, que tocaria la configuració global d'OpenCode. Afegeix-ho a `docs/models.md` amb una línia: les xifres que has obtingut s'assemblen a les publicades?
+## Abans de començar
 
-**Lliurable:** enllaç a l'etiqueta `t8` de `lliuraments` (commit, etiqueta i push, veure [Git sense comandes](../teoria/01%20-%20Agents%20IA%20i%20OpenCode.md#17-git-sense-comandes)), amb `docs/models.md`: la comparativa i la conclusió.
+| Has de tenir | D'on surt |
+|---|---|
+| El projecte `lliuraments` amb l'arnès a `.agents/` i `npm test` en verd | T2 |
+| El model desplegat i el seu proveïdor a la configuració global d'OpenCode (`local-machine` o `ssh-remote`) | Activitat guiada d'aquesta sessió, passos 0 a 6 (veure [Activitat guiada](../teoria/08%20-%20Servidors%20d'infer%C3%A8ncia.md#activitat-guiada--desplegar-un-model)) |
+| Node.js 24.22 o superior | Abans del primer dia |
+
+Les dades dels butlletins són inventades. Amb dades reals, aquesta feina s'hauria de fer en local: és el motiu de l'activitat.
+
+## Per què un arnès a mida
+
+Un model local sol ser petit: crida bé les eines, però es perd si en té moltes i si la feina té molts passos (veure [Equipament sense gràfica](../teoria/08%20-%20Servidors%20d'infer%C3%A8ncia.md#22-equipament-sense-gràfica)). Per això la tasca porta el seu arnès:
+
+| Peça | Què fa | Per què |
+|---|---|---|
+| `butlletins/tools/pdf-text.mjs` | Treu el text de tots els PDF d'un cop | El model local no llegeix PDF: només text |
+| `.agents/agents/butlletins.md` | Un agent que només pot llegir, executar aquest script i escriure `docs/butlletins.md` | Menys eines i menys passos: un màxim de vuit |
+| `butlletins/tools/check.mjs` | Comprova la taula contra el text de cada PDF | Que l'agent digui que ha acabat no vol dir que estigui bé |
+
+## Passos
+
+1. **Comprova que el model local respon** (prompt T8.1). És el de l'activitat guiada: el seu proveïdor ja és a la configuració global d'OpenCode, i a l'`opencode.json` del projecte no cal afegir-hi res. Si el servidor està aturat, el mateix prompt diu com tornar-lo a engegar.
+2. **Porta el material al projecte** (prompt T8.2): la carpeta `butlletins/` amb els PDF, `alumnes.txt` i `tools/`, i l'agent a `.agents/agents/butlletins.md`. Escriu `/reload`.
+3. **Mira què veurà el model** (prompt T8.3): executa l'script i llegeix el text d'un parell de butlletins. Obre també `.agents/agents/butlletins.md` i mira'n els permisos.
+4. **Fes la taula amb el model local** (prompt T8.4): sessió nova, el model del teu proveïdor, agent `butlletins` (MAJ + TAB, a l'OpenCode de terminal). Apunta el temps.
+5. **Comprova-la** (prompt T8.5). El comprovador ha de dir `OK: 15 students, 12 PDF files, 3 students without PDF.` Si troba problemes, els llista: apunta'ls i **no els corregeixis a mà**.
+6. **Repeteix els passos 4 i 5 amb el model del curs** (`ieti-agents/active-model`), en una sessió nova i amb el mateix agent. La taula nova substitueix l'anterior.
+7. **Torna a l'agent `build`** amb MAJ + TAB (o obre una sessió nova amb `/new`): l'agent `butlletins` no pot editar cap altre arxiu ni fer `git`. Escriu `docs/models.md` (prompt T8.6) amb la comparació i una conclusió de tres línies: per a quina mena de feina n'hi ha prou amb el model local, per a quina cal el del curs, i per què.
+8. **Commit, etiqueta `t8` i push** (prompt T8.7).
+
+## Comprova-ho
+
+- `node butlletins/tools/check.mjs docs/butlletins.md` acaba amb `OK`.
+- `docs/butlletins.md` té 15 files i la línia `Sense PDF (3): …` amb tres noms.
+- El butlletí que no té correu surt amb `-`, i en cap fila hi ha el correu del tutor.
+- `npm test` continua en verd: aquesta tasca no toca el codi del projecte.
+- `docs/models.md` té una fila per model, amb el que ha dit el comprovador a cada prova, i la conclusió és teva.
+
+**Lliurable:** enllaç a l'etiqueta `t8` de `lliuraments` (commit, etiqueta i push, veure [Git sense comandes](../teoria/01%20-%20Agents%20IA%20i%20OpenCode.md#17-git-sense-comandes)), amb `butlletins/`, `.agents/agents/butlletins.md`, `docs/butlletins.md` i `docs/models.md`.
