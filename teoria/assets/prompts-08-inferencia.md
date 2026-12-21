@@ -51,19 +51,19 @@ En aquest projecte els models s'executaran en aquest mateix ordinador. Crea MACH
 - Connection: none, the commands run here
 ```
 
-**Un servidor remot.** Canvia `usuari@IP -p 2225` per la teva connexió, a tot arreu on surt. La clau pública ja ha de ser al servidor (diapositiva «Recordatori serveis remots»): `ssh-copy-id -i ~/.ssh/id_ed25519.pub -p 2225 usuari@IP`.
+**Un servidor remot.** Canvia `usuari@IP -p 2223` per la teva connexió, a tot arreu on surt. La clau pública ja ha de ser al servidor (diapositiva «Recordatori serveis remots»): `ssh-copy-id -i ~/.ssh/id_ed25519.pub -p 2223 usuari@IP`.
 
 ```text
-En aquest projecte els models s'executaran en un servidor remot. Aquest ordinador només hi envia ordres. La connexió és: ssh usuari@IP -p 2225
+En aquest projecte els models s'executaran en un servidor remot. Aquest ordinador només hi envia ordres. La connexió és: ssh usuari@IP -p 2223
 La clau pública ja és al servidor: no demanis mai la contrasenya ni la posis en cap ordre.
 
-Comprova la connexió amb: ssh -o BatchMode=yes usuari@IP -p 2225 hostname
+Comprova la connexió amb: ssh -o BatchMode=yes usuari@IP -p 2223 hostname
 Si no funciona, digue'm l'error i atura't. Si funciona, crea MACHINE.md amb exactament aquest contingut i no facis res més:
 
 # Machine
 
 - Where: remote server
-- Connection: ssh usuari@IP -p 2225
+- Connection: ssh usuari@IP -p 2223
 - Remote folder: ~/ia-08-inferencia, for the files that must run on the server
 ```
 
@@ -267,10 +267,10 @@ Connecta OpenCode amb el servidor que acabem de desplegar (apartat Deployed de M
 Al final, digue'm quin proveïdor i quin model has posat.
 ```
 
-Si el model és en un servidor remot, obre ara en un altre terminal el túnel que t'ha donat l'agent, i deixa'l obert. Si el port 8000 del teu ordinador era lliure, és aquest, amb la teva connexió en lloc de `usuari@IP -p 2225`:
+Si el model és en un servidor remot, obre ara en un altre terminal el túnel que t'ha donat l'agent, i deixa'l obert. Si el port 8000 del teu ordinador era lliure, és aquest, amb la teva connexió en lloc de `usuari@IP -p 2223`:
 
 ```bash
-ssh -N -L 8000:127.0.0.1:8000 usuari@IP -p 2225
+ssh -N -L 8000:127.0.0.1:8000 usuari@IP -p 2223
 ```
 
 Si l'agent ha trobat el 8000 ocupat, el primer número de l'ordre serà un altre: fes servir la que t'ha donat ell.
