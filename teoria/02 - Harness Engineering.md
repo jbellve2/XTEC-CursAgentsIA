@@ -738,7 +738,7 @@ En aquesta sessió no hi ha una pràctica a part: l'activitat és la **T2**, i e
 | Primer bloc (80 min) | 1–7 | L'arnès: enllaç `.opencode`, estructura, agents, `/next-task`, skills, validació amb `npm test` i `AGENTS.md` |
 | Segon bloc (35 min) | 8–10 | Les tres tasques a `tasks/` i la secció `## Tasks` de `PLAN.md`, una execució de `/next-task` (la T01), i l'etiqueta `t2` |
 
-El que es munta aquí no és un exercici que es llença: les tasques següents el fan créixer. La T3 hi afegeix una segona comanda amb tasques en Markdown i el bucle que acaba l'aplicació, la T5 els MCP i Playwright, i la T8 el fa servir per comparar models.
+El que es munta aquí no és un exercici que es llença: les tasques següents el fan créixer. La T3 hi afegeix una segona comanda amb tasques en Markdown i el bucle que acaba l'aplicació, i la T5 els MCP i Playwright.
 
 L'enunciat també explica per què una tasca s'ha de **validar** amb proves i no només revisar, i com surten les tasques del `PLAN.md` de cada alumne.
 

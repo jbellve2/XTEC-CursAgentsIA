@@ -27,7 +27,7 @@ Els apunts i les tasques no anomenen cap model concret, perquè canvien d'una ed
 | On es fa servir | Nom | Notes |
 |---|---|---|
 | Servidor del curs, a `opencode.json` i a l'eina `cli/` | `active-model` | És un nom genèric: el model real el decideix el servidor |
-| Model local amb Ollama (tema 04, T4 i T8) | `lfm3:1.7b-q4_K_M` | Als apunts surt com a `<MODEL_LOCAL>`. Ocupa 1,1 GB i és la mateixa variant a Windows, Linux i macOS |
+| Model local amb Ollama (tema 04 i T4) | `lfm3:1.7b-q4_K_M` | Als apunts surt com a `<MODEL_LOCAL>`. Ocupa 1,1 GB i és la mateixa variant a Windows, Linux i macOS |
 | Model d'embeddings del RAG (tema 07 i T7), a `MODEL_NAME` | `Xenova/paraphrase-multilingual-MiniLM-L12-v2` | Surt amb el nom real als prompts del tema 07, que es copien literalment. Amb `RAG_DTYPE: q8` ocupa uns 130 MB |
 | Model dins del navegador, a l'exemple `projectePaint` (tema 04) | `onnx-community/LFM3-1.7B-ONNX` | El mateix model local, convertit per a Transformers.js. El navegador en baixa 1,1 GB la primera vegada. Llicència: LFM Open License v1.0 |
 
@@ -42,7 +42,7 @@ Els apunts i les tasques no anomenen cap model concret, perquè canvien d'una ed
 | [05 · MCPs](05%20-%20MCPs.md) | MCP de GitHub, Playwright i `computer-use` · MCP propi `deliveries` | T5 | 02, 03 |
 | [06 · Serveis de Google per a agents](06%20-%20Serveis%20de%20Google%20per%20a%20agents.md) | OAuth i els MCP oficials de Google (Drive, Sheets, Docs, Slides i Gmail), a la configuració global · abast i regles de `permissions` · MCP o navegador integrat (demostració) | T6 | 05 |
 | [07 · RAG](07%20-%20RAG.md) | Embeddings, fragments, LanceDB, `mcp-local-rag`; un RAG de documentació amb cites, agent de només consulta i joc de proves | T7 | 06 |
-| [08 · Servidors d'inferència](08%20-%20Servidors%20d'inferència.md) | Part 1: VRAM, KV cache, mida de models, quantització, servidors, velocitat en equips petits (TensorFold, Strata) · Part 2: vLLM, llama.cpp, Docker, `docker compose`, proxy | T8 | 02, 03, 04 |
+| [08 · Servidors d'inferència](08%20-%20Servidors%20d'inferència.md) | Memòria i context (pesos, KV cache) · Triar el model (fitxes, quantització, formats) · Servidors d'inferència · Equipaments · Desplegar conversant: activitat guiada amb Docker i connexió d'OpenCode | T8 | 02, 03, 04 |
 | [Projecte final](Projecte%20final.md) | Recull de les tasques T1–T8 en un PDF, amb una valoració inicial del curs. És el que s'avalua | — | 01–08 |
 
 ## Projecte «Lliuraments»
@@ -61,7 +61,7 @@ Cada tema acaba amb una **tasca** petita (T1–T8) sobre un mateix projecte, amb
 | [T5](../enunciats/05%20-%20Tasca%20T5.md) | Una issue de principi a fi (creada, implementada i tancada), una captura amb Playwright i l'MCP propi `deliveries` (és la pràctica) | Més issues, el `reviewer` amb Playwright i una eina més a `deliveries` |
 | [T6](../enunciats/06%20-%20Tasca%20T6.md) | Resum per alumne a Google Sheets, amb els MCP configurats a l'activitat guiada | Regles del full a `AGENTS.md` i comanda `/gmail-important` |
 | [T7](../enunciats/07%20-%20Tasca%20T7.md) | El RAG al projecte i `docs/normativa.md` amb cada regla citada i enllaçada a la pàgina | L'agent `consulta` al projecte; penalitzacions amb `/next-task` |
-| [T8](../enunciats/08%20-%20Tasca%20T8.md) | Comparativa de dos models a `docs/models.md` | KV cache, TensorFold o Strata |
+| [T8](../enunciats/08%20-%20Tasca%20T8.md) | Banc de proves de models i comparativa a `docs/models.md` | Afegir-hi el model local de l'activitat guiada |
 
 El [projecte final](Projecte%20final.md) és un PDF que recull les tasques i la valoració de l'alumne; l'avaluació es fa a partir d'aquest document.
 
