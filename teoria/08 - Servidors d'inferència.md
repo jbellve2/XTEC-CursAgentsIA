@@ -14,7 +14,7 @@ Aquesta sessió amplia la part de models locals de la sessió 04. És l'única d
 
 | Bloc | Temps |
 |---|---|
-| Explicació · memòria i context (veure d'[On som](#1-on-som) a [On va cada cosa](#8-on-va-cada-cosa)) | 13 min |
+| Explicació · memòria i context (veure d'[On som](#1-on-som) a [On posar el model segons la màquina](#8-on-posar-el-model-segons-la-màquina)) | 13 min |
 | Explicació · triar el model (veure de [De triar el model a servir-lo](#9-de-triar-el-model-a-servir-lo) a [Llegir el nom d'una quantització](#16-llegir-el-nom-duna-quantització)) | 12 min |
 | Explicació · servidors d'inferència (veure d'[Especulació](#17-especulació-esborrany-de-tokens) a [Quin servidor d'inferència escollir](#21-quin-servidor-dinferència-escollir)) | 10 min |
 | Explicació · equipaments (veure d'[Equipament sense gràfica](#22-equipament-sense-gràfica) a [Per què la memòria unificada?](#27-per-què-la-memòria-unificada)) | 8 min |
@@ -154,7 +154,7 @@ El **context** és tot el que el model processa en una consulta, i té un límit
 - Un context més gran evita compactar tan sovint, però cada token de cada usuari ocupa memòria a la KV cache.
 - El límit el posen dues coses: el màxim que admet el model i la memòria del servidor.
 
-### Què és fix i què s'ajusta
+### La memòria limita context i usuaris
 
 A la memòria hi ha dues peces grans, i no es comporten igual.
 
@@ -164,10 +164,12 @@ A la memòria hi ha dues peces grans, i no es comporten igual.
 | **KV cache** | Depèn de com s'arrenca el servidor | Amb el context, els usuaris alhora i els bits amb què es guarda cada valor |
 
 - **El model es tria un cop; la KV cache es decideix en arrencar el servidor.**
+- **El límit és la memòria de la màquina**, per exemple 64 GB. Els pesos n'ocupen sempre el mateix tros; amb el que queda es tria més context o més usuaris.
 - Passar de 32k a 75k de context fa la KV cache més del doble de gran. Quatre usuaris alhora en necessiten quatre.
+- Si la suma passa del límit, no hi cap: en una màquina on caben quatre usuaris amb 32k, potser no en caben dos amb 75k.
 - Quan un model no cap, el primer que es pot tocar sense canviar de model és el context o el nombre d'usuaris. Però per sota de 32k, un agent compacta massa sovint.
 
-## 8. On va cada cosa
+## 8. On posar el model segons la màquina
 
 ![Què ocupa la memòria d'un servidor](assets/images/diagrames/vram.svg)
 
